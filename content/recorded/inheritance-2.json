@@ -1,0 +1,314 @@
+{
+ "example": {
+  "source": "6bdd9fb612d0",
+  "output": "40.0\n20.0\n180.0\nSum 240.0\nVisitors 7\n"
+ },
+ "t1": {
+  "source": "d1d8fca50f8f",
+  "output": "0 Moo\n1 ...\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": "0 Moo\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "0 Moo\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "0 Moo\n1 ...\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "3e063eea2623",
+  "output": "2 1\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 19,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 23,
+    "output": "2 1\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "5ec928fed79f",
+  "output": "20 55\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 27,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "20 55\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "299ad386807e",
+  "output": "2 1\nNext 20\nBase 20\ntrue\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "2 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "2 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "2 1\nNext 20\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 32,
+    "output": "2 1\nNext 20\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "2 1\nNext 20\nBase 20\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 33,
+    "output": "2 1\nNext 20\nBase 20\ntrue\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "faba2fefc0d0",
+  "output": "Drawing home of null\nhome of Reem\nDrawing empty\nempty\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": "Drawing home of null\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "Drawing home of null\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": "Drawing home of null\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 27,
+    "output": "Drawing home of null\nhome of Reem\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "Drawing home of null\nhome of Reem\nDrawing empty\nempty\n"
+   }
+  ]
+ },
+ "b1": {
+  "source": "a6a2383a063a",
+  "file": "Main.java",
+  "line": 2,
+  "expected": "90 75\n",
+  "actual": "Main.java:11: error: health has private access in Fighter\nMain.java:17: error: health has private access in Fighter"
+ },
+ "b2": {
+  "source": "7f6e38ef4b9f",
+  "file": "Main.java",
+  "line": 16,
+  "expected": "7000.0\n",
+  "actual": "5000.0\n"
+ },
+ "b3": {
+  "source": "77a5c67e07a8",
+  "file": "Card.java",
+  "line": 8,
+  "expected": "1\n",
+  "actual": "-1\n"
+ },
+ "b4": {
+  "source": "40294e62e848",
+  "file": "Main.java",
+  "line": 32,
+  "expected": "0501\n0502\n850\n",
+  "actual": "0501\nException in thread \"main\" java.lang.ClassCastException: Device cannot be cast to Phone\n"
+ },
+ "p1": {
+  "source": "d99a1e7b516c",
+  "tests": [
+   "9.0\n",
+   "true\n",
+   "true\n",
+   "0.0\n"
+  ]
+ },
+ "p2": {
+  "source": "376c7fbea843",
+  "tests": [
+   "[Rex Bobby ]\n",
+   "[Tiny ]\n",
+   "[Max ]\n",
+   "[]\n"
+  ]
+ },
+ "p3": {
+  "source": "c2eb9362cd02",
+  "tests": [
+   "120\n",
+   "200\n",
+   "70\n",
+   "0\n",
+   "0\n"
+  ]
+ },
+ "p4": {
+  "source": "6e1d8d667e26",
+  "tests": [
+   "true\nfalse\nfalse\n",
+   "true false\n",
+   "false false\n",
+   "2\n-1\n0\n"
+  ]
+ },
+ "p5": {
+  "source": "f4d3e0d8771e",
+  "tests": [
+   "Java talk 555\n",
+   "760 1\n",
+   "true\nfalse\n200 1\n",
+   "0 0\n"
+  ]
+ },
+ "p6": {
+  "source": "7f221febc860",
+  "tests": [
+   "Omar 1800.00\n",
+   "2070.00\n",
+   "Lama 3600.00\n",
+   "4050.00\n0.00\n"
+  ]
+ },
+ "p7": {
+  "source": "863e42783af2",
+  "tests": [
+   "15.0\n7.5\n23.0\n",
+   "true\ntrue\nfalse\n1 28.0\n",
+   "false\n0 5.0\n",
+   "true\nnull\n5.0 true\n1\n",
+   "Object\nVehicle\nVehicle\nObject\n"
+  ]
+ },
+ "p8": {
+  "source": "dc7768a2ef92",
+  "tests": [
+   "milk (day 5)\nfalse true\n",
+   "fish (day 35)\nfalse true\n",
+   "2\n[tray, cheese (day 9), fish (day 31), null, null]\n",
+   "1\n[tray, null, null, null]\n",
+   "0\n[jam (day 90), tray]\n0\n"
+  ]
+ }
+}
