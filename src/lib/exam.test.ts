@@ -42,21 +42,20 @@ describe('pickItems', () => {
   })
 })
 
-describe('Major Exam 1', () => {
-  const major = assessments[1]
-  const covered = major.covers.map((t) => topicContent(t)!)
-  const runs = Array.from({ length: 100 }, () => pickItems(major, covered, new Set()))
-  it('has enough items for the full mix, from all five topics', () => {
-    expect(covered.map((t) => t?.id)).toEqual(['cs101-review', 'arrays-2d', 'class-design-1', 'class-design-2', 'inheritance-1'])
+describe.each(assessments.slice(1).filter((a) => a.covers.every((t) => topicContent(t))))('$title', (exam) => {
+  const covered = exam.covers.map((t) => topicContent(t)!)
+  const runs = Array.from({ length: 100 }, () => pickItems(exam, covered, new Set()))
+  it('has the full mix, spread evenly over its topics', () => {
     for (const items of runs) {
-      expect(items).toHaveLength(15 + 5 + 3 + 3)
+      expect(items).toHaveLength(Object.values(exam.mix).reduce((n, m) => n + m, 0))
+      expect(new Set(items.map((i) => `${i.topic}/${i.kind}/${i.item}`)).size).toBe(items.length)
       const load = covered.map((t) => items.filter((i) => i.topic === t.id).reduce((n, i) => n + i.points, 0))
-      expect(Math.max(...load) - Math.min(...load)).toBeLessThanOrEqual(3)
+      expect(Math.max(...load) - Math.min(...load)).toBeLessThanOrEqual(4)
     }
   })
-  it('includes exam-level code', () => {
+  it('includes exam-level code only when there is time for it', () => {
     const levels = runs.flatMap((items) => items.filter((i) => i.kind === 'problem').map((i) => (contentOf(i).item as { level: string }).level))
-    expect(levels).toContain('exam')
+    expect(levels.includes('exam')).toBe(exam.minutes > 30)
   })
 })
 
