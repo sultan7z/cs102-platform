@@ -287,5 +287,105 @@
     "output": "main\ntrue\nclass ready\nobject 6\nobject 7\n6 7\n7\n"
    }
   ]
+ },
+ "b1": {
+  "source": "edabb6ab39e0",
+  "file": "City.java",
+  "line": 5,
+  "expected": "Taif\n",
+  "actual": "null\n"
+ },
+ "b2": {
+  "source": "cc86db87fe19",
+  "file": "Ticket.java",
+  "line": 2,
+  "expected": "1 2\n",
+  "actual": "1 1\n"
+ },
+ "b3": {
+  "source": "e34da2c60d79",
+  "file": "Meal.java",
+  "line": 6,
+  "expected": "0.0\n18.0\n",
+  "actual": "0.0\nException in thread \"main\" java.lang.StackOverflowError\n"
+ },
+ "b4": {
+  "source": "e57f3f7c77e8",
+  "file": "Bus.java",
+  "line": 6,
+  "expected": "RKB 12 22.0\n",
+  "actual": "Bus.java:1: error: Bus is not abstract and does not override abstract method fee(int) in Vehicle"
+ },
+ "p1": {
+  "source": "a02c850c72b4",
+  "tests": [
+   "Reem S 21\n",
+   "Reem 20\n",
+   "unknown 0\n",
+   "120\n0\n",
+   "Checked\n"
+  ]
+ },
+ "p2": {
+  "source": "666a106b7776",
+  "tests": [
+   "1 2\n",
+   "0\n3\n",
+   "1\n"
+  ]
+ },
+ "p3": {
+  "source": "320b18e125ef",
+  "tests": [
+   "(3, 4)\n",
+   "(0, 0)\n",
+   "P = (-1, 7).\n"
+  ]
+ },
+ "p4": {
+  "source": "bcf66f3bcc49",
+  "tests": [
+   "212.0\n-40.0\n",
+   "25.0 77.0\n",
+   "100.0\n",
+   "-273.15\n-273.15\n"
+  ]
+ },
+ "p5": {
+  "source": "a5d3f8137b70",
+  "tests": [
+   "Circle 3.14\nCircle 19.63\n",
+   "Rect 13.50\n",
+   "4.0\n0.0\n"
+  ]
+ },
+ "p6": {
+  "source": "171d0f189851",
+  "tests": [
+   "true true\n2\n[Rain, Sun]\n",
+   "false\n1\n",
+   "true false\n[A]\n",
+   "Rain\n",
+   "Checked\n"
+  ]
+ },
+ "p7": {
+  "source": "aa7c292e34fe",
+  "tests": [
+   "Hana 9500.0\n",
+   "6000.0\n",
+   "Hana: 9500.0\nAli: 4500.0\n",
+   "14000.0\n0.0\n"
+  ]
+ },
+ "p8": {
+  "source": "904120c63317",
+  "tests": [
+   "2\n1 2\n-1 0\n",
+   "true 1\n2\n",
+   "-1\nfalse 2\n",
+   "3\n",
+   "Checked\n"
+  ]
  }
 }
