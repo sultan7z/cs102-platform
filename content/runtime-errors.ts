@@ -134,4 +134,18 @@ for (Integer i : list) {
 }
 `,
   },
+  FileNotFoundException: {
+    title: 'The file could not be opened',
+    say: { en: 'There is no file with this name in the folder of the program, or its folder does not exist. Check the spelling. In this app every run starts with an empty folder, so the program must create the file first.', ar: 'لا يوجد ملف بهذا الاسم في مجلد البرنامج، أو أن المجلد نفسه غير موجود. راجع كتابة الاسم. في هذا التطبيق يبدأ كل تشغيل بمجلد فارغ، لذلك يجب أن ينشئ البرنامج الملف أولًا.' },
+    sample: java`
+import java.io.*;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Scanner in = new Scanner(new File("none.txt"));
+    }
+}
+`,
+  },
 }

@@ -1,0 +1,355 @@
+{
+ "example": {
+  "source": "4cf729d53c4a",
+  "output": "No file yet\n[95, 81, 70]\nLine 2 is wrong: abc\n"
+ },
+ "t1": {
+  "source": "a08b05d5d6f8",
+  "output": "parsed 8\nbad 8.5\nparsed 2\n10\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": "parsed 8\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 4,
+    "output": "parsed 8\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "parsed 8\nbad 8.5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": "parsed 8\nbad 8.5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": "parsed 8\nbad 8.5\nparsed 2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": "parsed 8\nbad 8.5\nparsed 2\n10\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "18b659f48762",
+  "output": "a in\n3\nb ok\nb finally\na out\na in\nb finally\nmain: / by zero\nend\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": "a in\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "a in\n3\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "a in\n3\nb ok\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": "a in\n3\nb ok\nb finally\na out\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "a in\n3\nb ok\nb finally\na out\na in\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "a in\n3\nb ok\nb finally\na out\na in\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": "a in\n3\nb ok\nb finally\na out\na in\nb finally\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "a in\n3\nb ok\nb finally\na out\na in\nb finally\nmain: / by zero\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "a in\n3\nb ok\nb finally\na out\na in\nb finally\nmain: / by zero\nend\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "e105b855b653",
+  "output": "green\nend\n7\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "green\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": "green\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "green\nend\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "green\nend\n7\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "87a907e99cc5",
+  "output": "ready\n25\n5\n64\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "ready\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": "ready\n25\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "ready\n25\n5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "ready\n25\n5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "ready\n25\n5\n64\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "4aece67ee740",
+  "output": "order 3\ngot 3\npen is short\norder 2\norder 9\ngot 2\npen is short\norder 1\ngot 0\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "order 3\ngot 3\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 37,
+    "output": "order 3\ngot 3\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 27,
+    "output": "order 3\ngot 3\npen is short\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "order 3\ngot 3\npen is short\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": "order 3\ngot 3\npen is short\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "order 3\ngot 3\npen is short\norder 2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "order 3\ngot 3\npen is short\norder 2\norder 9\ngot 2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 27,
+    "output": "order 3\ngot 3\npen is short\norder 2\norder 9\ngot 2\npen is short\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "order 3\ngot 3\npen is short\norder 2\norder 9\ngot 2\npen is short\norder 1\ngot 0\n"
+   }
+  ]
+ },
+ "b1": {
+  "source": "acbed9d05229",
+  "file": "Main.java",
+  "line": 4,
+  "expected": "saved\n",
+  "actual": "Main.java:5: error: unreported exception FileNotFoundException; must be caught or declared to be thrown\nMain.java:14: error: exception IOException is never thrown in body of corresponding try statement"
+ },
+ "b2": {
+  "source": "613aefd0e727",
+  "file": "Main.java",
+  "line": 7,
+  "expected": "3\n",
+  "actual": "1\n"
+ },
+ "b3": {
+  "source": "c7861e6b0513",
+  "file": "Main.java",
+  "line": 7,
+  "expected": "9\n",
+  "actual": "Exception in thread \"main\" java.lang.NumberFormatException: For input string: \"apples\"\n"
+ },
+ "b4": {
+  "source": "e849ce18c4cd",
+  "file": "Main.java",
+  "line": 7,
+  "expected": "[91, 77, 60]\n",
+  "actual": "[45, 12]\n"
+ },
+ "b5": {
+  "source": "8a63a519e760",
+  "file": "Main.java",
+  "line": 11,
+  "expected": "Sara Ali is 20\n",
+  "actual": " is 20\n"
+ },
+ "p1": {
+  "source": "810ab460b2d8",
+  "tests": [
+   "42\n-7\n",
+   "-1\n5 6\n",
+   "9\n",
+   "12\n0\n"
+  ]
+ },
+ "p2": {
+  "source": "faa3624c31c1",
+  "tests": [
+   "Baking 20 min at 180\nBaking 5 min at 250\n",
+   "Bad temperature: 400\nBad temperature: -1\nBad temperature: 251\n120\n",
+   "The oven is cold\nBaking 10 min at 100\n"
+  ]
+ },
+ "p3": {
+  "source": "dd95acdfd33c",
+  "tests": [
+   "[Ali]\n[Sara Omar]\n",
+   "1\n",
+   "Ali+Sara\n2\n",
+   "2\n0\n"
+  ]
+ },
+ "p4": {
+  "source": "4feacf2c9787",
+  "tests": [
+   "0\n",
+   "3 seats missing 3\n10\n",
+   "false\n2 seats missing\n",
+   "refused 10\n",
+   "3\n0\n"
+  ]
+ },
+ "p5": {
+  "source": "870d86e42fd6",
+  "tests": [
+   "sum 45, 2 bad\n",
+   "sum -3, 0 bad\n",
+   "sum 0, 0 bad\n",
+   "no file\n"
+  ]
+ },
+ "p6": {
+  "source": "abfb5f6af1db",
+  "tests": [
+   "[sea!, sky!]\n[SEA, SKY]\n[sea, sky]\n",
+   "*ava\njava\n",
+   "[aaaa., bcbcbcbc.]\n",
+   "made\nchanging x\nchanging x\n"
+  ]
+ },
+ "p7": {
+  "source": "e7e0dd34110d",
+  "tests": [
+   "[Omar 55, Ali 72]\n[Omar 55, Hind 90, Ali 72]\n",
+   "[Hind 90, Zaid 90, Ali 60]\n",
+   "[Ali 60, Omar 59]\n[]\n",
+   "[]\n"
+  ]
+ },
+ "p8": {
+  "source": "38ff94b0ec0f",
+  "tests": [
+   "cup 12.00\npen 11.50\nTOTAL 23.50\n",
+   "Line 2: pen,x,1\nfalse\n",
+   "Line 1: pen,3\n",
+   "not found\nfalse\n",
+   "TOTAL 0.00\n"
+  ]
+ },
+ "p9": {
+  "source": "47fe35a529ec",
+  "tests": [
+   "0\n2 [Call Omar]\n",
+   "true false false\n[one, three] 2\n",
+   "refused\nrefused\nrefused\n0 0\n",
+   "[Java exam on Sunday, Read about java files]\n[]\n",
+   "1 [one]\n",
+   "Checked\n"
+  ]
+ }
+}

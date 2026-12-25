@@ -14,7 +14,7 @@ const wrap = (code: string) =>
 
 export const testsFile = (tests: { code: string }[]) =>
   `import java.util.*;\n\n${tests
-    .map((t, i) => `class Test${i + 1} {\n    public static void main(String[] args) {\n${t.code.replace(/^(?=.)/gm, '        ')}    }\n}\n`)
+    .map((t, i) => `class Test${i + 1} {\n    public static void main(String[] args) throws Exception {\n${t.code.replace(/^(?=.)/gm, '        ')}    }\n}\n`)
     .join('\n')}`
 
 export function lineNumber(files: Files, text: string, nth?: number): { file: string; line: number } {

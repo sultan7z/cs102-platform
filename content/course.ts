@@ -11,7 +11,7 @@ export const outline: TopicInfo[] = [
   { id: 'polymorphism', title: 'Polymorphism and interfaces', className: 'Polymorphism', weeks: 'Week 8', summary: 'Casting, abstract methods, Comparable and Comparator' },
   { id: 'collections', title: 'Collections', className: 'Collections', weeks: 'Weeks 9-11', summary: 'Lists, sets, maps, queues and iterators' },
   { id: 'generics', title: 'Generics', className: 'Generics', weeks: 'Weeks 12-13', summary: 'Generic types, methods and classes' },
-  { id: 'exceptions-files-lambdas', title: 'Exceptions, files and lambdas', className: 'ExceptionsFilesLambdas', weeks: 'Not in the weekly schedule', summary: 'Exception handling, text files and lambda expressions', phase: 4, confirmTiming: true },
+  { id: 'exceptions-files-lambdas', title: 'Exceptions, files and lambdas', className: 'ExceptionsFilesLambdas', weeks: 'Not in the weekly schedule', summary: 'Exception handling, text files and lambda expressions', confirmTiming: true },
 ]
 
 export interface Assessment {

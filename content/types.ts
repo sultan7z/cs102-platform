@@ -97,7 +97,7 @@ export const program = (method: string, demo: string, imports = ''): Files => ({
 })
 
 /** A Main class for problems about classes, with room to try the code. */
-export const demo = (code: string): Files => ({ 'Main.java': `public class Main {\n    public static void main(String[] args) {\n${indent(code, 8)}    }\n}\n` })
+export const demo = (code: string, fails = ''): Files => ({ 'Main.java': `public class Main {\n    public static void main(String[] args) ${fails && `throws ${fails} `}{\n${indent(code, 8)}    }\n}\n` })
 
 /** A test that names every field that is not private. */
 export const allPrivate = (type: string): Test => ({

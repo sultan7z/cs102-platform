@@ -8,5 +8,6 @@ import { topic as inheritance2 } from './inheritance-2/index.ts'
 import { topic as polymorphism } from './polymorphism/index.ts'
 import { topic as collections } from './collections/index.ts'
 import { topic as generics } from './generics/index.ts'
+import { topic as exceptionsFilesLambdas } from './exceptions-files-lambdas/index.ts'
 
-export const topics: Topic[] = [cs101Review, arrays2d, classDesign1, classDesign2, inheritance1, inheritance2, polymorphism, collections, generics]
+export const topics: Topic[] = [cs101Review, arrays2d, classDesign1, classDesign2, inheritance1, inheritance2, polymorphism, collections, generics, exceptionsFilesLambdas]
