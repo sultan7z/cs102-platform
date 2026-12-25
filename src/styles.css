@@ -122,7 +122,7 @@ section > h2 { margin-bottom: .6rem; }
 .next-up { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; padding: 1.5rem 1.25rem 1.25rem; border-radius: var(--card); background: var(--raised); }
 .next-up h2 { margin: 0; font: inherit; font-weight: 600; }
 .next-up > p, .next-up .primary { grid-column: 1 / -1; }
-.next-up .what { margin: 1.1rem 0 0; font: 700 1.75rem/1.2 var(--head); text-wrap: balance; }
+.next-up .what { margin: 1.1rem 0 0; font: 700 clamp(1.5rem, 8vw, 1.75rem)/1.2 var(--head); text-wrap: balance; }
 .next-up .primary { min-height: 60px; margin-top: .9rem; font-size: 1.1rem; }
 .ready ul:not(.legend) { display: grid; gap: .35rem; margin: .5rem -.75rem 1.1rem; }
 .ready a { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; padding: .65rem .75rem .8rem; border-radius: var(--control); text-decoration: none; }
@@ -146,7 +146,7 @@ section > h2 { margin-bottom: .6rem; }
 .topic { display: grid; gap: 1rem; }
 .topic section { margin: 0; }
 .topic-head { margin: 0 0 .75rem; }
-.topic-head h1 { font-size: 2rem; }
+.topic-head h1 { font-size: clamp(1.75rem, 9.4vw, 2rem); }
 .topic-head .kind-bar { margin-top: .9rem; }
 .crumb { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin-left: -.35rem; padding-right: .75rem; border-radius: var(--control); font-weight: 600; text-decoration: none; }
 .learn, .practice { display: grid; gap: 1rem; }
@@ -497,14 +497,14 @@ legend { padding: 0; font: 600 1.05rem var(--head); }
   .countdown .days { font-size: 11.5rem; }
   .countdown .word { font-size: 4.5rem; }
   .countdown h1 { font-size: 1.75rem; }
-  .next-up { grid-column: span 7; grid-template-columns: 1fr 15rem; grid-template-rows: 1fr auto auto auto; column-gap: 2rem; padding: 1.25rem 1.25rem 1.25rem 2.25rem; }
+  .next-up { grid-column: span 7; grid-template-columns: 1fr minmax(0, clamp(7rem, 40vw - 25rem, 15rem)); grid-template-rows: 1fr auto auto auto; column-gap: 2rem; padding: 1.25rem 1.25rem 1.25rem 2.25rem; }
   .next-up > h2, .next-up > p, .next-up .primary { grid-column: 1; }
   .next-up .tile { grid-column: 2; grid-row: 1 / 5; align-self: stretch; width: auto; height: auto; font-size: 5.5rem; }
-  .next-up .tile .icon { stroke-width: 1.7; }
+  .next-up .tile .icon { width: 50%; height: auto; stroke-width: 1.7; }
   .next-up h2 { align-self: end; }
-  .next-up .what { margin-top: .75rem; font-size: 2.4rem; }
+  .next-up .what { margin-top: .75rem; font-size: clamp(1.7rem, 6.25vw - 2.8rem, 2.4rem); }
   .next-up > p { font-size: 1.1rem; }
-  .next-up .primary { min-height: 64px; margin: 1.25rem 0 1rem; padding-inline: 2.25rem; }
+  .next-up .primary { min-height: 64px; margin: 1.25rem 0 1rem; padding-inline: 2.25rem; white-space: nowrap; }
   .ready { grid-column: span 7; }
   .agenda { grid-column: span 5; margin-top: .5rem; }
   .grade-card { grid-column: span 8; }
