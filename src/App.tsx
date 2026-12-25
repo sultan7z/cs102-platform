@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react'
+import { topicContent } from './lib/content.ts'
+import { useRoute } from './lib/router.ts'
+import { useStore } from './lib/store.ts'
+import { LessonPage } from './pages/LessonPage.tsx'
+import { QuizPage } from './pages/QuizPage.tsx'
+import { SettingsPage } from './pages/SettingsPage.tsx'
+import { TodayPage } from './pages/TodayPage.tsx'
+import { TopicPage } from './pages/TopicPage.tsx'
+import { TopicsPage } from './pages/TopicsPage.tsx'
+import { TracePage } from './pages/TracePage.tsx'
+import { Tabs } from './ui/Layout.tsx'
+
+function useUpdate() {
+  const [waiting, setWaiting] = useState<ServiceWorker>()
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    const hadController = !!navigator.serviceWorker.controller
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload() })
+    void navigator.serviceWorker.register('./sw.js').then((registration) => {
+      if (registration.waiting && hadController) setWaiting(registration.waiting)
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing
+        worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && hadController) setWaiting(worker) })
+      })
+    })
+  }, [])
+  return waiting
+}
+
+function Screen({ route }: { route: string[] }) {
+  const [section = '', id = '', view, item] = route
+  if (section === 't') {
+    const topic = topicContent(id)
+    if (!topic) return <TopicsPage />
+    if (view === 'lesson') return <LessonPage topic={topic} />
+    if (view === 'question') return <QuizPage topic={topic} />
+    if (view === 'trace' && topic.traces.some((t) => t.id === item)) return <TracePage key={item} topic={topic} id={item} />
+    return <TopicPage topic={topic} />
+  }
+  if (section === 'topics') return <TopicsPage />
+  if (section === 'settings') return <SettingsPage />
+  return <TodayPage />
+}
+
+export function App() {
+  const route = useRoute()
+  const { ready, storageError } = useStore()
+  const waiting = useUpdate()
+  const path = route.join('/')
+  useEffect(() => { window.scrollTo(0, 0) }, [path])
+  if (!ready) return null
+  const focused = route[0] === 't' && route.length > 2
+  return (
+    <>
+      <main className={focused ? 'focused' : ''}>
+        {storageError && <p className="notice" role="alert">Progress can't be saved on this device: {storageError}. Private browsing often causes this.</p>}
+        {waiting && <p className="notice">A new version is ready. <button type="button" className="link" onClick={() => waiting.postMessage('activate')}>Update now</button></p>}
+        <Screen key={path} route={route} />
+      </main>
+      {!focused && <Tabs current={route[0] === 't' ? 'topics' : route[0] ?? ''} />}
+    </>
+  )
+}

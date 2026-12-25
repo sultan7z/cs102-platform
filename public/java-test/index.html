@@ -35,18 +35,20 @@
 <button id="copy" class="plain" hidden>Copy report</button>
 <p id="credit"><a href="https://cheerpj.com/">Built with CheerpJ</a>. The compiler is OpenJDK 8 javac (GPLv2 with Classpath Exception).</p>
 <script type="module">
-  import { JavaRunner } from './cheerpj/java-runner.js';
+  import { JavaRunner } from './java-runner.js';
   import { judge } from './judge.js';
   const KNOWN_GAPS = ['exceptions', 'file-io', 'stack-overflow'];
   const $ = (id) => document.getElementById(id);
-  const source = async (name) => (await fetch(`cases/two-class/${name}.java`)).text();
+  const checks = await (await fetch('checks.json')).json();
+  const source = (name) => checks.find((c) => c.name === 'two-class').files.find((f) => f.name === name).content;
   const start = performance.now();
   const seconds = () => ((performance.now() - start) / 1000).toFixed(0);
   let beat = start;
   window.jank = 0;
   setInterval(() => { const now = performance.now(); window.jank = Math.max(window.jank, now - beat - 20); beat = now; }, 20);
   const clock = setInterval(() => { $('stage').textContent = `Loading the Java compiler… ${seconds()} s. The first visit is the slowest.`; }, 1000);
-  [$('a').value, $('b').value] = await Promise.all([source('BankAccount'), source('Main')]);
+  $('a').value = source('BankAccount.java');
+  $('b').value = source('Main.java');
   const program = () => [{ name: 'BankAccount.java', content: $('a').value }, { name: 'Main.java', content: $('b').value }];
   const runner = new JavaRunner();
   window.runner = runner;
@@ -82,7 +84,6 @@
   $('all').onclick = async () => {
     busy(true);
     $('checks').replaceChildren();
-    const checks = await (await fetch('checks.json')).json();
     for (const [i, check] of checks.entries()) {
       $('all').textContent = `Running ${i + 1} of ${checks.length}…`;
       window.jank = 0;

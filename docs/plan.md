@@ -9,10 +9,10 @@
 
 ## Structure
 
-- React, TypeScript and Vite, installable as a PWA. Progress in IndexedDB.
-- `content/topics.json` sets topic order, weeks and exam coverage. One folder per topic holds lessons, problems, traces and bugs as data, each explanation in English and simple Arabic.
-- Every Java example, solution, test and trace is a real `.java` file. `npm run verify:java` compiles and runs all of them with JDK 8 and records trace output, so answers cannot be typed by hand.
-- Lessons, tracing and quizzes are cached for offline use. Running code needs a connection, and the app says so.
+- React, TypeScript and Vite. A small service worker (`src/sw.js`) caches the app. Progress is in IndexedDB.
+- `content/course.ts` sets topic order, weeks, dates, weights and exam defaults. Each topic has its own folder with lessons, questions, traces, bugs and problems, explained in English and simple Arabic.
+- `npm run record` compiles and runs every Java program on JDK 8 and writes the results to `content/recorded`. It fails if a quiz answer, trace step, bug or solution disagrees with real Java. `npm run verify` checks the same thing without writing, and runs before every deployment.
+- Lessons, tracing and quizzes work offline. Running code needs a connection, and the app says so.
 
 ## Assumptions, editable in the app
 

@@ -1,0 +1,75 @@
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, readdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import type { Files } from '../content/types.ts'
+
+export interface Job { id: string; files: Files; record?: boolean; runs?: { main: string; stdin?: string }[] }
+export interface CompileError { file: string; line: number; code: string; message: string }
+export interface Run { output: string; failure: string; events: { file: string; line: number; printed: number }[] }
+export interface Result { errors: CompileError[]; runs: Run[] }
+
+const jdk = process.env.JDK8_HOME ?? process.env.JAVA_HOME_8_X64 ?? '/usr/lib/jvm/java-8-openjdk-amd64'
+const env = { ...process.env }
+delete env.JAVA_TOOL_OPTIONS
+delete env._JAVA_OPTIONS
+
+function buildHarness() {
+  const dir = path.join(import.meta.dirname, '../java/harness')
+  const out = mkdtempSync(path.join(tmpdir(), 'harness-'))
+  const sources = readdirSync(dir).map((f) => path.join(dir, f))
+  execFileSync(`${jdk}/bin/javac`, ['-XDignore.symbol.file', '-cp', `${jdk}/lib/tools.jar`, '-d', out, ...sources], { env })
+  return out
+}
+
+function encode(jobs: Job[]) {
+  const parts: Buffer[] = []
+  const int = (n: number) => { const b = Buffer.alloc(4); b.writeInt32BE(n); parts.push(b) }
+  const text = (s: string) => { const b = Buffer.from(s); int(b.length); parts.push(b) }
+  for (const { id, files, record, runs = [{ main: 'Main' }] } of jobs) {
+    text(id)
+    int(record ? 1 : 0)
+    int(Object.keys(files).length)
+    for (const [name, content] of Object.entries(files)) { text(name); text(content) }
+    int(runs.length)
+    for (const run of runs) { text(run.main); text(run.stdin ?? '') }
+  }
+  return Buffer.concat(parts)
+}
+
+function decode(data: Buffer) {
+  let at = 0
+  const int = () => { at += 4; return data.readInt32BE(at - 4) }
+  const text = () => { const n = int(); at += n; return data.toString('utf8', at - n, at) }
+  const list = <T>(read: () => T) => Array.from({ length: int() }, read)
+  const results = new Map<string, Result>()
+  while (at < data.length) {
+    const id = text()
+    const errors = list(() => ({ file: text(), line: int(), code: text(), message: text() }))
+    const runs = list(() => ({
+      output: text(),
+      failure: text(),
+      events: text().split(';').filter(Boolean).map((e) => { const [file, line, printed] = e.split(':'); return { file, line: +line, printed: +printed } }),
+    }))
+    results.set(id, { errors, runs })
+  }
+  return results
+}
+
+function runBatch(classes: string, jobs: Job[]) {
+  return new Promise<Map<string, Result>>((resolve, reject) => {
+    const child = spawn(`${jdk}/bin/java`, ['-cp', `${classes}:${jdk}/lib/tools.jar`, 'Harness'], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+    const chunks: Buffer[] = []
+    child.stdout.on('data', (c) => chunks.push(c))
+    child.on('error', reject)
+    child.on('close', (code) => (code ? reject(new Error(`Harness exited with ${code}`)) : resolve(decode(Buffer.concat(chunks)))))
+    child.stdin.end(encode(jobs))
+  })
+}
+
+export async function runOnJdk8(jobs: Job[], workers = 3) {
+  const classes = buildHarness()
+  const batches = Array.from({ length: Math.min(workers, jobs.length) }, (_, w) => jobs.filter((_, i) => i % workers === w))
+  const results = await Promise.all(batches.map((batch) => runBatch(classes, batch)))
+  return new Map(results.flatMap((r) => [...r]))
+}

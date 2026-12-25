@@ -4,9 +4,10 @@ import { readFile, readdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { judge } from './judge.js';
+import { judge } from '../public/java-test/judge.js';
 
-const root = import.meta.dirname;
+const root = path.join(import.meta.dirname, '../public');
+const casesDir = path.join(import.meta.dirname, '../java/cases');
 const jdk = process.env.JDK8_HOME ?? '/usr/lib/jvm/java-8-openjdk-amd64';
 const wanted = process.argv.slice(2);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
@@ -21,9 +22,9 @@ const sh = (cmd, args, { cwd, input = '', timeout = 20000 } = {}) => new Promise
 });
 
 async function loadCases() {
-  const names = (await readdir(path.join(root, 'cases'))).filter((n) => !wanted.length || wanted.includes(n));
+  const names = (await readdir(casesDir)).filter((n) => !wanted.length || wanted.includes(n));
   return Promise.all(names.map(async (name) => {
-    const dir = path.join(root, 'cases', name);
+    const dir = path.join(casesDir, name);
     const entries = await readdir(dir);
     const files = await Promise.all(entries.filter((f) => f.endsWith('.java')).map(async (f) => ({ name: f, content: await readFile(path.join(dir, f), 'utf8') })));
     const stdin = entries.includes('stdin.txt') ? await readFile(path.join(dir, 'stdin.txt'), 'utf8') : '';
@@ -52,7 +53,7 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/${process.env.PAGE ?? 'index.html'}`;
+const url = `http://127.0.0.1:${server.address().port}/java-test/index.html`;
 
 async function chromiumBrowser() {
   const { chromium } = createRequire(import.meta.url)('playwright');
@@ -104,7 +105,7 @@ async function webkitBrowser() {
 if (wanted[0] === '--expected') {
   wanted.length = 0;
   const cases = await loadCases();
-  await writeFile(path.join(root, 'checks.json'), JSON.stringify(cases.map(({ realErr, ...test }) => test), null, 1) + '\n');
+  await writeFile(path.join(root, 'java-test/checks.json'), JSON.stringify(cases.map(({ realErr, ...test }) => test), null, 1) + '\n');
   console.log(`checks.json: ${cases.length} programs run on the real JDK 8`);
   process.exit(0);
 }

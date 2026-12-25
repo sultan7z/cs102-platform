@@ -1,0 +1,133 @@
+import { openDB, type IDBPDatabase } from 'idb'
+import { useSyncExternalStore } from 'react'
+
+export type Kind = 'lesson' | 'question' | 'trace' | 'bug' | 'problem'
+
+export interface Attempt {
+  key?: number
+  at: number
+  kind: Kind
+  topic: string
+  item: string
+  correct: boolean
+  given?: string
+  exam?: string
+}
+
+export interface Draft { id: string; files: Record<string, string>; runs: number; hints: number; tried: string[] }
+
+export interface ExamResult {
+  id: string
+  preset: string
+  startedAt: number
+  finishedAt: number
+  score: number
+  total: number
+  byTopic: Record<string, { right: number; total: number }>
+}
+
+export interface ExamChoice { minutes: number; covers: string[]; mix: { questions: number; traces: number; bugs: number; problems: number } }
+
+export interface Settings { language: 'en' | 'ar'; suggestions: boolean; presets: Record<string, ExamChoice> }
+
+export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: ExamResult[]; settings: Settings; storageError?: string }
+
+const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {} }
+const BACKUP_FORMAT = 'cs102-progress'
+
+let state: State = { ready: false, attempts: [], drafts: {}, exams: [], settings: DEFAULTS }
+let db: IDBPDatabase | undefined
+const listeners = new Set<() => void>()
+
+function set(patch: Partial<State>) {
+  state = { ...state, ...patch }
+  listeners.forEach((notify) => notify())
+}
+
+const subscribe = (notify: () => void) => {
+  listeners.add(notify)
+  return () => void listeners.delete(notify)
+}
+
+export const useStore = () => useSyncExternalStore(subscribe, () => state)
+export const getState = () => state
+
+export async function openStore() {
+  try {
+    db = await openDB('cs102', 1, {
+      upgrade(d) {
+        d.createObjectStore('attempts', { keyPath: 'key', autoIncrement: true })
+        d.createObjectStore('drafts', { keyPath: 'id' })
+        d.createObjectStore('exams', { keyPath: 'id' })
+        d.createObjectStore('settings')
+      },
+    })
+    const [attempts, drafts, exams, settings] = await Promise.all([db.getAll('attempts'), db.getAll('drafts'), db.getAll('exams'), db.get('settings', 'main')])
+    set({ ready: true, attempts, drafts: Object.fromEntries(drafts.map((d: Draft) => [d.id, d])), exams, settings: { ...DEFAULTS, ...settings } })
+    void navigator.storage?.persist?.()
+  } catch (e) {
+    set({ ready: true, storageError: e instanceof Error ? e.message : String(e) })
+  }
+}
+
+const saved = (work?: Promise<unknown>) => work?.catch((e) => set({ storageError: String(e?.message ?? e) }))
+
+export function addAttempt(attempt: Omit<Attempt, 'at'>) {
+  const full = { ...attempt, at: Date.now() }
+  set({ attempts: [...state.attempts, full] })
+  void saved(db?.add('attempts', full))
+}
+
+export function saveDraft(draft: Draft) {
+  set({ drafts: { ...state.drafts, [draft.id]: draft } })
+  void saved(db?.put('drafts', draft))
+}
+
+export function addExam(result: ExamResult) {
+  set({ exams: [...state.exams, result] })
+  void saved(db?.put('exams', result))
+}
+
+export function saveSettings(patch: Partial<Settings>) {
+  const settings = { ...state.settings, ...patch }
+  set({ settings })
+  void saved(db?.put('settings', settings, 'main'))
+}
+
+export function exportProgress() {
+  const { attempts, drafts, exams, settings } = state
+  const data = attempts.map(({ key: _, ...rest }) => rest)
+  return JSON.stringify({ format: BACKUP_FORMAT, version: 1, savedAt: new Date().toISOString(), attempts: data, drafts: Object.values(drafts), exams, settings }, null, 1)
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+function readBackup(text: string) {
+  let data: unknown
+  try { data = JSON.parse(text) } catch { throw new Error('This file is not valid JSON.') }
+  if (!isRecord(data) || data.format !== BACKUP_FORMAT || data.version !== 1) throw new Error('This is not a CS102 progress file.')
+  const { attempts, drafts, exams, settings } = data
+  const goodAttempt = (a: unknown) => isRecord(a) && typeof a.at === 'number' && typeof a.topic === 'string' && typeof a.item === 'string' && typeof a.correct === 'boolean'
+  const goodDraft = (d: unknown) => isRecord(d) && typeof d.id === 'string' && isRecord(d.files) && Array.isArray(d.tried)
+  const goodExam = (e: unknown) => isRecord(e) && typeof e.id === 'string' && isRecord(e.byTopic)
+  if (!Array.isArray(attempts) || !attempts.every(goodAttempt) || !Array.isArray(drafts) || !drafts.every(goodDraft) || !Array.isArray(exams) || !exams.every(goodExam) || !isRecord(settings)) {
+    throw new Error('This progress file is damaged, so nothing was changed.')
+  }
+  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as ExamResult[], settings: { ...DEFAULTS, ...settings } as Settings }
+}
+
+/** Replaces all progress with the backup, or changes nothing if the file is not valid. */
+export async function importProgress(text: string) {
+  const backup = readBackup(text)
+  if (db) {
+    const tx = db.transaction(['attempts', 'drafts', 'exams', 'settings'], 'readwrite')
+    await Promise.all([tx.objectStore('attempts').clear(), tx.objectStore('drafts').clear(), tx.objectStore('exams').clear()])
+    for (const a of backup.attempts) void tx.objectStore('attempts').add(a)
+    for (const d of backup.drafts) void tx.objectStore('drafts').put(d)
+    for (const e of backup.exams) void tx.objectStore('exams').put(e)
+    void tx.objectStore('settings').put(backup.settings, 'main')
+    await tx.done
+  }
+  set({ ...backup, drafts: Object.fromEntries(backup.drafts.map((d) => [d.id, d])) })
+  return backup.attempts.length
+}

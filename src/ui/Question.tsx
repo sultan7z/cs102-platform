@@ -1,0 +1,41 @@
+import { useMemo, useState } from 'react'
+import type { Question as Q } from '../../content/types.ts'
+import { Code } from './Code.tsx'
+import { Explain, Rich } from './Explain.tsx'
+
+interface Props { question: Q; seed?: number; chosen?: number; reveal?: boolean; onChoose: (option: number) => void }
+
+function shuffled(count: number, seed: number) {
+  const order = Array.from({ length: count }, (_, i) => i)
+  let s = seed
+  for (let i = count - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) % 2147483648
+    const j = s % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+
+export function Question({ question, seed, chosen, reveal, onChoose }: Props) {
+  const [fallback] = useState(() => Math.floor(Math.random() * 1e6))
+  const order = useMemo(() => shuffled(question.options.length, seed ?? fallback), [question, seed, fallback])
+  const outputs = question.proof === 'output'
+  return (
+    <section className="question">
+      <h3><Rich text={question.prompt} /></h3>
+      {question.code && <Code code={question.code} />}
+      <div className="options" role="radiogroup" aria-label="Answers">
+        {order.map((option) => {
+          const verdict = !reveal ? '' : option === question.answer ? ' right' : option === chosen ? ' wrong' : ''
+          return (
+            <button key={option} type="button" role="radio" aria-checked={chosen === option} disabled={reveal} className={`option${verdict}${outputs ? ' mono' : ''}`} onClick={() => onChoose(option)}>
+              <span>{question.options[option]}</span>
+              {verdict && <b>{verdict === ' right' ? 'Correct' : 'Your answer'}</b>}
+            </button>
+          )
+        })}
+      </div>
+      {reveal && <Explain text={question.why} />}
+    </section>
+  )
+}

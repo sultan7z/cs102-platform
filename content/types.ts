@@ -1,0 +1,89 @@
+export interface Text { en: string; ar: string }
+export type Files = Record<string, string>
+export type Level = 'easy' | 'medium' | 'exam'
+
+export interface Section { title: string; body: Text; code?: string }
+
+export interface Mistake {
+  wrong: string
+  right: string
+  /** What the verifier must see when it runs `wrong`. */
+  result: 'does not compile' | 'crashes' | 'wrong output'
+  why: Text
+}
+
+export interface Question {
+  id: string
+  prompt: string
+  code?: string
+  options: string[]
+  answer: number
+  /** What the verifier must prove by running `code`. */
+  proof?: 'output' | 'does not compile' | 'crashes'
+  why: Text
+}
+
+export interface Lesson {
+  intro: Text
+  sections: Section[]
+  example: { title: string; files: Files; notes: Text }
+  mistakes: Mistake[]
+  check: [Question, Question, Question]
+}
+
+/** `line` is text found on one line of the program. If several lines contain it, `nth` picks one, counting from 1. */
+export interface Step { line: string; nth?: number; say: Text }
+
+export interface Trace {
+  id: string
+  title: string
+  level: Level
+  files: Files
+  steps: Step[]
+}
+
+export interface Bug {
+  id: string
+  title: string
+  task: string
+  files: Files
+  line: string
+  fix: string
+  result: 'does not compile' | 'crashes' | 'wrong output'
+  why: Text
+}
+
+export interface Test { name: string; code: string; stdin?: string }
+
+export interface Problem {
+  id: string
+  title: string
+  level: Level
+  prompt: string
+  starter: Files
+  solution: Files
+  tests: Test[]
+  hints: [Text, Text, Text]
+  note: Text
+}
+
+export interface Topic {
+  id: string
+  lesson: Lesson
+  quiz: Question[]
+  traces: Trace[]
+  bugs: Bug[]
+  problems: Problem[]
+}
+
+export interface TopicInfo {
+  id: string
+  title: string
+  className: string
+  weeks: string
+  summary: string
+  phase?: number
+  confirmTiming?: boolean
+}
+
+export const java = (parts: TemplateStringsArray) => parts.raw[0].replace(/^\n/, '').trimEnd() + '\n'

@@ -22,7 +22,7 @@ export class JavaRunner {
   #open() {
     this.frame?.remove();
     this.ready = new Promise((resolve, reject) => { this.#opened = { resolve, reject }; });
-    this.frame = Object.assign(document.createElement('iframe'), { src: new URL('./frame.html', import.meta.url).href, hidden: true });
+    this.frame = Object.assign(document.createElement('iframe'), { src: new URL('../java/frame.html', import.meta.url).href, hidden: true });
     document.body.append(this.frame);
   }
 

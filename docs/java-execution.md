@@ -4,7 +4,7 @@ Tested on 25 December 2026. Each option was called or run; nothing below is take
 
 ## Decision
 
-Use **CheerpJ 4.3 (Java 8 runtime) with OpenJDK 8's own `javac`**, loaded in an iframe and driven by a small launcher (`poc/launcher`).
+Use **CheerpJ 4.3 (Java 8 runtime) with OpenJDK 8's own `javac`**, loaded in an iframe and driven by a small launcher (`java/launcher`).
 
 ## Options compared
 
@@ -18,7 +18,7 @@ Use **CheerpJ 4.3 (Java 8 runtime) with OpenJDK 8's own `javac`**, loaded in an 
 
 ## Proof
 
-`poc/verify.mjs` compiles and runs each program in `poc/cases` with a real JDK 8 (1.8.0_514), then in the browser, and compares standard output, compile errors and whether the program failed.
+`scripts/verify-browser.mjs` compiles and runs each program in `java/cases` with a real JDK 8 (1.8.0_514), then in the browser, and compares standard output, compile errors and whether the program failed.
 
 Chromium 159 and WebKitGTK 2.52.6 give the same result: **10 of 13 match**.
 
@@ -45,16 +45,18 @@ Measured on a 4-core Linux container with an empty cache, partly while running s
 
 Not yet measured on a real iPhone. WebKitGTK shares Safari's engine family but is not Safari on iOS.
 
+The page at `/java-test/` runs the same programs on any phone and gives a report to copy.
+
 ## Reproduce
 
 Needs Node, Playwright with Chromium, JDK 8, and for WebKit `webkit2gtk-driver` and `xvfb`.
 
 ```sh
-poc/build-launcher.sh
-BROWSER=chromium node poc/verify.mjs
-BROWSER=webkit node poc/verify.mjs
+npm run java
+BROWSER=chromium node scripts/verify-browser.mjs
+BROWSER=webkit node scripts/verify-browser.mjs
 ```
 
 ## Third-party code
 
-`poc/cheerpj/javac8.jar` is `javac` extracted unmodified from OpenJDK 8 `tools.jar` (GPLv2 with Classpath Exception; see `poc/cheerpj/LICENSE-openjdk.txt`). Source: <https://github.com/openjdk/jdk8u>.
+`public/java/javac8.jar` is `javac` extracted unmodified from OpenJDK 8 `tools.jar` (GPLv2 with Classpath Exception; see `public/java/LICENSE-openjdk.txt`). Source: <https://github.com/openjdk/jdk8u>.

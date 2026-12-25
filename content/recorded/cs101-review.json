@@ -1,0 +1,221 @@
+{
+ "example": {
+  "source": "9b9e09d9daef",
+  "output": "70\n80\n81.67\n"
+ },
+ "t1": {
+  "source": "82b4aa59d630",
+  "output": "3.0\n3.5\n1\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "3.0\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "3.0\n3.5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "3.0\n3.5\n1\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "6a349ea3ab1e",
+  "output": "1 1\n3 4\n5 9\nend 9\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "1 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "1 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "1 1\n3 4\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "1 1\n3 4\n5 9\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "1 1\n3 4\n5 9\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "1 1\n3 4\n5 9\nend 9\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "4b5b95ea0554",
+  "output": "5\n10\n10 6\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": "5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "5\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 19,
+    "output": "5\n10\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "5\n10\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "5\n10\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": "5\n10\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "5\n10\n10 6\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "8edc61225025",
+  "output": "true\nfalse\ntrue\ncs102! cs102\n7\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 4,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "true\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "true\nfalse\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "true\nfalse\ntrue\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": "true\nfalse\ntrue\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "true\nfalse\ntrue\ncs102! cs102\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "true\nfalse\ntrue\ncs102! cs102\n7\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "d5db3b468e24",
+  "output": "f4\ng3\nf2\ng1\nf0\n12\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "f4\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "f4\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "f4\ng3\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "f4\ng3\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "f4\ng3\nf2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "f4\ng3\nf2\ng1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "f4\ng3\nf2\ng1\nf0\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": "f4\ng3\nf2\ng1\nf0\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": "f4\ng3\nf2\ng1\nf0\n12\n"
+   }
+  ]
+ }
+}
