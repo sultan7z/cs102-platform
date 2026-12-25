@@ -435,4 +435,149 @@ public class Main {
 }
 `,
   },
+  'intf.expected.here': {
+    title: 'That is a class, not an interface',
+    say: { en: 'Only interfaces may stand after `implements`. For a class, write `extends`.', ar: 'بعد `implements` تأتي الواجهات فقط. مع الصنف اكتب `extends`.' },
+    sample: java`
+class Base {
+}
+
+class Child implements Base {
+}
+`,
+  },
+  'no.intf.expected.here': {
+    title: 'That is an interface, not a class',
+    say: { en: 'A class uses `implements` for an interface. `extends` is for a superclass.', ar: 'يستخدم الصنف `implements` مع الواجهة. أما `extends` فللأب.' },
+    sample: java`
+interface Flying {
+}
+
+class Bird extends Flying {
+}
+`,
+  },
+  'generic.array.creation': {
+    title: 'Arrays of a generic type are not allowed',
+    say: { en: 'You cannot write `new` for an array of a generic type. Use an `ArrayList`, or create an `Object[]` and cast it.', ar: 'لا يمكنك استخدام `new` لإنشاء مصفوفة من نوع عام. استخدم `ArrayList` أو أنشئ `Object[]` ثم حوّلها.' },
+    sample: java`
+List<String>[] lists = new List<String>[3];
+`,
+  },
+  'type.found.req': {
+    title: 'Only object types fit between < >',
+    say: { en: 'Primitive types cannot be type arguments. Use the wrapper class: `Integer` for `int`, `Double` for `double`.', ar: 'لا يمكن وضع الأنواع البدائية بين `< >`. استخدم الصنف المغلّف: `Integer` بدل `int` و`Double` بدل `double`.' },
+    sample: java`
+List<int> numbers = new ArrayList<>();
+`,
+  },
+  'cant.ref.non.effectively.final.var': {
+    title: 'This variable changes, so a lambda cannot use it',
+    say: { en: 'A lambda or an inner class can use a local variable only if its value never changes. Copy the value into a new variable first.', ar: 'يستطيع تعبير lambda استخدام متغير محلي فقط إذا لم تتغير قيمته أبدًا. انسخ القيمة أولًا إلى متغير جديد: `int copy = n;`.' },
+    sample: java`
+int n = 1;
+n++;
+Runnable r = () -> System.out.println(n);
+`,
+  },
+  'except.already.caught': {
+    title: 'An earlier catch already handles this',
+    say: { en: 'The `catch` for the superclass exception stands first and takes everything. Put the more specific exception before it.', ar: 'يوجد `catch` للاستثناء الأب في البداية ويلتقط كل شيء. ضع الاستثناء الأكثر تحديدًا قبله.' },
+    sample: java`
+try {
+    int x = Integer.parseInt("a");
+} catch (RuntimeException e) {
+    System.out.println("1");
+} catch (NumberFormatException e) {
+    System.out.println("2");
+}
+`,
+  },
+  'try.without.catch.finally.or.resource.decls': {
+    title: 'try stands alone',
+    say: { en: 'A `try` block needs at least one `catch` or a `finally` after it.', ar: 'تحتاج كتلة `try` إلى `catch` واحدة على الأقل أو `finally` بعدها.' },
+    sample: java`
+try {
+    System.out.println("a");
+}
+`,
+  },
+  'catch.without.try': {
+    title: 'catch without try',
+    say: { en: 'This `catch` does not follow a `try` block. Check the braces just before it.', ar: 'لا تأتي `catch` هذه بعد كتلة `try`. راجع الأقواس قبلها مباشرة.' },
+    sample: java`
+int a = 1;
+catch (Exception e) {
+}
+`,
+  },
+  'override.meth.doesnt.throw': {
+    title: 'The new version throws more than the old one',
+    say: { en: 'An overriding method may not add checked exceptions. Catch the exception inside, or declare it in the superclass method as well.', ar: 'لا يجوز للدالة المعاد تعريفها أن تضيف استثناءات مفحوصة (checked). التقط الاستثناء بـ `catch` داخلها أو أضف `throws` في دالة الأب أيضًا.' },
+    sample: java`
+class Reader1 {
+    void read() {
+    }
+}
+
+class Reader2 extends Reader1 {
+    void read() throws Exception {
+    }
+}
+`,
+  },
+  'abstract.meth.cant.have.body': {
+    title: 'An abstract method has no body',
+    say: { en: 'Remove the block `{ }` and end the line with `;`, or remove the word `abstract`.', ar: 'احذف الجسم `{ }` وأنه السطر بالرمز `;`، أو احذف كلمة `abstract`.' },
+    sample: java`
+abstract class Shape {
+    abstract double area() {
+        return 0;
+    }
+}
+`,
+  },
+  'ret.outside.meth': {
+    title: 'return is outside a method',
+    say: { en: 'This `return` is not inside a method. Look for an extra `}` above it.', ar: 'هذه `return` ليست داخل دالة. ابحث عن `}` زائد قبلها.' },
+    sample: java`
+class Box {
+    {
+        return;
+    }
+}
+`,
+  },
+  'break.outside.switch.loop': {
+    title: 'break is outside a loop',
+    say: { en: '`break` works only inside a loop or a `switch`. An extra `}` above may have closed the loop.', ar: 'تعمل `break` داخل حلقة أو `switch` فقط. قد يكون `}` زائد قبلها أغلق الحلقة.' },
+    sample: java`
+int a = 1;
+if (a > 0) {
+    break;
+}
+`,
+  },
+  'illegal.char': {
+    title: 'A character Java does not know',
+    say: { en: 'Often these are curly quotes from a copied text, or Arabic signs such as `،` and `؛`. Type `"`, `,` or `;` again on the keyboard.', ar: 'غالبًا تكون علامات تنصيص منسوخة من نص، أو رموزًا عربية مثل `،` و`؛`. اكتب `"` أو `,` أو `;` من جديد.' },
+    sample: java`
+int a = 1؛
+`,
+  },
+  'name.clash.same.erasure': {
+    title: 'Java sees two methods with the same parameters',
+    say: { en: 'At run time Java forgets the type between `< >`, so both methods look the same. Give one of them another name.', ar: 'أثناء التشغيل تنسى Java النوع المكتوب بين `< >`، فتبدو الدالتان متطابقتين. غيّر اسم إحداهما.' },
+    sample: java`
+import java.util.List;
+
+class Tools {
+    void show(List<String> a) {
+    }
+
+    void show(List<Integer> a) {
+    }
+}
+`,
+  },
 }

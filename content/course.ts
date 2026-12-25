@@ -8,7 +8,7 @@ export const outline: TopicInfo[] = [
   { id: 'class-design-2', title: 'Class design II', className: 'ClassDesign2', weeks: 'Week 4', summary: 'this, encapsulation, static, access and abstract classes' },
   { id: 'inheritance-1', title: 'Inheritance I', className: 'Inheritance1', weeks: 'Week 5', summary: 'Object, extends and super' },
   { id: 'inheritance-2', title: 'Inheritance II', className: 'Inheritance2', weeks: 'Weeks 6-7', summary: 'Superclass references, instanceof and protected' },
-  { id: 'polymorphism', title: 'Polymorphism and interfaces', className: 'Polymorphism', weeks: 'Week 8', summary: 'Casting, abstract methods, Comparable and Comparator', phase: 4 },
+  { id: 'polymorphism', title: 'Polymorphism and interfaces', className: 'Polymorphism', weeks: 'Week 8', summary: 'Casting, abstract methods, Comparable and Comparator' },
   { id: 'collections', title: 'Collections', className: 'Collections', weeks: 'Weeks 9-11', summary: 'Lists, sets, maps, queues and iterators', phase: 4 },
   { id: 'generics', title: 'Generics', className: 'Generics', weeks: 'Weeks 12-13', summary: 'Generic types, methods and classes', phase: 4 },
   { id: 'exceptions-files-lambdas', title: 'Exceptions, files and lambdas', className: 'ExceptionsFilesLambdas', weeks: 'Not in the weekly schedule', summary: 'Exception handling, text files and lambda expressions', phase: 4, confirmTiming: true },

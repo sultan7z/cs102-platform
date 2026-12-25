@@ -1,0 +1,285 @@
+{
+ "example": {
+  "source": "916cd3a47209",
+  "output": "Elantra: 240.0, a week 672.0\nRoom 3: 300.0, a week 840.0\nRoom 12: 400.0, a week 1120.0\n"
+ },
+ "t1": {
+  "source": "125c7c3747a4",
+  "output": "Camera\n2\ntrue\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 23,
+    "output": "Camera\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "Camera\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "Camera\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 27,
+    "output": "Camera\n2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "Camera\n2\ntrue\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "41ab26b8b8b3",
+  "output": "false\ntrue\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 33,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 37,
+    "output": "false\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 23,
+    "output": "false\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 37,
+    "output": "false\ntrue\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "b75ebcf2700b",
+  "output": "-1\n1\n2.4\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": "-1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "-1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": "-1\n1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "-1\n1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "-1\n1\n2.4\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "6c23443f2f12",
+  "output": "[Riyadh, Dammam, Abha, Taif]\n[Abha, Taif, Riyadh, Dammam]\n0\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "[Riyadh, Dammam, Abha, Taif]\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 33,
+    "output": "[Riyadh, Dammam, Abha, Taif]\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 35,
+    "output": "[Riyadh, Dammam, Abha, Taif]\n[Abha, Taif, Riyadh, Dammam]\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 36,
+    "output": "[Riyadh, Dammam, Abha, Taif]\n[Abha, Taif, Riyadh, Dammam]\n0\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "e35559d4567b",
+  "output": "L2\n2300.0\nB2\nfalse\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 43,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 45,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "L2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 47,
+    "output": "L2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "L2\n2300.0\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 45,
+    "output": "L2\n2300.0\nB2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 51,
+    "output": "L2\n2300.0\nB2\nfalse\n"
+   }
+  ]
+ },
+ "b1": {
+  "source": "a791e534fed6",
+  "file": "Main.java",
+  "line": 9,
+  "expected": "Welding\n",
+  "actual": "Main.java:9: error: '{' expected"
+ },
+ "b2": {
+  "source": "af7253a93ed0",
+  "file": "Main.java",
+  "line": 25,
+  "expected": "[Noor 9, Fajr 7, Badr 4]\n",
+  "actual": "[Badr 4, Fajr 7, Noor 9]\n"
+ },
+ "b3": {
+  "source": "e2d5e2b018e9",
+  "file": "Parcel.java",
+  "line": 1,
+  "expected": "Sorting 3\n[250g, 400g, 900g]\n",
+  "actual": "Sorting 3\nException in thread \"main\" java.lang.ClassCastException: Parcel cannot be cast to java.lang.Comparable\n"
+ },
+ "b4": {
+  "source": "9c28a6e722fe",
+  "file": "Main.java",
+  "line": 11,
+  "expected": "180.0\n200.0\n",
+  "actual": "200.0\n200.0\n"
+ },
+ "p1": {
+  "source": "a98b497903aa",
+  "tests": [
+   "coffee: 14.0\n8.0\n",
+   "juice: 16.0\njuice: 12.0\n",
+   "27.0\n"
+  ]
+ },
+ "p2": {
+  "source": "4278fb5e9283",
+  "tests": [
+   "true\n",
+   "false true\ntrue false\n",
+   "true false\n",
+   "true false\n",
+   "Checked\n"
+  ]
+ },
+ "p3": {
+  "source": "c876c411714a",
+  "tests": [
+   "[Cars 2006, Up 2009, Wadjda 2012]\n",
+   "[Coco 2017, Onward 2020, Soul 2020]\n",
+   "true\ntrue\n0\n",
+   "true\n"
+  ]
+ },
+ "p4": {
+  "source": "df7534ef36ca",
+  "tests": [
+   "number 42\nnumber -6\n",
+   "text of 4\ntext of 0\n",
+   "array of 3\n",
+   "a Double\na Character\na StringBuilder\n",
+   "nothing\n"
+  ]
+ },
+ "p5": {
+  "source": "a0ef6ab809a7",
+  "tests": [
+   "true\ntrue\n0\n",
+   "[Hind 95.0, Zaid 91.0]\n",
+   "[Zaid 91.0, Hind 90.0, Omar 90.0]\n",
+   "[Omar 80.0]\n",
+   "[Omar 80.0, Hind 95.0]\n"
+  ]
+ },
+ "p6": {
+  "source": "9a75af2516d1",
+  "tests": [
+   "3\n2\n",
+   "[8, 10]\n[3, 8, 5, 10]\n",
+   "0\n0\n",
+   "[8, 12]\n"
+  ]
+ },
+ "p7": {
+  "source": "7999209eeabb",
+  "tests": [
+   "Square 9.0\nHexagon 7.3\n",
+   "[Square 1.0, Hexagon 7.5, Square 9.0]\n0\n",
+   "2\n[Square 36.0, Hexagon 7.5, Square 4.0]\n",
+   "0 Square 9.0\n0 Square 9.0\n",
+   "true\nfalse\n"
+  ]
+ },
+ "p8": {
+  "source": "a4ce405c1175",
+  "tests": [
+   "[mail, read, code]\n",
+   "[b, c, d, a]\n",
+   "[test, code, mail, read]\n[test, code, mail, read]\n",
+   "[][read]\n",
+   "[d, c, b, a]\n"
+  ]
+ }
+}
