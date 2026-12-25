@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { topics } from '../content/index.ts'
+import { topics as allTopics } from '../content/index.ts'
 import { lineNumber, snippetFiles, testsFile } from '../content/snippets.ts'
 import type { Files, Mistake, Problem, Question, Text, Topic } from '../content/types.ts'
 import { compileErrors } from '../content/compile-errors.ts'
@@ -10,6 +10,9 @@ import { runtimeErrors } from '../content/runtime-errors.ts'
 import { runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
 
 const write = process.argv.includes('--write')
+/** Topic ids limit the run to those topics, which is quicker while writing content. */
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+const topics = only.length ? allTopics.filter((t) => only.includes(t.id)) : allTopics
 const recordedDir = path.join(import.meta.dirname, '../content/recorded')
 const jobs: Job[] = []
 const checks: ((results: Map<string, Result>) => void)[] = []
@@ -166,27 +169,29 @@ for (const topic of topics) {
   ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => fail(topic.id, `duplicate id ${id}`))
 }
 
-for (const [code, entry] of Object.entries(compileErrors)) {
-  checkText(`error ${code}`, entry.say)
-  run(`error ${code}`, snippetFiles(entry.sample), (r) => {
-    if (!r.errors.some((e) => e.code === `compiler.err.${code}`)) fail(`error ${code}`, `sample gives ${r.errors.map((e) => e.code).join(', ') || 'no error'}`)
-  })
-}
+if (!only.length) {
+  for (const [code, entry] of Object.entries(compileErrors)) {
+    checkText(`error ${code}`, entry.say)
+    run(`error ${code}`, snippetFiles(entry.sample), (r) => {
+      if (!r.errors.some((e) => e.code === `compiler.err.${code}`)) fail(`error ${code}`, `sample gives ${r.errors.map((e) => e.code).join(', ') || 'no error'}`)
+    })
+  }
 
-for (const [name, entry] of Object.entries(runtimeErrors)) {
-  checkText(`exception ${name}`, entry.say)
-  run(`exception ${name}`, snippetFiles(entry.sample), (r) => {
-    const actual = r.errors[0]?.message ?? r.runs[0].failure
-    if (!new RegExp(`\\.${name}\\b`).test(actual)) fail(`exception ${name}`, `sample gives ${actual || 'no exception'}`)
-  })
-}
-for (const d of differences) checkText(`difference ${d.id}`, d.say)
+  for (const [name, entry] of Object.entries(runtimeErrors)) {
+    checkText(`exception ${name}`, entry.say)
+    run(`exception ${name}`, snippetFiles(entry.sample), (r) => {
+      const actual = r.errors[0]?.message ?? r.runs[0].failure
+      if (!new RegExp(`\\.${name}\\b`).test(actual)) fail(`exception ${name}`, `sample gives ${actual || 'no exception'}`)
+    })
+  }
+  for (const d of differences) checkText(`difference ${d.id}`, d.say)
 
-const casesDir = path.join(import.meta.dirname, '../java/cases')
-for (const name of readdirSync(casesDir)) {
-  const names = readdirSync(path.join(casesDir, name))
-  const read = (f: string) => readFileSync(path.join(casesDir, name, f), 'utf8')
-  jobs.push({ id: `case ${name}`, files: Object.fromEntries(names.filter((f) => f.endsWith('.java')).map((f) => [f, read(f)])), runs: [{ main: 'Main', stdin: names.includes('stdin.txt') ? read('stdin.txt') : '' }] })
+  const casesDir = path.join(import.meta.dirname, '../java/cases')
+  for (const name of readdirSync(casesDir)) {
+    const names = readdirSync(path.join(casesDir, name))
+    const read = (f: string) => readFileSync(path.join(casesDir, name, f), 'utf8')
+    jobs.push({ id: `case ${name}`, files: Object.fromEntries(names.filter((f) => f.endsWith('.java')).map((f) => [f, read(f)])), runs: [{ main: 'Main', stdin: names.includes('stdin.txt') ? read('stdin.txt') : '' }] })
+  }
 }
 
 /** The browser changes compiled classes before running them. On a real JDK that must never change what a program does. */

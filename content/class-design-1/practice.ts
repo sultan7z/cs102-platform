@@ -1,6 +1,4 @@
-import { java, type Bug, type Files, type Problem } from '../types.ts'
-
-const demo = (code: string): Files => ({ 'Main.java': `public class Main {\n    public static void main(String[] args) {\n${code.replace(/^(?=.)/gm, '        ')}    }\n}\n` })
+import { demo, java, type Bug, type Problem } from '../types.ts'
 
 export const problems: Problem[] = [
   {

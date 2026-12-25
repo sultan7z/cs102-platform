@@ -6,7 +6,7 @@ export const outline: TopicInfo[] = [
   { id: 'arrays-2d', title: '2D arrays', className: 'Arrays2D', weeks: 'Week 2', summary: 'Declaration, access and traversal' },
   { id: 'class-design-1', title: 'Class design I', className: 'ClassDesign1', weeks: 'Week 3', summary: 'Fields, methods and constructors' },
   { id: 'class-design-2', title: 'Class design II', className: 'ClassDesign2', weeks: 'Week 4', summary: 'this, encapsulation, static, access and abstract classes' },
-  { id: 'inheritance-1', title: 'Inheritance I', className: 'Inheritance1', weeks: 'Week 5', summary: 'Object, extends and super', phase: 3 },
+  { id: 'inheritance-1', title: 'Inheritance I', className: 'Inheritance1', weeks: 'Week 5', summary: 'Object, extends and super' },
   { id: 'inheritance-2', title: 'Inheritance II', className: 'Inheritance2', weeks: 'Weeks 6-7', summary: 'Superclass references, instanceof and protected', phase: 4 },
   { id: 'polymorphism', title: 'Polymorphism and interfaces', className: 'Polymorphism', weeks: 'Week 8', summary: 'Casting, abstract methods, Comparable and Comparator', phase: 4 },
   { id: 'collections', title: 'Collections', className: 'Collections', weeks: 'Weeks 9-11', summary: 'Lists, sets, maps, queues and iterators', phase: 4 },

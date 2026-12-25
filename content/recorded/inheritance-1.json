@@ -1,0 +1,364 @@
+{
+ "example": {
+  "source": "98be00d373d8",
+  "output": "Sony 91%\nNova 85%, calls: 1\n85\n"
+ },
+ "t1": {
+  "source": "ff2ed173b2ea",
+  "output": "Animal Mishmish\nCat 9\nMishmish 8\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "Animal Mishmish\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": "Animal Mishmish\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 19,
+    "output": "Animal Mishmish\nCat 9\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": "Animal Mishmish\nCat 9\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "Animal Mishmish\nCat 9\nMishmish 8\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "5d49aab8e4ab",
+  "output": "Total 100\nVIP. Total 250\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 37,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 39,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "Total 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "Total 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": "Total 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "Total 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "Total 100\nVIP. Total 250\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "8a927764fefc",
+  "output": "circle 4 in gray\ncircle 1 in pink\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 43,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 13,
+    "output": "circle 4 in gray\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 37,
+    "output": "circle 4 in gray\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "circle 4 in gray\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "circle 4 in gray\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "circle 4 in gray\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "circle 4 in gray\ncircle 1 in pink\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "144c620ff4d8",
+  "output": "5 1\n6 12\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 5,
+    "output": "5 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": "5 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "5 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": "5 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "5 1\n6 12\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "5604f7726bce",
+  "output": "50 true\n47 false\n46 true\n0 4\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "50 true\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "50 true\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "50 true\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 34,
+    "output": "50 true\n47 false\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "50 true\n47 false\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "50 true\n47 false\n46 true\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 49,
+    "output": "50 true\n47 false\n46 true\n0 4\n"
+   }
+  ]
+ },
+ "b1": {
+  "source": "3d1ab5643249",
+  "file": "Tablet.java",
+  "line": 5,
+  "expected": "Nova 11\n",
+  "actual": "Tablet.java:5: error: constructor Device in class Device cannot be applied to given types;\n  required: String\n  found: no arguments\n  reason: actual and formal argument lists differ in length"
+ },
+ "b2": {
+  "source": "af00c5c6c83d",
+  "file": "Main.java",
+  "line": 28,
+  "expected": "Eagle can fly\n",
+  "actual": "Eagle can walk\n"
+ },
+ "b3": {
+  "source": "789521c3cd73",
+  "file": "Laptop.java",
+  "line": 11,
+  "expected": "8 GB\n16 GB, 1.5 kg\n",
+  "actual": "8 GB\nException in thread \"main\" java.lang.StackOverflowError\n"
+ },
+ "b4": {
+  "source": "795f6c55d179",
+  "file": "Account.java",
+  "line": 13,
+  "expected": "150\n120\n",
+  "actual": "150\n170\n"
+ },
+ "p1": {
+  "source": "3d80e4257130",
+  "tests": [
+   "Person\n",
+   "Sara\nKFUPM\n",
+   "Omar, KSU\n",
+   "1\n"
+  ]
+ },
+ "p2": {
+  "source": "af3544539f08",
+  "tests": [
+   "Product\n",
+   "60.0\n10.0\n",
+   "bag 60.0\n",
+   "cup 20.0\n"
+  ]
+ },
+ "p3": {
+  "source": "12a57335f430",
+  "tests": [
+   "Volvo 2020, 7.5 tons\n",
+   "MAN 2015, 12.0 tons | Isuzu 2023, 3.5 tons\n",
+   "Kia 2019\n",
+   "Checked\n"
+  ]
+ },
+ "p4": {
+  "source": "7cadfde8f980",
+  "tests": [
+   "Counter\n",
+   "2 0\n",
+   "3 5\n",
+   "0 0\n1 0\n",
+   "0 1\n"
+  ]
+ },
+ "p5": {
+  "source": "f167187b2b6f",
+  "tests": [
+   "Person\nEmployee\n",
+   "Hana earns 9000.0\nHana earns 9900.0\n",
+   "Hana earns 9000.0 and leads 4\nHana earns 10350.0 and leads 4\n",
+   "Ali earns 5000.0\nNoor earns 8400.0 and leads 2\n"
+  ]
+ },
+ "p6": {
+  "source": "d989259a2f00",
+  "tests": [
+   "Account\n",
+   "1025.0\n",
+   "true true true false 70.0\n",
+   "false false\ntrue true\ntrue false\n70.0\n",
+   "false\ntrue 200.0\n"
+  ]
+ },
+ "p7": {
+  "source": "ec9be8ab7d97",
+  "tests": [
+   "#1 Dune, 600 pages\n#2 Majid, issue 12\n#3 Map\n1 Majid\n",
+   "30.0\n7.0 20.0\n2.5\n",
+   "0.0\n0.0\n0.0\n",
+   "Object\nLibraryItem\nLibraryItem\n"
+  ]
+ },
+ "p8": {
+  "source": "927534852d0f",
+  "tests": [
+   "Question\nQuestion\n",
+   "Pi?\ntrue true\ntrue false\n",
+   "true false\ntrue\n",
+   "Type of 2.5?\n1) int\n2) double\n3) String\ntrue true\nfalse false\n",
+   "Ready?\n1) yes\n2) no\n"
+  ]
+ }
+}

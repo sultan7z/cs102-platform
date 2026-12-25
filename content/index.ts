@@ -3,5 +3,6 @@ import { topic as cs101Review } from './cs101-review/index.ts'
 import { topic as arrays2d } from './arrays-2d/index.ts'
 import { topic as classDesign1 } from './class-design-1/index.ts'
 import { topic as classDesign2 } from './class-design-2/index.ts'
+import { topic as inheritance1 } from './inheritance-1/index.ts'
 
-export const topics: Topic[] = [cs101Review, arrays2d, classDesign1, classDesign2]
+export const topics: Topic[] = [cs101Review, arrays2d, classDesign1, classDesign2, inheritance1]

@@ -95,3 +95,18 @@ const indent = (code: string, by: number) => code.replace(/^(?=.)/gm, ' '.repeat
 export const program = (method: string, demo: string, imports = ''): Files => ({
   'Main.java': `${imports && `${imports.trim()}\n\n`}public class Main {\n${indent(method, 4)}\n    public static void main(String[] args) {\n${indent(demo, 8)}    }\n}\n`,
 })
+
+/** A Main class for problems about classes, with room to try the code. */
+export const demo = (code: string): Files => ({ 'Main.java': `public class Main {\n    public static void main(String[] args) {\n${indent(code, 8)}    }\n}\n` })
+
+/** A test that names every field that is not private. */
+export const allPrivate = (type: string): Test => ({
+  name: 'Every field is private',
+  code: `for (java.lang.reflect.Field f : ${type}.class.getDeclaredFields()) {
+    if (!java.lang.reflect.Modifier.isPrivate(f.getModifiers())) {
+        System.out.println("Not private: " + f.getName());
+    }
+}
+System.out.println("Checked");
+`,
+})

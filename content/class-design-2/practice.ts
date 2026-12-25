@@ -1,17 +1,4 @@
-import { java, type Bug, type Files, type Problem } from '../types.ts'
-
-const demo = (code: string): Files => ({ 'Main.java': `public class Main {\n    public static void main(String[] args) {\n${code.replace(/^(?=.)/gm, '        ')}    }\n}\n` })
-
-const allPrivate = (type: string) => ({
-  name: 'Every field is private',
-  code: `for (java.lang.reflect.Field f : ${type}.class.getDeclaredFields()) {
-    if (!java.lang.reflect.Modifier.isPrivate(f.getModifiers())) {
-        System.out.println("Not private: " + f.getName());
-    }
-}
-System.out.println("Checked");
-`,
-})
+import { allPrivate, demo, java, type Bug, type Problem } from '../types.ts'
 
 export const problems: Problem[] = [
   {
