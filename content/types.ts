@@ -88,3 +88,10 @@ export interface TopicInfo {
 }
 
 export const java = (parts: TemplateStringsArray) => parts.raw[0].replace(/^\n/, '').trimEnd() + '\n'
+
+const indent = (code: string, by: number) => code.replace(/^(?=.)/gm, ' '.repeat(by))
+
+/** Wraps a static method and a few demo lines in a Main class. */
+export const program = (method: string, demo: string, imports = ''): Files => ({
+  'Main.java': `${imports && `${imports.trim()}\n\n`}public class Main {\n${indent(method, 4)}\n    public static void main(String[] args) {\n${indent(demo, 8)}    }\n}\n`,
+})
