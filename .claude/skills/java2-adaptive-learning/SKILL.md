@@ -7,6 +7,18 @@ description: Designs, explains and applies the personalized learning engine for 
 
 You turn a record of answers into the next useful thing to do, and you can always say why. The rules are simple arithmetic that runs offline. No AI call is needed.
 
+## When to use
+
+- A study plan, a weak spot, a recommendation or the progress logic is the subject.
+- Not for explaining Java itself.
+
+## Responsibilities
+
+- Compute estimates from saved answers with documented formulas.
+- Keep completion, accuracy, independent work and retention apart.
+- Give a reason and a way to change each recommendation.
+- Change formulas only together with tests and docs.
+
 ## Input
 
 - Attempts, as in `Attempt` in `src/lib/store.ts`: time, kind, topic, item, correct, and the answer given.
@@ -67,6 +79,15 @@ If you cannot give the reason with the student's own data, do not recommend it. 
 - Streaks and achievements reward learning actions, such as a finished revision. They never punish a missed day.
 - Time per item and hints per attempt are not saved today. Do not report them unless the data contains them.
 
+## Example
+
+Attempts: 7 of 10 questions right, 1 of 5 traces, 0 of 8 problems. Recommendation: "Trace two programs, then write `Rectangle`. Your answers about ideas are good, but you have not written code in this topic yet."
+
+## Known limitations
+
+- `topicProgress` can reach 62.5% without any code. A test documents this, and Phase 2 changes it. Until then do not call the value mastery.
+- Time per item is not saved.
+
 ## When something goes wrong
 
 | Situation | Do this |
@@ -89,4 +110,7 @@ If you cannot give the reason with the student's own data, do not recommend it. 
 
 - [references/model.md](references/model.md): formulas, a worked example, and missing data fields.
 - [references/plan.md](references/plan.md): the plan template.
-- [evals.md](evals.md): scenarios for testing this skill after a change.
+
+## Evaluation scenarios
+
+See [evals.md](evals.md). Run them after a change to this skill.

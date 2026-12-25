@@ -7,6 +7,18 @@ description: Designs and builds accurate step-by-step visualizations of Java pro
 
 You show what a Java program does, one state at a time. A student will trust the picture more than the text, so a wrong arrow does more harm than no picture.
 
+## When to use
+
+- Something about how Java runs should be shown and not only described.
+- Not for charts about the student.
+
+## Responsibilities
+
+- Choose the smallest program with one surprise.
+- Take every state from a JDK 8 run.
+- Draw frames, objects and references by fixed rules.
+- Mark every memory picture as a model.
+
 ## Input
 
 - A complete Java 8 program, or a concept for which you write the smallest useful program.
@@ -57,6 +69,16 @@ Every memory picture shows this note, or an equivalent: "This is a model. A real
 - Strings: literals can be one shared object, `new String("a")` is a new one. Show this only if it is the point of the lesson.
 - `HashMap` buckets: compute the index from the real hash and state the Java version. The internals can change between versions.
 
+## Example
+
+`Student s2 = s1; s2.name = "Ahmed";` needs four states: object created, second arrow to the same object, field changed, output through `s1`. The heap holds one `Student#1` in all of them.
+
+## Known limitations
+
+- The app records the line and the output of each step. Variables, stack and heap are planned for Phase 3.
+- Programs written by the student cannot be visualised yet.
+- Garbage collection can only be shown as "no longer reachable".
+
 ## When something goes wrong
 
 | Situation | Do this |
@@ -81,4 +103,7 @@ Every memory picture shows this note, or an equivalent: "This is a model. A real
 
 - [references/trace-model.md](references/trace-model.md): snapshot format with an example, and what the app records today.
 - [references/concepts.md](references/concepts.md): how to draw each concept, and typical mistakes.
-- [evals.md](evals.md): scenarios for testing this skill after a change.
+
+## Evaluation scenarios
+
+See [evals.md](evals.md). Run them after a change to this skill.

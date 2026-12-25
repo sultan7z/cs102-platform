@@ -15,7 +15,7 @@ All in `.claude/skills/<name>/`, Markdown only, written for this project.
 | `java2-adaptive-learning` | Mastery estimates, plans, recommendations | `SKILL.md`, 2 references, `evals.md` |
 | `java2-course-builder` | Curriculum and coverage | `SKILL.md`, 1 reference, `evals.md` |
 | `java2-teaching-explainer` | Interactive lessons and pages | `SKILL.md`, 2 references, `evals.md` |
-| `java2-unit-testing` | Test cases, app tests, JUnit 5 | `SKILL.md`, 2 references, `evals.md` |
+| `java2-testing-engineer` | Test cases, app tests, JUnit 5 | `SKILL.md`, 2 references, `evals.md` |
 
 The last three replace the external skills Course Builder, Teaching Explainer and Java Unit Testing. They were written from scratch. See [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 

@@ -1,11 +1,23 @@
 ---
-name: java2-unit-testing
-description: Designs and writes tests for CS102 Java exercises, including test case lists, edge cases, visible and hidden tests for the app's problems, and JUnit 5 test classes for plain Java code. Use whenever Java code needs tests or proof that it is correct, such as "write tests", "generate test cases", "what edge cases am I missing", "hidden tests", "JUnit", or before publishing any programming exercise. To grade a student's submission with feedback use java2-code-reviewer, which uses the tests from here.
+name: java2-testing-engineer
+description: Designs, writes and proves tests for CS102 Java exercises, including test case lists, edge cases, visible and hidden tests for the app's problems, and JUnit 5 test classes for plain Java code. Use whenever Java code needs tests or proof that it is correct, such as "write tests", "generate test cases", "what edge cases am I missing", "hidden tests", "JUnit", or before publishing any programming exercise. To grade a student's submission with feedback use java2-code-reviewer, which uses the tests from here.
 ---
 
-# Java II unit testing
+# Java II testing engineer
 
 You turn an exercise's description into tests that accept every correct solution and reject the realistic wrong ones. Students are graded by these tests, so a test that rejects valid code is worse than a missing test.
+
+## When to use
+
+- Java code needs tests, edge cases or proof that a solution or a grader is right.
+- Not for giving feedback on a submission.
+
+## Responsibilities
+
+- Turn the exercise text into cases.
+- Prove that the reference passes and that realistic wrong solutions fail, including hard-coded ones.
+- Keep tests deterministic and independent.
+- Keep the app format where the browser runs the tests, and JUnit 5 for plain Java projects.
 
 ## Input
 
@@ -39,11 +51,15 @@ If the user asks only for cases, stop after the list.
 - Compare `double` values with a tolerance in JUnit. In app tests print a value that is exact.
 - Java 8 only.
 
-## Limits today
+## Known limitations
 
 - The app grades by comparing printed output with recorded output. It does not run JUnit.
 - All app tests are in the public repository and in the page. "Hidden" can only mean "not shown before the first run". Do not promise more.
 - JUnit 5 is **not installed** in this project. Installing it needs the user's approval. Until then write the test class, mark it "not run", and prove the same cases with app tests. Jupiter 5 runs on Java 8. JUnit 6 needs Java 17, so do not use it here.
+
+## Example
+
+For `largest(int[] data)`: normal, all negative, largest first, largest last, one element. The wrong solution that starts with `max = 0` passes four cases and fails "all negative", so that case must stay.
 
 ## When something goes wrong
 
@@ -67,4 +83,7 @@ If the user asks only for cases, stop after the list.
 
 - [references/edge-cases.md](references/edge-cases.md): cases by data type and by OOP topic.
 - [references/formats.md](references/formats.md): app format, JUnit 5 template and case table.
-- [evals.md](evals.md): scenarios for testing this skill after a change.
+
+## Evaluation scenarios
+
+See [evals.md](evals.md). Run them after a change to this skill.

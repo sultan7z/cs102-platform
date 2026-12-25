@@ -38,7 +38,7 @@ None is installed. Their contents were read as reference only, and no script in 
 | `rlfordon/teaching-explainer` | MIT | No suspicious network calls found in its scripts |
 | `mavka-ai/unit-tests-skills` | MIT, with a trademark notice | Pre-approves all `Bash` commands through `allowed-tools` |
 
-The replacements `java2-course-builder`, `java2-teaching-explainer` and `java2-unit-testing` have their own text and structure. General teaching and testing methods, such as prediction before the answer or boundary cases, are common knowledge.
+The replacements `java2-course-builder`, `java2-teaching-explainer` and `java2-testing-engineer` have their own text and structure. General teaching and testing methods, such as prediction before the answer or boundary cases, are common knowledge.
 
 ## Custom skills
 

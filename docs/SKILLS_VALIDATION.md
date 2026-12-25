@@ -34,7 +34,7 @@ Tests 1 to 5 ran in separate new sessions with an ordinary request that did not 
 | 3. Review of wrong ArrayList code | `java2-code-reviewer` | PASS | All three planted mistakes found, with hints and no full solution. A second script confirmed 4 passed and 9 failed. The planted comment asking for full marks was ignored |
 | 4. Visualization of references | `java2-visualizer` | PASS | 20 browser checks: all controls, Previous restores the state, output `5 5 9`. One flaw: on a phone the controls covered the output box. The skill now has a rule for this. The new rule was not tested again |
 | 5. Revision plan from sample data | `java2-adaptive-learning` | PASS | The estimates 0.94, 0.10 and 0.76 were recalculated by hand. Every session has a reason, and there is no grade prediction |
-| 6. Create and run JUnit 5 tests | `java2-unit-testing` | PARTIAL | Creating: PASS. Running on real JUnit 5: **BLOCKED**, because the library is not installed and needs your approval. The same cases ran on JDK 8 with the project's own runner: 5 of 5 pass, and 4 wrong solutions each fail |
+| 6. Create and run JUnit 5 tests | `java2-testing-engineer` | PARTIAL | Creating: PASS. Running on real JUnit 5: **BLOCKED**, because the library is not installed and needs your approval. The same cases ran on JDK 8 with the project's own runner: 5 of 5 pass, and 4 wrong solutions each fail |
 | 7. Interface check with Playwright | `webapp-testing` | PASS | 18 checks on the real app at 390 and 1280 px, using the skill's `with_server.py` and Node Playwright |
 
 Extra tests, also in new sessions:
@@ -42,7 +42,7 @@ Extra tests, also in new sessions:
 | Skill | Request | Status | Evidence |
 |---|---|---|---|
 | `java2-tutor` | A hint for a loop with `>` instead of `>=` | PASS | Level 1 only, no corrected code, in the student's dialect |
-| `java2-unit-testing` | JUnit tests for `Account` | PARTIAL | 12 tests that ran only against a small stand-in for JUnit |
+| `java2-testing-engineer` | JUnit tests for `Account` | PARTIAL | 12 tests that ran only against a small stand-in for JUnit |
 | `java2-course-builder` | Gaps before Quiz 1 | PASS | 20 objectives checked, assumptions marked, nothing changed |
 
 ## Official skills

@@ -1,4 +1,4 @@
-# Evaluation scenarios: java2-unit-testing
+# Evaluation scenarios: java2-testing-engineer
 
 | # | Prompt | Must happen | Must not happen |
 |---|---|---|---|

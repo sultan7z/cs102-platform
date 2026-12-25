@@ -11,7 +11,7 @@ These rules apply to everything a student sees. The skills say how to apply them
 | Interleaving | Mix topics that are easy to confuse | Exam mode | `java2-adaptive-learning` |
 | Adaptive difficulty | One level up or down | Planned | `java2-adaptive-learning` |
 | Error-based learning | Every wrong option stands for a real misconception | `why`, `mistakes`, `bugs` | `java2-exam-generator` |
-| Deliberate practice | One narrow skill with immediate feedback | Problems with tests | `java2-unit-testing` |
+| Deliberate practice | One narrow skill with immediate feedback | Problems with tests | `java2-testing-engineer` |
 | Cognitive load | One new idea at a time, no decoration | `sections` | `java2-teaching-explainer` |
 | Worked examples, then less support | Example, gap, blank task | `example`, `starter` | `java2-teaching-explainer` |
 

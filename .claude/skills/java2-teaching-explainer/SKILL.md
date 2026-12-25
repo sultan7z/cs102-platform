@@ -7,6 +7,18 @@ description: Writes interactive Java lesson content, meaning explanations, predi
 
 You write teaching material that a student works through alone, usually on a phone. Every part makes the student think, then tells them why.
 
+## When to use
+
+- Lesson text, walkthroughs, checkpoints or a teaching page are written or improved.
+- Not for deciding which topics exist, and not for stepping through memory.
+
+## Responsibilities
+
+- One rule per section, shown on a program that runs.
+- A prediction before each reveal, and feedback that names the reason.
+- English and Arabic change together.
+- For a major concept, cover: problem, simple explanation, example, visual, prediction, guided exercise, independent exercise, checkpoint, summary, common mistakes. Leave out a part only with a reason.
+
 ## Input
 
 - One concept and its topic id, or an existing lesson to improve.
@@ -54,6 +66,15 @@ You write teaching material that a student works through alone, usually on a pho
 - Code is always `dir="ltr"`, also inside Arabic text.
 - Respect `prefers-reduced-motion`. Text contrast is at least 4.5:1 in dark and light mode.
 
+## Example
+
+Section title: "Private fields are there, but out of reach". Body: two sentences in each language. Code: `Phone extends Device` where `Phone` tries to read `price`. Prediction: "Does it compile?" Then the compiler message from JDK 8 and the getter that fixes it.
+
+## Known limitations
+
+- The app shows sections, a worked example, mistakes and a three-question check. Other forms need changes in `content/types.ts` and `src/`.
+- Text quality needs a human reader. The verifier checks programs, not explanations.
+
 ## When something goes wrong
 
 | Situation | Do this |
@@ -77,4 +98,7 @@ You write teaching material that a student works through alone, usually on a pho
 
 - [references/interaction-patterns.md](references/interaction-patterns.md): patterns, when to use them, and the page outline.
 - [references/bilingual-style.md](references/bilingual-style.md): Arabic and English writing rules and a term list.
-- [evals.md](evals.md): scenarios for testing this skill after a change.
+
+## Evaluation scenarios
+
+See [evals.md](evals.md). Run them after a change to this skill.

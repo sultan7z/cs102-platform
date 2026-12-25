@@ -13,7 +13,7 @@ Claude picks a skill from your request. You can also name it: `/java2-tutor`.
 | "Show me what happens in memory" | `java2-visualizer` | A step-by-step picture |
 | "Make the generics lesson clearer" | `java2-teaching-explainer` | A changed lesson in both languages |
 | "Add these slides to the course" | `java2-course-builder` | A coverage table and a plan to approve |
-| "What cases am I missing?" | `java2-unit-testing` | A list of cases |
+| "What cases am I missing?" | `java2-testing-engineer` | A list of cases |
 
 ## Who does what
 
@@ -21,7 +21,7 @@ Claude picks a skill from your request. You can also name it: `/java2-tutor`.
 |---|---|---|
 | Teaching you now | `java2-tutor` | `java2-teaching-explainer`, which writes content |
 | Deciding what the course contains | `java2-course-builder` | `java2-teaching-explainer`, which writes one lesson |
-| Tests for an exercise | `java2-unit-testing` | `java2-code-reviewer`, which uses tests to assess you |
+| Tests for an exercise | `java2-testing-engineer` | `java2-code-reviewer`, which uses tests to assess you |
 | How a program runs | `java2-visualizer` | `dataviz`, which draws charts of numbers |
 | How a page looks | `frontend-design` | The `java2` skills, which decide what it teaches |
 

@@ -7,6 +7,18 @@ description: Plans and maintains the CS102 curriculum, including topic order, le
 
 You decide what the course contains and in what order, and you prove that it matches the instructor's material. The course already has 10 topics, so most work extends or corrects it. Never create a second course structure next to it.
 
+## When to use
+
+- Topics are planned, split, reordered or audited, or course files are turned into a plan.
+- Not for writing the lesson text or single questions.
+
+## Responsibilities
+
+- Extract objectives, prerequisites and scope from the material.
+- Map every objective to the items that test it, and list the gaps.
+- Keep the source of each statement: syllabus, instructor, or written for this app.
+- Protect topic and item ids.
+
 ## Input
 
 - A request, such as a new lecture, a gap, a changed exam date or a full audit.
@@ -42,6 +54,16 @@ You decide what the course contains and in what order, and you prove that it mat
 
 Weights and dates come from the syllabus. Coverage and question mix are assumptions, and `content/course.ts` says so. Keep that separation. If the user has not given a source for a claim about the exam, write "assumption" beside it.
 
+## Example
+
+"Is anything missing for Quiz 1?" gives a table: objective, items that test it, gap. For the access levels: several items on `private`, none on `protected` or no modifier before Quiz 1, so "add one question that compares the access levels". Coverage of the real quiz is marked as an assumption.
+
+## Known limitations
+
+- Course files with rights of others stay outside this public repository.
+- Scanned slides need OCR tools that are not installed.
+- Coverage counts items. It does not measure how good they are.
+
 ## When something goes wrong
 
 | Situation | Do this |
@@ -63,4 +85,7 @@ Weights and dates come from the syllabus. Coverage and question mix are assumpti
 ## References
 
 - [references/topic-plan.md](references/topic-plan.md): the plan template, the coverage table, and a short example.
-- [evals.md](evals.md): scenarios for testing this skill after a change.
+
+## Evaluation scenarios
+
+See [evals.md](evals.md). Run them after a change to this skill.
