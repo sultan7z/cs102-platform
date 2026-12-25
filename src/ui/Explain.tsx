@@ -24,3 +24,6 @@ export function Explain({ text }: { text: Text }) {
     </div>
   )
 }
+
+/** English task text. Blank lines separate paragraphs. */
+export const Prose = ({ text }: { text: string }) => <>{text.split('\n\n').map((p, i) => <p key={i}><Rich text={p} /></p>)}</>

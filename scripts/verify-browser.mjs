@@ -110,11 +110,27 @@ if (wanted[0] === '--expected') {
   console.log(`checks.json: ${cases.length} programs run on the real JDK 8`);
   process.exit(0);
 }
+async function loadContent() {
+  const { topics } = await import('../content/index.ts');
+  const { testsFile } = await import('../content/snippets.ts');
+  return Promise.all(topics.filter((t) => !wanted.length || wanted.includes(t.id)).map(async (topic) => {
+    const recorded = JSON.parse(await readFile(path.join(import.meta.dirname, `../content/recorded/${topic.id}.json`), 'utf8'));
+    const programs = [
+      { name: 'example', files: topic.lesson.example.files, runs: [['Main', '']], want: [recorded.example.output] },
+      ...topic.traces.map((t) => ({ name: t.id, files: t.files, runs: [['Main', '']], want: [recorded[t.id].output] })),
+      ...topic.problems.map((p) => ({ name: p.id, files: { ...p.starter, ...p.solution, 'Tests.java': testsFile(p.tests) }, runs: p.tests.map((t, i) => [`Test${i + 1}`, t.stdin ?? '']), want: recorded[p.id].tests })),
+    ];
+    return programs.map((p) => ({ ...p, name: `${topic.id}/${p.name}` }));
+  })).then((all) => all.flat());
+}
+const content = process.env.CONTENT;
 const only = process.env.BROWSER;
 const starters = [chromiumBrowser, webkitBrowser].filter((s) => !only || s.name.startsWith(only));
-const [cases, ...engines] = await Promise.all([loadCases(), ...starters.map((start) => start().catch((e) => ({ failed: e, name: start.name })))]);
+const [cases, ...engines] = await Promise.all([content ? loadContent() : loadCases(), ...starters.map((start) => start().catch((e) => ({ failed: e, name: start.name })))]);
 const EXECUTE = `const t = performance.now(); const diagnostics = await window.runner.compile(arg.files); const compileMs = Math.round(performance.now() - t);
   const run = diagnostics.some((d) => d.error) ? null : await window.runner.run('Main', arg.stdin, arg.depth); return { compileMs, diagnostics, run };`;
+const EXECUTE_ALL = `const t = performance.now(); const errors = (await window.runner.compile(arg.files)).filter((d) => d.error); const compileMs = Math.round(performance.now() - t);
+  const outputs = errors.map((e) => e.message); if (!errors.length) for (const [main, stdin] of arg.runs) { const r = await window.runner.run(main, stdin); outputs.push(r.stdout + r.stderr); } return { outputs, compileMs };`;
 const report = {};
 await Promise.all(engines.map(async (browser) => {
   if (browser.failed) return void (report[browser.name] = { failed: String(browser.failed) });
@@ -122,14 +138,18 @@ await Promise.all(engines.map(async (browser) => {
   try {
     const loadMs = await browser.evaluate('while (!window.runner) await new Promise(r => setTimeout(r, 50)); await window.runner.ready; while (!window.loadMs) await new Promise(r => setTimeout(r, 20)); return window.loadMs;');
     const rows = [];
-    for (const test of cases) {
+    for (const test of content ? cases : []) {
+      const got = await browser.evaluate(EXECUTE_ALL, test);
+      rows.push({ name: test.name, pass: JSON.stringify(got.outputs) === JSON.stringify(test.want), want: test.want.join(''), got: got.outputs.join(''), compileMs: got.compileMs, jankMs: 0 });
+    }
+    for (const test of content ? [] : cases) {
       if (process.env.DEPTH) test.depth = +process.env.DEPTH;
       const { compileMs, diagnostics, run } = await browser.evaluate(EXECUTE, test);
       if (process.env.DEBUG) console.log(version, test.name, JSON.stringify(run ?? diagnostics).slice(0, 600));
       const jankMs = await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;');
       rows.push({ name: test.name, run, jankMs, compileMs, realErr: test.realErr, ...judge(test, diagnostics, run) });
     }
-    await browser.evaluate('document.getElementById("run").click(); while (document.getElementById("run").disabled) await new Promise(r => setTimeout(r, 50));');
+    if (!content) await browser.evaluate('document.getElementById("run").click(); while (document.getElementById("run").disabled) await new Promise(r => setTimeout(r, 50));');
     if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, `${version.split(' ')[0]}.png`), await browser.screenshot());
     report[version] = { loadMs, origins: browser.origins(), rows };
   } catch (e) {
@@ -149,4 +169,5 @@ for (const [version, { failed, loadMs, origins, rows }] of Object.entries(report
     if (!r.pass) { failures++; const got = r.got.split('\n'); r.want.split('\n').forEach((line, i) => line !== got[i] && console.log(`   jdk8 : ${line}\n   here : ${got[i]}`)); }
   }
 }
+console.log(`\n${cases.length} programs, ${failures} differ`);
 process.exit(failures ? 1 : 0);

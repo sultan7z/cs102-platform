@@ -14,7 +14,8 @@ export interface Attempt {
   exam?: string
 }
 
-export interface Draft { id: string; files: Record<string, string>; runs: number; hints: number; tried: string[] }
+/** `tried` holds a fingerprint of each different version that was run. `seen` is when the solution was opened. */
+export interface Draft { id: string; files: Record<string, string>; hints: number; tried: string[]; seen?: number }
 
 export interface ExamResult {
   id: string

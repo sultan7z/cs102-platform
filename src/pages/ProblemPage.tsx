@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react'
+import type { Topic } from '../../content/types.ts'
+import { changed, fingerprint, passed, type Outcome } from '../java/check.ts'
+import { preload } from '../java/service.ts'
+import { problemFacts } from '../lib/content.ts'
+import { useDraft } from '../lib/drafts.ts'
+import { addAttempt, useStore } from '../lib/store.ts'
+import { Code } from '../ui/Code.tsx'
+import { Explain, Prose } from '../ui/Explain.tsx'
+import { Dock, LEVELS } from '../ui/Layout.tsx'
+import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
+
+const VERSIONS_BEFORE_SOLUTION = 2
+
+export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
+  const { attempts, settings } = useStore()
+  const index = topic.problems.findIndex((p) => p.id === id)
+  const problem = topic.problems[index]
+  const following = topic.problems[index + 1]
+  const [draft, update] = useDraft(`${topic.id}/${id}`, problem.starter)
+  const [working, setWorking] = useState(false)
+  const [solution, setSolution] = useState(false)
+  const [resetting, setResetting] = useState(false)
+  useEffect(() => preload(), [])
+
+  const solved = attempts.some((a) => a.topic === topic.id && a.item === id && a.correct)
+  const open = solved || draft.tried.length >= VERSIONS_BEFORE_SOLUTION
+  const record = (outcome: Outcome, files: typeof draft.files, tests: boolean) => {
+    if (outcome.kind === 'broken') return
+    const mark = fingerprint(files)
+    if (changed(problem.starter, files) && !draft.tried.includes(mark)) update({ tried: [...draft.tried, mark] })
+    if (tests) addAttempt({ kind: 'problem', topic: topic.id, item: id, correct: passed(outcome, problem) })
+  }
+  const turn = (on: boolean) => { setWorking(on); window.scrollTo(0, 0) }
+
+  if (working) {
+    return (
+      <Workspace
+        files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={problemFacts(topic.id, id).tests}
+        suggestions={settings.suggestions} onBack={() => turn(false)} onOutcome={record}
+        header={<header className="small"><h1>{problem.title}</h1></header>}
+        next={solved ? <a className="primary" href={`#/t/${topic.id}${following ? `/problem/${following.id}` : ''}`}>{following ? 'Next problem' : 'Finish'}</a> : undefined}
+      />
+    )
+  }
+
+  return (
+    <>
+      <header className="small"><h1>{problem.title}</h1><p>{LEVELS[problem.level]}{solved && ', solved'}</p></header>
+      <Prose text={problem.prompt} />
+      <JavaStatus />
+      <section>
+        <h2>What the tests check</h2>
+        <ul className="plain">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Hints</h2>
+        {problem.hints.slice(0, draft.hints).map((h, i) => <Explain key={i} text={h} />)}
+        {draft.hints < problem.hints.length
+          ? <button type="button" className="secondary" onClick={() => update({ hints: draft.hints + 1 })}>Show hint {draft.hints + 1} of {problem.hints.length}</button>
+          : <p className="fine">No more hints.</p>}
+      </section>
+      <section>
+        <h2>Solution</h2>
+        {!open && <p>Locked. Run {VERSIONS_BEFORE_SOLUTION} different versions of your own code first. You have run {draft.tried.length}.</p>}
+        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); if (!draft.seen) update({ seen: Date.now() }) }}>Show the solution</button>}
+        {open && solution && (
+          <>
+            {Object.entries(problem.solution).map(([name, code]) => <Code key={name} name={name} code={code} />)}
+            <Explain text={problem.note} />
+          </>
+        )}
+      </section>
+      <section>
+        {resetting
+          ? <div className="notice"><p>Delete your code and start from the original file?</p><button type="button" className="secondary" onClick={() => setResetting(false)}>Keep my code</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false) }}>Delete it</button></div>
+          : changed(problem.starter, draft.files) && <button type="button" className="link" onClick={() => setResetting(true)}>Start over</button>}
+      </section>
+      <Dock back={`t/${topic.id}`}>
+        <button type="button" className="primary" onClick={() => turn(true)}>{changed(problem.starter, draft.files) ? 'Continue your code' : 'Write code'}</button>
+      </Dock>
+    </>
+  )
+}

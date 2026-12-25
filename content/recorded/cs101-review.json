@@ -217,5 +217,103 @@
     "output": "f4\ng3\nf2\ng1\nf0\n12\n"
    }
   ]
+ },
+ "b1": {
+  "source": "a40b76c18905",
+  "file": "Main.java",
+  "line": 7,
+  "expected": "86.75\n",
+  "actual": "86.0\n"
+ },
+ "b2": {
+  "source": "d29b6e710ed6",
+  "file": "Main.java",
+  "line": 4,
+  "expected": "1\n-1\n",
+  "actual": "-1\n-1\n"
+ },
+ "b3": {
+  "source": "c9d798b09de8",
+  "file": "Main.java",
+  "line": 4,
+  "expected": "pots\n",
+  "actual": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: String index out of range: 4\n"
+ },
+ "b4": {
+  "source": "a487c9fc8a59",
+  "file": "Main.java",
+  "line": 5,
+  "expected": "7 true\n8 false\n9 false\n10 false\n",
+  "actual": "7 true\n8 true\n9 true\n10 true\n"
+ },
+ "p1": {
+  "source": "2aeba8be5a9f",
+  "tests": [
+   "15.0\n",
+   "7.5\n0.5\n",
+   "-3.5\n"
+  ]
+ },
+ "p2": {
+  "source": "c4da518c4186",
+  "tests": [
+   "3\n",
+   "2\n",
+   "1\n",
+   "0\n"
+  ]
+ },
+ "p3": {
+  "source": "4002e0a14b83",
+  "tests": [
+   "9\n",
+   "3\n",
+   "-3\n",
+   "6\n"
+  ]
+ },
+ "p4": {
+  "source": "77ca0dde9303",
+  "tests": [
+   "13\n",
+   "16\n",
+   "5\n",
+   "0\n"
+  ]
+ },
+ "p5": {
+  "source": "684d8eadebb5",
+  "tests": [
+   "true\nfalse\n",
+   "true\nfalse\n",
+   "true\nfalse\n",
+   "true\ntrue\n"
+  ]
+ },
+ "p6": {
+  "source": "3841b919be23",
+  "tests": [
+   "[4, 1, 2, 3]\n",
+   "[6, 7, 5]\n",
+   "[9]\n[]\n"
+  ]
+ },
+ "p7": {
+  "source": "3e1aac2a3fd7",
+  "tests": [
+   "Count: 3\nAverage: 81.67\nHighest: 95\n",
+   "Count: 3\nAverage: 63.00\nHighest: 88\n",
+   "No marks\n",
+   "Count: 1\nAverage: 50.00\nHighest: 50\n"
+  ]
+ },
+ "p8": {
+  "source": "df1129d41bd0",
+  "tests": [
+   "a3b1c2\n",
+   "a1b1c1\n",
+   "a2b2a2\n",
+   "x12\n[]\n"
+  ]
  }
 }

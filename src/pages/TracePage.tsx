@@ -2,31 +2,19 @@ import { useState } from 'react'
 import type { Topic } from '../../content/types.ts'
 import { traceFacts } from '../lib/content.ts'
 import { compareOutput } from '../lib/progress.ts'
+import { plainQuotes } from '../lib/text.ts'
 import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
+import { Comparison } from '../ui/Comparison.tsx'
 import { Explain } from '../ui/Explain.tsx'
 import { Dock, LEVELS } from '../ui/Layout.tsx'
 
 export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <label className="predict">
     What does it print? One line of output per line.
-    <textarea dir="ltr" rows={5} value={value} onChange={(e) => onChange(e.target.value)} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} />
+    <textarea dir="ltr" rows={5} value={value} onChange={(e) => onChange(plainQuotes(e.target.value))} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} />
   </label>
 )
-
-export function Comparison({ expected, given }: { expected: string; given: string }) {
-  const { lines } = compareOutput(expected, given)
-  return (
-    <div className="compare" dir="ltr">
-      <p className="head"><span>You</span><span>Java</span></p>
-      {lines.map((l, i) => (
-        <p key={i} className={l.same ? 'same' : 'diff'}>
-          <span>{l.got ?? <em>missing</em>}</span><span>{l.want ?? <em>nothing here</em>}</span>
-        </p>
-      ))}
-    </div>
-  )
-}
 
 export function TracePage({ topic, id }: { topic: Topic; id: string }) {
   const index = topic.traces.findIndex((t) => t.id === id)

@@ -1,0 +1,155 @@
+import { useEffect, useState } from 'react'
+import { compileErrors } from '../../content/compile-errors.ts'
+import { differences } from '../../content/differences.ts'
+import { runtimeErrors } from '../../content/runtime-errors.ts'
+import type { Files } from '../../content/types.ts'
+import type { Outcome, TestResult } from '../java/check.ts'
+import type { Diagnostic, RunResult } from '../java/runner.ts'
+import { preload, useJava } from '../java/service.ts'
+import { Comparison } from './Comparison.tsx'
+import { Code, Output } from './Code.tsx'
+import { Explain } from './Explain.tsx'
+
+export type Place = { file: string; line: number }
+
+const STEPS = [['runtime', 'Java runtime'], ['compiler', 'Java compiler'], ['ready', 'Your program']] as const
+
+export function Loading({ doing }: { doing: string }) {
+  const { stage, since } = useJava()
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t) }, [])
+  const at = STEPS.findIndex(([id]) => id === stage)
+  const seconds = Math.max(0, Math.round((now - since) / 1000))
+  const first = stage !== 'ready'
+  return (
+    <section className="loading" role="status">
+      <h2>{first ? 'Starting Java' : doing}</h2>
+      <ol>
+        {STEPS.map(([id, label], i) => (
+          <li key={id} className={i < at ? 'done' : i === at ? 'now' : ''}>{label}<span>{i < at ? 'Ready' : i === at ? (id === 'ready' ? doing : `Loading, ${seconds} s`) : ''}</span></li>
+        ))}
+      </ol>
+      {first && <p className="fine">The first run downloads about 15 MB, so it is the slowest. Later runs take a few seconds.</p>}
+      {first && seconds > 60 && <p>This is taking long. Check your connection. <button type="button" className="link" onClick={() => preload(true)}>Start again</button></p>}
+    </section>
+  )
+}
+
+export function Unavailable({ message }: { message?: string }) {
+  const { stage, error } = useJava()
+  const offline = stage === 'offline' || !navigator.onLine
+  return (
+    <section className="notice">
+      <h2>{offline ? 'Running Java needs a connection' : 'Java did not start'}</h2>
+      <p>{offline ? 'Your code is saved on this phone. Connect and run it again. Lessons, tracing and quizzes work offline.' : `Your code is saved. The browser reported: ${error ?? message}`}</p>
+      <button type="button" className="secondary" onClick={() => preload(true)}>Start Java again</button>
+    </section>
+  )
+}
+
+function ErrorCard({ error, files, onOpen }: { error: Diagnostic; files: Files; onOpen: (place: Place) => void }) {
+  const info = compileErrors[error.code.replace('compiler.err.', '')]
+  const inTests = error.file === 'Tests.java'
+  const source = files[error.file]?.split('\n')[error.line - 1]?.trim()
+  return (
+    <article className="error-card">
+      <h3>{inTests ? 'The tests cannot use your code' : info?.title ?? 'Compiler error'}</h3>
+      {inTests
+        ? <p>Check the names, parameter types and return types against the task.</p>
+        : <button type="button" className="where" onClick={() => onOpen(error)}><b>{error.file}, line {error.line}</b>{source && <code dir="ltr">{source}</code>}</button>}
+      <pre className="raw" dir="ltr">{error.message}</pre>
+      {info && <Explain text={info.say} />}
+    </article>
+  )
+}
+
+const NAME = /^(?:Exception in thread "main" )?(?:[\w$]+\.)*([\w$]+)(?::|$)/m
+
+function Crash({ run, files, onOpen }: { run: RunResult; files: Files; onOpen: (place: Place) => void }) {
+  if (run.end === 'timeout' || run.end === 'lost') {
+    return (
+      <article className="error-card">
+        <h3>The program never ended</h3>
+        {run.file && files[run.file] && <button type="button" className="where" onClick={() => onOpen({ file: run.file!, line: run.line! })}><b>It was at {run.file}, line {run.line}</b><code dir="ltr">{files[run.file].split('\n')[run.line! - 1]?.trim()}</code></button>}
+        <Explain text={{ en: 'Look at the loop around this line. Something in its condition must change every time, or the loop never stops.', ar: 'انظر إلى الحلقة حول هذا السطر. يجب أن يتغير شيء في شرطها كل مرة، وإلا فلن تتوقف الحلقة.' }} />
+      </article>
+    )
+  }
+  if (run.end !== 'exception') return null
+  const name = NAME.exec(run.stderr)?.[1] ?? ''
+  const info = runtimeErrors[name]
+  const own = [...run.stderr.matchAll(/\(([\w$]+\.java):(\d+)\)/g)].map((m) => ({ file: m[1], line: +m[2] })).find((p) => files[p.file])
+  return (
+    <article className="error-card">
+      <h3>{info?.title ?? 'The program crashed'}</h3>
+      {own && <button type="button" className="where" onClick={() => onOpen(own)}><b>{own.file}, line {own.line}</b><code dir="ltr">{files[own.file].split('\n')[own.line - 1]?.trim()}</code></button>}
+      <pre className="raw" dir="ltr">{run.stderr.trimEnd()}</pre>
+      {info && <Explain text={info.say} />}
+    </article>
+  )
+}
+
+export function Differences({ files, runs }: { files: Files; runs: RunResult[] }) {
+  const code = Object.values(files).join('\n')
+  const notes = differences.filter((d) => runs.some((r) => d.when({ code, ...r })))
+  const cut = runs.some((r) => r.cut)
+  return (
+    <aside className="differences">
+      {(notes.length > 0 || cut) && <h3>Different from NetBeans</h3>}
+      {notes.map((d) => <Explain key={d.id} text={d.say} />)}
+      {cut && <p>The program printed too much, so the output was cut here.</p>}
+      <p className="fine">Compiled with javac 8 and run in this browser, not in NetBeans.</p>
+    </aside>
+  )
+}
+
+function Test({ test, files, onOpen }: { test: TestResult; files: Files; onOpen: (place: Place) => void }) {
+  const crashed = test.run.end !== 'ok' && test.run.end !== 'exit'
+  return (
+    <li className={test.pass ? 'pass' : 'fail'}>
+      <p><span>{test.name}</span><b>{test.pass ? 'Passed' : 'Failed'}</b></p>
+      {!test.pass && (
+        <>
+          <Code code={test.code} name="Test code" />
+          {crashed && <Crash run={test.run} files={files} onOpen={onOpen} />}
+          <Comparison expected={test.expected} given={test.run.stdout} labels={['Your output', 'Expected']} />
+        </>
+      )}
+    </li>
+  )
+}
+
+export function ResultView({ outcome, files, onOpen }: { outcome: Outcome; files: Files; onOpen: (place: Place) => void }) {
+  if (outcome.kind === 'broken') return <Unavailable message={outcome.message} />
+  if (outcome.kind === 'compile') {
+    const n = outcome.errors.length
+    return (
+      <section>
+        <h2 className="bad">{n === 1 ? '1 compiler error' : `${n} compiler errors`}</h2>
+        {n > 1 && <p>Fix the first one, then run again. Later errors often come from it.</p>}
+        {outcome.errors.slice(0, 5).map((e, i) => <ErrorCard key={i} error={e} files={files} onOpen={onOpen} />)}
+        {n > 5 && <p>{n - 5} more not shown.</p>}
+        <p className="fine">These messages come from javac, the compiler in JDK 8.</p>
+      </section>
+    )
+  }
+  if (outcome.kind === 'main') {
+    return (
+      <section>
+        <h2>{outcome.run.end === 'exception' ? 'The program crashed' : outcome.run.end === 'timeout' || outcome.run.end === 'lost' ? 'Stopped after 5 seconds' : 'Output of main'}</h2>
+        <Output text={outcome.run.stdout || (outcome.run.end === 'ok' ? '(nothing printed)' : '')} />
+        <Crash run={outcome.run} files={files} onOpen={onOpen} />
+        {outcome.run.end !== 'exception' && outcome.run.stderr && <Output text={outcome.run.stderr} label="Error output" />}
+        <Differences files={files} runs={[outcome.run]} />
+      </section>
+    )
+  }
+  const right = outcome.tests.filter((t) => t.pass).length
+  return (
+    <section>
+      <h2 className={right === outcome.tests.length ? 'good' : 'bad'}>{right === outcome.tests.length ? 'Every test passed' : `${right} of ${outcome.tests.length} tests passed`}</h2>
+      <ul className="tests">{outcome.tests.map((t) => <Test key={t.name} test={t} files={files} onOpen={onOpen} />)}</ul>
+      <Differences files={files} runs={outcome.tests.map((t) => t.run)} />
+    </section>
+  )
+}

@@ -5,6 +5,8 @@ import { topics } from '../content/index.ts'
 import { lineNumber, snippetFiles, testsFile } from '../content/snippets.ts'
 import type { Files, Mistake, Problem, Question, Text, Topic } from '../content/types.ts'
 import { compileErrors } from '../content/compile-errors.ts'
+import { differences } from '../content/differences.ts'
+import { runtimeErrors } from '../content/runtime-errors.ts'
 import { runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
 
 const write = process.argv.includes('--write')
@@ -171,6 +173,15 @@ for (const [code, entry] of Object.entries(compileErrors)) {
   })
 }
 
+for (const [name, entry] of Object.entries(runtimeErrors)) {
+  checkText(`exception ${name}`, entry.say)
+  run(`exception ${name}`, snippetFiles(entry.sample), (r) => {
+    const actual = r.errors[0]?.message ?? r.runs[0].failure
+    if (!new RegExp(`\\.${name}\\b`).test(actual)) fail(`exception ${name}`, `sample gives ${actual || 'no exception'}`)
+  })
+}
+for (const d of differences) checkText(`difference ${d.id}`, d.say)
+
 const casesDir = path.join(import.meta.dirname, '../java/cases')
 for (const name of readdirSync(casesDir)) {
   const names = readdirSync(path.join(casesDir, name))
@@ -185,7 +196,7 @@ const results = await runOnJdk8([...jobs, ...guarded])
 for (const { id } of guarded) {
   const plain = results.get(id.slice(6))!.runs
   results.get(id)!.runs.forEach((run, i) => {
-    const facts = (r: Run) => (r.failure === 'timeout' ? 'timeout' : r.failure.includes('StackOverflow') ? r.failure : JSON.stringify([r.output, r.failure, r.trace], null, 1)).replace(/@[0-9a-f]{5,8}\b/g, '@')
+    const facts = (r: Run) => (/^timeout$|TimeLimit$/.test(r.failure) ? 'timeout' : r.failure.includes('StackOverflow') ? r.failure : JSON.stringify([r.output, r.failure, r.trace], null, 1)).replace(/@[0-9a-f]{5,8}\b/g, '@')
     if (facts(run) !== facts(plain[i])) fail(id, `differs from plain Java:\n${facts(plain[i])}\n${facts(run)}`)
   })
 }

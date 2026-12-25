@@ -175,6 +175,54 @@ textarea { display: block; width: 100%; margin-top: .5rem; padding: .7rem .8rem;
 .stepper .output pre { max-height: 7.5rem; overflow-y: auto; }
 main:has(.stepper) { padding-bottom: 0; }
 
+button.back { background: none; border: 0; }
+ul.plain li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.toggle { display: flex; align-items: center; gap: .8rem; min-height: 50px; }
+.toggle input { width: 24px; height: 24px; accent-color: var(--pink); }
+.java-status { color: var(--soft); font-size: .88rem; }
+
+.editor { margin-inline: -18px; border-block: 1px solid var(--line); background: var(--deep); }
+.editor .cm-editor { min-height: 40vh; color: #dbe6e0; }
+.editor .cm-focused { outline: none; }
+.editor .cm-scroller { font: .875rem/1.65 var(--mono); }
+.editor .cm-content { padding: .6rem 0 6rem; caret-color: var(--pink); }
+.editor .cm-line { padding: 0 10px 0 calc(4px + var(--hang)); text-indent: calc(-1 * var(--hang)); }
+.editor .cm-gutters { background: none; border: 0; color: #5f7d7b; font-size: .78rem; }
+.editor .cm-lineNumbers .cm-gutterElement { min-width: 1.9rem; padding: 0 .4rem 0 0; }
+.editor .cm-activeLine { background: #12262a; }
+.editor .cm-activeLineGutter { background: none; color: var(--ink); }
+.editor .cm-cursor { border-left: 2px solid var(--pink); }
+.editor .cm-editor .cm-selectionLayer .cm-selectionBackground, .editor .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground { background: #3f5a63; }
+.editor .cm-editor .cm-matchingBracket { background: #3a4f34; }
+.editor .cm-error { background: #3b2320; box-shadow: inset 3px 0 var(--wrong); }
+.cm-editor .cm-tooltip { background: var(--raised); border: 1px solid var(--soft); }
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 36px; padding: .45rem .8rem; font: .9rem var(--mono); }
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: #40263a; color: var(--ink); }
+.keys { position: fixed; inset: auto 0 0; z-index: 9; display: flex; background: var(--raised); border-top: 1px solid var(--line); }
+.keys button { flex: 1; height: 48px; padding: 0; border: 0; border-right: 1px solid var(--line); background: none; font: 1.25rem var(--mono); }
+.keys button:active { background: var(--pink); color: var(--pink-ink); }
+.keys button:last-child { border: 0; color: var(--soft); }
+.keys svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; vertical-align: middle; }
+.file-tabs { display: flex; margin-inline: -18px; padding: 0 18px; gap: 1.1rem; overflow-x: auto; }
+.file-tabs button { flex: none; min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--soft); font: .9rem var(--mono); }
+.file-tabs [aria-selected='true'] { color: var(--ink); border-color: var(--pink); }
+.first-error { padding: .6rem .8rem; background: #3b2320; border-radius: 4px; overflow-wrap: anywhere; }
+.first-error b { color: var(--wrong); margin-right: .3rem; }
+
+.loading ol { margin: 1rem 0; }
+.loading li { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); color: var(--soft); font-variant-numeric: tabular-nums; }
+.loading .now { color: var(--pink); }
+.loading .done { color: var(--right); }
+.error-card { margin: 1rem 0 1.75rem; }
+.where { display: block; width: 100%; min-height: 50px; margin: .6rem 0; padding: .6rem .8rem; background: #3b2320; border: 0; border-radius: 4px; text-align: left; }
+.where code { display: block; margin-top: .25rem; color: var(--ink); }
+.raw { margin: .5rem 0; font: .85rem/1.5 var(--mono); color: var(--wrong); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tests > li { border-top: 1px solid var(--line); padding: .35rem 0; }
+.tests > li > p { display: flex; justify-content: space-between; gap: 1rem; }
+.tests .pass b { color: var(--right); }
+.tests .fail b { color: var(--wrong); }
+.differences { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+
 @media (prefers-reduced-motion: no-preference) {
   .track span { transition: width .4s ease-out; }
 }

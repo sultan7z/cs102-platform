@@ -65,43 +65,40 @@ export class JavaRunner {
     })
   }
 
-  private inTurn<T>(work: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(work, work)
+  /** Compiling replaces the classes that `run` uses, so everything that belongs together goes in one session. */
+  session<T>(work: (java: JavaRunner) => Promise<T>): Promise<T> {
+    const next = this.queue.then(() => work(this))
     this.queue = next.catch(() => {})
     return next
   }
 
-  compile(files: Files): Promise<Diagnostic[]> {
-    return this.inTurn(async () => {
-      await this.ready
-      const packed = await this.call('compile', Object.entries(files).map(([name, text]) => name + FIELD + text).join(RECORD))
-      return packed.split(RECORD).filter(Boolean).map((record) => {
-        const [kind, file, line, column, code, message] = record.split(FIELD)
-        return { error: kind === 'ERROR', file, line: +line, column: +column, code, message }
-      })
+  async compile(files: Files): Promise<Diagnostic[]> {
+    await this.ready
+    const packed = await this.call('compile', Object.entries(files).map(([name, text]) => name + FIELD + text).join(RECORD))
+    return packed.split(RECORD).filter(Boolean).map((record) => {
+      const [kind, file, line, column, code, message] = record.split(FIELD)
+      return { error: kind === 'ERROR', file, line: +line, column: +column, code, message }
     })
   }
 
   /** Runs a class from the last successful compile. Every run starts with fresh static fields. */
-  run(mainClass = 'Main', stdin = '', depthLimit = DEPTH_LIMIT): Promise<RunResult> {
-    return this.inTurn(async () => {
-      await this.ready
-      const result: RunResult = { stdout: '', stderr: '', end: 'ok' }
-      this.onOutput = (stream, text) => {
-        const key = stream === 1 ? 'stdout' : 'stderr'
-        if (result[key].length < OUTPUT_LIMIT) result[key] += text
-        else result.cut = true
-      }
-      let timer = 0
-      const lost = new Promise<string>((resolve) => { timer = window.setTimeout(() => { this.open(); resolve('lost') }, HARD_STOP_MS) })
-      try {
-        const [end, file, line, depth] = (await Promise.race([this.call('run', mainClass, stdin, LIMIT_MS, depthLimit), lost])).split(FIELD)
-        Object.assign(result, { end, file: file || undefined, line: +line || undefined, depth: +depth || undefined })
-      } finally {
-        clearTimeout(timer)
-        this.onOutput = undefined
-      }
-      return result
-    })
+  async run(mainClass = 'Main', stdin = '', depthLimit = DEPTH_LIMIT): Promise<RunResult> {
+    await this.ready
+    const result: RunResult = { stdout: '', stderr: '', end: 'ok' }
+    this.onOutput = (stream, text) => {
+      const key = stream === 1 ? 'stdout' : 'stderr'
+      if (result[key].length < OUTPUT_LIMIT) result[key] += text
+      else result.cut = true
+    }
+    let timer = 0
+    const lost = new Promise<string>((resolve) => { timer = window.setTimeout(() => { this.open(); resolve('lost') }, HARD_STOP_MS) })
+    try {
+      const [end, file, line, depth] = (await Promise.race([this.call('run', mainClass, stdin, LIMIT_MS, depthLimit), lost])).split(FIELD)
+      Object.assign(result, { end, file: file || undefined, line: +line || undefined, depth: +depth || undefined })
+    } finally {
+      clearTimeout(timer)
+      this.onOutput = undefined
+    }
+    return result
   }
 }

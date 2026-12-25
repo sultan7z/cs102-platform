@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { topicContent } from './lib/content.ts'
 import { useRoute } from './lib/router.ts'
 import { useStore } from './lib/store.ts'
+import { BugPage } from './pages/BugPage.tsx'
 import { LessonPage } from './pages/LessonPage.tsx'
+import { PlayPage } from './pages/PlayPage.tsx'
+import { ProblemPage } from './pages/ProblemPage.tsx'
 import { QuizPage } from './pages/QuizPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { TodayPage } from './pages/TodayPage.tsx'
@@ -36,6 +39,9 @@ function Screen({ route }: { route: string[] }) {
     if (view === 'lesson') return <LessonPage topic={topic} />
     if (view === 'question') return <QuizPage topic={topic} />
     if (view === 'trace' && topic.traces.some((t) => t.id === item)) return <TracePage key={item} topic={topic} id={item} />
+    if (view === 'bug' && topic.bugs.some((b) => b.id === item)) return <BugPage key={item} topic={topic} id={item} />
+    if (view === 'problem' && topic.problems.some((p) => p.id === item)) return <ProblemPage key={item} topic={topic} id={item} />
+    if (view === 'play') return <PlayPage topic={topic} />
     return <TopicPage topic={topic} />
   }
   if (section === 'topics') return <TopicsPage />

@@ -37,6 +37,7 @@ export function LessonPage({ topic }: { topic: Topic }) {
         {shown
           ? <><Output text={exampleOutput(topic.id)} label="Output, recorded on JDK 8" /><Explain text={lesson.example.notes} /></>
           : <button type="button" className="secondary" onClick={() => setShown(true)}>Show the output</button>}
+        <a className="secondary" href={`#/t/${topic.id}/play`}>Change it and run it</a>
       </section>
       <section>
         <h2>Common mistakes</h2>

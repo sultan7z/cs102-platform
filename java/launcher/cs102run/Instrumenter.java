@@ -18,9 +18,11 @@ import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
 import jdk.internal.org.objectweb.asm.tree.JumpInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LineNumberNode;
+import jdk.internal.org.objectweb.asm.tree.LookupSwitchInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
 import jdk.internal.org.objectweb.asm.tree.MultiANewArrayInsnNode;
+import jdk.internal.org.objectweb.asm.tree.TableSwitchInsnNode;
 import jdk.internal.org.objectweb.asm.tree.TryCatchBlockNode;
 import jdk.internal.org.objectweb.asm.tree.TypeInsnNode;
 import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
@@ -58,6 +60,19 @@ public class Instrumenter implements Opcodes {
         for (TryCatchBlockNode block : method.tryCatchBlocks) {
             handlers.add(block.handler);
         }
+        Set<AbstractInsnNode> joins = new HashSet<>(handlers);
+        for (AbstractInsnNode node : code.toArray()) {
+            if (node instanceof JumpInsnNode) {
+                joins.add(((JumpInsnNode) node).label);
+            } else if (node instanceof TableSwitchInsnNode) {
+                joins.addAll(((TableSwitchInsnNode) node).labels);
+                joins.add(((TableSwitchInsnNode) node).dflt);
+            } else if (node instanceof LookupSwitchInsnNode) {
+                joins.addAll(((LookupSwitchInsnNode) node).labels);
+                joins.add(((LookupSwitchInsnNode) node).dflt);
+            }
+        }
+        int line = 0;
         Set<AbstractInsnNode> passed = new HashSet<>();
         for (AbstractInsnNode node : code.toArray()) {
             if (node.getType() == AbstractInsnNode.LABEL) {
@@ -65,12 +80,17 @@ public class Instrumenter implements Opcodes {
                 if (handlers.contains(node)) {
                     before(nextInstruction(node), new InsnNode(DUP), new VarInsnNode(ILOAD, levelSlot), call("caught", "(Ljava/lang/Throwable;I)V"));
                 }
+                AbstractInsnNode target = nextInstruction(node);
+                if (line > 0 && target != null && joins.contains(node)) {
+                    before(target, new IntInsnNode(SIPUSH, line), call("at", "(I)V"));
+                }
             } else if (node instanceof FrameNode) {
                 addLevel((FrameNode) node);
             } else if (node instanceof LineNumberNode) {
+                line = ((LineNumberNode) node).line;
                 AbstractInsnNode target = nextInstruction(node);
                 if (target != null) {
-                    before(target, new IntInsnNode(SIPUSH, ((LineNumberNode) node).line), call("at", "(I)V"));
+                    before(target, new IntInsnNode(SIPUSH, line), call("at", "(I)V"));
                 }
             } else if (node instanceof JumpInsnNode) {
                 if (passed.contains(((JumpInsnNode) node).label)) {

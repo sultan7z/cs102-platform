@@ -45,6 +45,7 @@ export interface Trace {
 export interface Bug {
   id: string
   title: string
+  level: Level
   task: string
   files: Files
   line: string

@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -146,7 +147,9 @@ public class Harness {
                             return defineClass(name, ready, 0, ready.length);
                         }
                     };
-                    Class.forName(mainClass, true, loader).getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+                    Method main = Class.forName(mainClass, true, loader).getMethod("main", String[].class);
+                    main.setAccessible(true);
+                    main.invoke(null, (Object) new String[0]);
                 } catch (InvocationTargetException e) {
                     failure[0] = e.getCause();
                 } catch (Throwable e) {

@@ -12,6 +12,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -72,8 +74,20 @@ public class Launcher {
         System.setErr(new PrintStream(new Pipe(2), true, "UTF-8"));
         Guard.start(limitMillis, depthLimit, classes.keySet());
         try {
-            Class.forName(mainClass, true, new Loader(classes)).getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+            Method main = Class.forName(mainClass, true, new Loader(classes)).getMethod("main", String[].class);
+            if (!Modifier.isStatic(main.getModifiers())) {
+                System.err.println("Error: Main method is not static in class " + mainClass);
+                return "exception" + FIELD + FIELD + FIELD;
+            }
+            main.setAccessible(true);
+            main.invoke(null, (Object) new String[0]);
             return "ok" + FIELD + FIELD + FIELD + Guard.deepest();
+        } catch (NoSuchMethodException e) {
+            System.err.println("Error: Main method not found in class " + mainClass);
+            return "exception" + FIELD + FIELD + FIELD;
+        } catch (ClassNotFoundException e) {
+            System.err.println("Error: Could not find or load main class " + mainClass);
+            return "exception" + FIELD + FIELD + FIELD;
         } catch (InvocationTargetException e) {
             return report(e.getCause());
         } catch (ExceptionInInitializerError | Guard.TimeLimit | Guard.Exit e) {
