@@ -1,0 +1,291 @@
+{
+ "example": {
+  "source": "afebbf72792f",
+  "output": "1 Reem 2000.0\n2 unknown 600.0\nYousef\n"
+ },
+ "t1": {
+  "source": "7f53eb90ba9f",
+  "output": "100\n100\n110\n120\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 15,
+    "output": "100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "100\n100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "100\n100\n110\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "100\n100\n110\n120\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "712dafceb26e",
+  "output": "start 1\nsize only\ndefault\nmedium/2\nstart 1\nsize only\nlarge/2\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "start 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "start 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "start 1\nsize only\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "start 1\nsize only\ndefault\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "start 1\nsize only\ndefault\nmedium/2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "start 1\nsize only\ndefault\nmedium/2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "start 1\nsize only\ndefault\nmedium/2\nstart 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "start 1\nsize only\ndefault\nmedium/2\nstart 1\nsize only\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "start 1\nsize only\ndefault\nmedium/2\nstart 1\nsize only\nlarge/2\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "b91e0e3a89ca",
+  "output": "0 (1)\n7 (2)\n10 (2)\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 26,
+    "output": "0 (1)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "0 (1)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "0 (1)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "0 (1)\n7 (2)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "0 (1)\n7 (2)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 14,
+    "output": "0 (1)\n7 (2)\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 32,
+    "output": "0 (1)\n7 (2)\n10 (2)\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "5efe47949fc9",
+  "output": "Drink 1\nCoffee\ncoffee=12\nDrink 2\nCoffee\nlatte=17\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "Drink 1\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "Drink 1\nCoffee\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 46,
+    "output": "Drink 1\nCoffee\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": "Drink 1\nCoffee\ncoffee=12\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 33,
+    "output": "Drink 1\nCoffee\ncoffee=12\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 8,
+    "output": "Drink 1\nCoffee\ncoffee=12\nDrink 2\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "Drink 1\nCoffee\ncoffee=12\nDrink 2\nCoffee\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 48,
+    "output": "Drink 1\nCoffee\ncoffee=12\nDrink 2\nCoffee\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 35,
+    "output": "Drink 1\nCoffee\ncoffee=12\nDrink 2\nCoffee\nlatte=17\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "b5ea0bc2a9f7",
+  "output": "main\ntrue\nclass ready\nobject 6\nobject 7\n6 7\n7\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "main\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "main\ntrue\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": "main\ntrue\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "main\ntrue\nclass ready\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "main\ntrue\nclass ready\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "main\ntrue\nclass ready\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "main\ntrue\nclass ready\nobject 6\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 3,
+    "output": "main\ntrue\nclass ready\nobject 6\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "main\ntrue\nclass ready\nobject 6\nobject 7\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "main\ntrue\nclass ready\nobject 6\nobject 7\n6 7\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "main\ntrue\nclass ready\nobject 6\nobject 7\n6 7\n7\n"
+   }
+  ]
+ }
+}
