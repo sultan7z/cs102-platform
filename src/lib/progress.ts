@@ -1,9 +1,9 @@
 import type { Assessment } from '../../content/course.ts'
 import type { Topic } from '../../content/types.ts'
-import { itemsOf, topicContent } from './content.ts'
-import type { Attempt, Kind, Settings } from './store.ts'
+import { itemsOf } from './content.ts'
+import type { Attempt, Kind } from './store.ts'
 
-const WEIGHTS: Record<Kind, number> = { lesson: 1, question: 3, trace: 4, bug: 2, problem: 6 }
+export const WEIGHTS: Record<Kind, number> = { lesson: 1, question: 3, trace: 4, bug: 2, problem: 6 }
 export const READY = 0.6
 
 export const latest = (attempts: Attempt[]) => new Map(attempts.map((a) => [`${a.topic}/${a.item}`, a]))
@@ -42,13 +42,6 @@ export function suggest(covered: Topic[], attempts: Attempt[]): Suggestion | und
   const part = focus.parts[0].done === 0 ? focus.parts[0] : focus.parts.filter((p) => p.done < p.total).sort((a, b) => a.done / a.total - b.done / b.total)[0]
   const reason = focus.mastery === 0 ? 'start' : focus.mastery < READY ? 'continue' : 'weakest'
   return { topic: focus.topic.id, kind: part.kind, item: part.next, mastery: focus.mastery, reason }
-}
-
-/** Topics of the next assessment, and what to do next in them. */
-export function planFor(next: Assessment | undefined, presets: Settings['presets'], attempts: Attempt[]) {
-  const covers = next ? presets[next.id]?.covers ?? next.covers : []
-  const covered = covers.map(topicContent).filter((t): t is Topic => !!t)
-  return { covered, suggestion: suggest(covered, attempts) }
 }
 
 export function compareOutput(expected: string, given: string) {

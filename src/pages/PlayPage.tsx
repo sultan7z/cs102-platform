@@ -10,7 +10,7 @@ export function PlayPage({ topic }: { topic: Topic }) {
   const [draft, update] = useDraft(`${topic.id}/example`, example.files)
   return (
     <Workspace
-      files={draft.files} onFiles={(files) => update({ files })} suggestions={settings.suggestions} onBack={() => go(`t/${topic.id}/lesson`)} backLabel="Lesson"
+      files={draft.files} onFiles={(files) => update({ files })} suggestions={settings.suggestions} onBack={() => go(`t/${topic.id}/lesson`)}
       header={<header className="small"><h1>{example.title}</h1><p>Change anything and run it.</p></header>}
     />
   )

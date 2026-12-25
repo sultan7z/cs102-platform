@@ -28,7 +28,9 @@ export function BugPicker({ topic, id, mark, onMark }: { topic: Topic; id: strin
 }
 
 export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
-  const bug = topic.bugs.find((b) => b.id === id)!
+  const index = topic.bugs.findIndex((b) => b.id === id)
+  const bug = topic.bugs[index]
+  const following = topic.bugs[index + 1]
   const facts = bugFacts(topic.id, id)
   const [mark, setMark] = useState<Mark>()
   const [checked, setChecked] = useState(false)
@@ -58,7 +60,7 @@ export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: 
         : <BugPicker topic={topic} id={id} mark={mark} onMark={setMark} />}
       <Dock back={flow?.back ?? `t/${topic.id}`}>
         {checked
-          ? <Onward flow={flow} topic={topic} path={`t/${topic.id}/bug/${id}`} />
+          ? <Onward flow={flow} href={`t/${topic.id}${following ? `/bug/${following.id}` : ''}`} label={following ? 'Next bug' : 'Finish'} />
           : <button type="button" className="primary" disabled={!mark} onClick={check}>{mark ? `Check line ${mark.line}` : 'Pick a line'}</button>}
       </Dock>
     </>

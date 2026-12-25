@@ -17,9 +17,10 @@ function Row({ review, today }: { review: Review; today: number }) {
         <span>
           <Rich text={titleOf(content)} />
           {clue && <code className="clue" dir="ltr">{clue}</code>}
-          <small>{topicInfo(content.topic).title}, {kindName(content.kind)}{misses > 1 && `, missed ${misses} times`}</small>
+          <small>{topicInfo(content.topic).title}, {kindName(content.kind)}. Missed {misses === 1 ? 'once' : `${misses} times`}.</small>
+          <span className="steps" role="img" aria-label={`${stage} of ${WAITS.length} reviews done`}>{WAITS.map((_, i) => <i key={i} className={i < stage ? 'on' : ''} />)}</span>
         </span>
-        <small>{wait > 0 ? (wait === 1 ? 'Tomorrow' : `In ${wait} days`) : `Review ${stage + 1} of ${WAITS.length}`}</small>
+        <b className={wait <= 0 ? 'again' : ''}>{wait <= 0 ? 'Today' : wait === 1 ? 'Tomorrow' : `In ${wait} days`}</b>
       </a>
     </li>
   )
@@ -36,13 +37,14 @@ export function ReviewPage() {
     <>
       <header>
         <h1>Mistakes</h1>
-        <p>{all.length ? 'What you got wrong comes back until you know it.' : 'Nothing here. When you get something wrong, it comes back here the next day.'}</p>
+        <p>{all.length ? 'Everything you got wrong comes back until you know it.' : 'Nothing here. When you get something wrong, it comes back here the next day.'}</p>
       </header>
       {due.length > 0 && (
-        <>
-          <ul className="now"><li><p>{due.length === 1 ? '1 question' : `${due.length} questions`} to review today</p><a className="primary" href="#/review/today">Start the review</a></li></ul>
+        <section>
+          <h2>{due.length} to review today</h2>
+          <a className="primary" href="#/review/today">Start the review</a>
           <ul className="rows">{due.map((r) => <Row key={r.key} review={r} today={today} />)}</ul>
-        </>
+        </section>
       )}
       {later.length > 0 && (
         <section>
@@ -52,8 +54,9 @@ export function ReviewPage() {
         </section>
       )}
       <section>
-        <h2>When does a mistake come back?</h2>
-        <p>After {WAITS[0]} day, then after {WAITS.slice(1, -1).join(' and ')} and {WAITS.at(-1)} days. A wrong answer starts it again, and after {WAITS.length} right answers it leaves this list. For code, only the last test run of a day counts, so trying things out is free.</p>
+        <h2>How it works</h2>
+        <p>A mistake comes back after {WAITS[0]} day, then {WAITS.slice(1, -1).join(' and ')} and {WAITS.at(-1)} days. A wrong answer starts it again. After {WAITS.length} right answers it leaves the list.</p>
+        <p className="fine">For code, only the last test run of a day counts, so trying things out is free.</p>
       </section>
     </>
   )

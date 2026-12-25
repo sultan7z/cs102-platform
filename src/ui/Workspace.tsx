@@ -8,6 +8,7 @@ import { Loading, ResultView, type Place } from './Result.tsx'
 
 const Editor = lazy(() => import('./Editor.tsx'))
 
+const MAC = /Mac/.test(navigator.platform)
 const READY_TEXT: Record<string, string> = { runtime: 'Java is loading in the background', compiler: 'Java is almost ready', offline: 'Offline: you can write code but not run it', failed: 'Java did not start' }
 
 export function JavaStatus() {
@@ -24,8 +25,10 @@ interface Props {
   exam?: boolean
   onBack: () => void
   backLabel?: string
+  /** Every test passed, so the way forward is now the main action. */
+  done?: boolean
   onOutcome?: (outcome: Outcome, files: Files, tests: boolean) => void
-  /** The way forward: after a run, or at any time in an exam. */
+  /** The way forward. */
   next?: ReactNode
   header?: ReactNode
   /** Shown beside the code on a computer. On a phone the task has its own screen. */
@@ -33,7 +36,7 @@ interface Props {
 }
 
 /** A phone shows either the code or the result. A computer shows task, code and result together. */
-export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, backLabel = 'Back', onOutcome, next, header, task }: Props) {
+export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, backLabel, done, onOutcome, next, header, task }: Props) {
   const desk = useDesk()
   const names = Object.keys(files)
   const [file, setFile] = useState(names[0])
@@ -64,16 +67,18 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     setPlace({ ...target, n: (place?.n ?? 0) + 1 })
     setShowResult(false)
   }
+  const lead = done || exam
   const back = () => { setPlace(undefined); setShowResult(false) }
 
-  const latest = useRef(() => {})
-  latest.current = () => { if (!running && (problem || hasMain)) void start(!!problem) }
+  // Listens before the editor does, because the editor uses the same keys for a new line.
+  const shortcut = useRef(() => {})
+  shortcut.current = () => { if (!running && (problem || hasMain)) void start(!!problem) }
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return
       e.preventDefault()
       e.stopPropagation()
-      latest.current()
+      shortcut.current()
     }
     addEventListener('keydown', press, true)
     return () => removeEventListener('keydown', press, true)
@@ -85,8 +90,8 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
       <>
         {header}
         {result}
-        <Dock onBack={back} backLabel="Back to the code">
-          <button type="button" className={next ? 'secondary' : 'primary'} disabled={!outcome} onClick={back}>Edit code</button>
+        <Dock onBack={back} backLabel="Code">
+          {!(lead && next) && <button type="button" className="primary" disabled={!outcome} onClick={back}>Edit code</button>}
           {next}
         </Dock>
       </>
@@ -95,7 +100,6 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
 
   const errors = outcome?.kind === 'compile' ? outcome.errors.filter((e) => e.file === file) : []
   const readsInput = Object.values(files).some((code) => /System\.in\b/.test(code))
-  const onward = desk && (outcome || exam) && next
   const code = (
     <>
       {names.length > 1 && (
@@ -110,10 +114,11 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     </>
   )
   const dock = (
-    <Dock onBack={onBack} backLabel={exam && desk ? 'Previous question' : (problem || exam) && !desk ? 'Back to the task' : backLabel}>
-      {hasMain && <button type="button" className={problem || onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
-      {problem && <button type="button" className={onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(true)}>Run tests</button>}
-      {onward}
+    <Dock onBack={onBack} backLabel={backLabel ?? (exam ? (desk ? 'Previous question' : 'Task') : 'Back')}>
+      {desk && <span className="shortcut"><kbd>{MAC ? '⌘' : 'Ctrl'}</kbd><kbd>Enter</kbd> {problem ? 'runs the tests' : 'runs main'}</span>}
+      {hasMain && <button type="button" className={problem || lead ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
+      {problem && <button type="button" className={lead ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(true)}>Run tests</button>}
+      {desk && next}
     </Dock>
   )
   if (desk) {
@@ -121,9 +126,9 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
       <div className="bench">
         {header}
         <div className={`panes ${task ? 'with-task' : ''}`}>
-          {task && <div className="pane task">{task}</div>}
+          {task && <div className="pane task" tabIndex={0} role="region" aria-label="Task">{task}</div>}
           <div className="pane work">{code}</div>
-          <div className="pane outcome" key={runs}>{runs ? result : <><h2>Result</h2><p className="fine">{problem ? 'Run your code to see its output and the tests here.' : 'Run your code to see its output here.'} Ctrl+Enter also runs it.</p><JavaStatus /></>}</div>
+          <div className="pane outcome" key={runs} tabIndex={0} role="region" aria-label="Result">{runs ? result : <><h2>Result</h2><p className="fine">{problem ? 'Run your code to see its output and the tests here.' : 'Run your code to see its output here.'}</p><JavaStatus /></>}</div>
         </div>
         {dock}
       </div>

@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { assessments, type Assessment } from '../../content/course.ts'
 import { topicContent, topicInfo } from '../lib/content.ts'
 import { endsAt, KINDS, pickItems, POINTS, summary } from '../lib/exam.ts'
 import { daysUntil } from '../lib/progress.ts'
 import { go } from '../lib/router.ts'
-import { Grades } from '../ui/Grades.tsx'
 import { saveExam, saveSettings, useStore, type ExamChoice } from '../lib/store.ts'
 
 const available = (id: string) => !!topicContent(id)
@@ -18,9 +17,7 @@ const Stepper = ({ label, value, step = 1, min = 0, max, onChange }: { label: st
   </div>
 )
 
-function Preset({ exam, open, linked }: { exam: Assessment; open: boolean; linked: boolean }) {
-  const row = useRef<HTMLLIElement>(null)
-  useEffect(() => { if (linked) row.current?.scrollIntoView({ block: 'center' }) }, [linked])
+function Preset({ exam }: { exam: Assessment }) {
   const { settings, exams } = useStore()
   const [editing, setEditing] = useState(false)
   const custom = settings.presets[exam.id]
@@ -40,17 +37,13 @@ function Preset({ exam, open, linked }: { exam: Assessment; open: boolean; linke
     saveExam({ id, preset: exam.id, startedAt: now, minutes: choice.minutes, items: pickItems(choice, topics.map((t) => topicContent(t)!), seen) })
     go(`exam/${id}`)
   }
-  const days = daysUntil(exam.start, Date.now())
   return (
-    <li ref={row} className={open ? 'open' : ''}>
+    <section className="preset">
       <h2>{exam.title}</h2>
-      <p>{day(exam.start)}{days >= 0 && (days === 0 ? ', today' : `, in ${days} ${days === 1 ? 'day' : 'days'}`)}. {exam.weight}% of the grade.</p>
-      <p><b>{choice.minutes} minutes, {points} points:</b> {KINDS.filter(([key]) => choice.mix[key]).map(([key, , label]) => `${choice.mix[key]} ${label.toLowerCase()}`).join(', ')}.</p>
-      <p className="fine">Covers {topics.map((t) => topicInfo(t).title).join(', ') || 'nothing yet'}.{custom && ' You changed this format.'}</p>
-      <div className="buttons">
-        <button type="button" className={open ? 'primary' : 'secondary'} disabled={!count || !topics.length} onClick={start}>Start practice</button>
-        <button type="button" className="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Change format'}</button>
-      </div>
+      <p>{choice.minutes} minutes, {count} questions, {points} points</p>
+      <ul className="plain">{KINDS.filter(([key]) => choice.mix[key]).map(([key, kind, label]) => <li key={key} className="split"><span>{label}</span><span>{choice.mix[key]} × {POINTS[kind]} {POINTS[kind] === 1 ? 'point' : 'points'}</span></li>)}</ul>
+      <p>Covers {topics.map((t) => topicInfo(t).title).join(', ') || 'nothing yet'}.</p>
+      <p className="notice">{custom ? 'You changed this format.' : exam.timed ? `The ${exam.minutes} minutes come from the syllabus. The rest of this format is an assumption.` : 'This format is an assumption. The syllabus gives only the date and weight.'} Ask your instructor about the {exam.timed ? '' : 'length, '}topics and question types, then change them here.</p>
       {editing && (
         <div className="format">
           <Stepper label="Minutes" value={choice.minutes} step={5} min={5} max={180} onChange={(minutes) => change({ minutes })} />
@@ -64,36 +57,35 @@ function Preset({ exam, open, linked }: { exam: Assessment; open: boolean; linke
           {custom && <button type="button" className="link" onClick={reset}>Use the default format</button>}
         </div>
       )}
-    </li>
+      <button type="button" className="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Change the format'}</button>
+      <button type="button" className="primary" disabled={!count || !topics.length} onClick={start}>Start {exam.title}</button>
+    </section>
   )
 }
 
 const when = (t: number) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t)
-const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso))
 
-/** `open` is the exam that a link points to. Without one, it is the next exam. */
-export function ExamPage({ open }: { open?: string }) {
+export function ExamPage() {
   const { exams } = useStore()
   const running = exams.find((e) => !e.finishedAt && endsAt(e) > Date.now())
   const over = (a: Assessment) => +(daysUntil(a.start, Date.now()) < 0)
   const ready = assessments.filter((a) => a.covers.every(available)).sort((a, b) => over(a) - over(b))
+  const later = assessments.filter((a) => !ready.includes(a))
   const past = exams.filter((e) => e !== running).reverse()
   const title = (id: string) => assessments.find((a) => a.id === id)?.title ?? 'Exam'
-  const main = open || ready[0]?.id
   return (
     <>
-      <header>
-        <h1>Practice exams</h1>
-        <p>Timed, with no hints and no answers until you finish. You can take each one as often as you like.</p>
-      </header>
+      <header><h1>Exam mode</h1><p>Timed, with no hints, no word suggestions and no answers until you finish.</p></header>
       {running && (
-        <ul className="now"><li><p>{title(running.preset)}<small>Still running</small></p><a className="primary" href={`#/exam/${running.id}`}>Continue</a></li></ul>
+        <section className="notice">
+          <p>{title(running.preset)} is still running.</p>
+          <a className="primary" href={`#/exam/${running.id}`}>Continue</a>
+        </section>
       )}
-      <ol className="presets">{ready.map((a) => <Preset key={a.id} exam={a} open={a.id === main} linked={a.id === open} />)}</ol>
-      <p className="fine">The syllabus gives the dates, the weights and the 90 minutes of the two major exams. The rest is an assumption, so ask your instructor about the topics and question types, then change the format here.</p>
+      {ready.map((a) => <Preset key={a.id} exam={a} />)}
       {past.length > 0 && (
         <section>
-          <h2>Your results</h2>
+          <h2>Results</h2>
           <ul className="rows">
             {past.map((e) => {
               const s = summary(e)
@@ -102,7 +94,10 @@ export function ExamPage({ open }: { open?: string }) {
           </ul>
         </section>
       )}
-      <Grades />
+      <section>
+        <h2>Later</h2>
+        <p>{later.map((a) => a.title).join(', ')} open here once their topics are in the app.</p>
+      </section>
     </>
   )
 }

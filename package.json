@@ -20,6 +20,9 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/readex-pro": "^6.0.0",
+    "@fontsource-variable/unbounded": "^6.0.0",
     "@lezer/highlight": "^1.2.5",
     "@lezer/java": "^1.2.4",
     "idb": "^8.0.4",
@@ -27,9 +30,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "^6.0.0",
-    "@fontsource/ibm-plex-sans": "^6.0.0",
-    "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

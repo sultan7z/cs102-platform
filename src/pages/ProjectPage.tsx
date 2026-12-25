@@ -16,6 +16,7 @@ export function ProjectPage() {
   return (
     <>
       <header>
+        <p><a href="#/">Today</a></p>
         <h1>Course project</h1>
         <p>A place to plan and check your team project, which is 10% of the grade. The ideas and the code come from your team, so this page only asks questions.</p>
       </header>

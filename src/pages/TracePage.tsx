@@ -17,12 +17,13 @@ export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: s
 )
 
 export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
-  const trace = topic.traces.find((t) => t.id === id)!
+  const index = topic.traces.findIndex((t) => t.id === id)
+  const trace = topic.traces[index]
   const { output, steps } = traceFacts(topic.id, id)
   const [given, setGiven] = useState('')
   const [checked, setChecked] = useState(false)
   const [step, setStep] = useState(-1)
-  const onward = <Onward flow={flow} topic={topic} path={`t/${topic.id}/trace/${id}`} />
+  const following = topic.traces[index + 1]
   const { correct } = compareOutput(output, given)
   const check = () => {
     setChecked(true)
@@ -45,7 +46,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
           <button type="button" className="secondary" onClick={() => setStep(step - 1)}>{step ? 'Previous' : 'Result'}</button>
           {step + 1 < steps.length
             ? <button type="button" className="primary" onClick={() => setStep(step + 1)}>Next step</button>
-            : onward}
+            : <Onward flow={flow} href={`t/${topic.id}${following ? `/trace/${following.id}` : ''}`} label={following ? 'Next program' : 'Finish'} />}
         </Dock>
       </div>
     )
@@ -66,7 +67,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
       </div>
       <Dock back={flow?.back ?? `t/${topic.id}`}>
         {checked
-          ? <><button type="button" className="secondary" onClick={() => setStep(0)}>See it step by step</button>{onward}</>
+          ? <button type="button" className="primary" onClick={() => setStep(0)}>See it step by step</button>
           : <button type="button" className="primary" disabled={!given.trim()} onClick={check}>Check my answer</button>}
       </Dock>
     </>

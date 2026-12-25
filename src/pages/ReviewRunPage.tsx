@@ -40,7 +40,7 @@ export function ReviewRunPage({ path }: { path: string }) {
     return (
       <>
         <header><h1>{queue.length ? 'Review done' : 'Nothing to review'}</h1><p>{queue.length > 0 && 'What you got right comes back later. What you got wrong comes back tomorrow.'}</p></header>
-        <Dock back="review"><a className="primary" href="#/">Back to the course</a></Dock>
+        <Dock back="review"><a className="primary" href="#/">Back to today</a></Dock>
       </>
     )
   }
