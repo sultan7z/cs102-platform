@@ -17,21 +17,26 @@ export interface Attempt {
 /** `tried` holds a fingerprint of each different version that was run. `seen` is when the solution was opened. */
 export interface Draft { id: string; files: Record<string, string>; hints: number; tried: string[]; seen?: number }
 
-export interface ExamResult {
-  id: string
-  preset: string
-  startedAt: number
-  finishedAt: number
-  score: number
-  total: number
-  byTopic: Record<string, { right: number; total: number }>
+export interface ExamItem {
+  kind: Exclude<Kind, 'lesson'>
+  topic: string
+  item: string
+  points: number
+  /** Option number, typed output, or "File.java:line". */
+  answer?: string
+  files?: Record<string, string>
+  /** Missing until the item is graded. */
+  score?: number
+  detail?: string
 }
+
+export interface Exam { id: string; preset: string; startedAt: number; minutes: number; items: ExamItem[]; finishedAt?: number }
 
 export interface ExamChoice { minutes: number; covers: string[]; mix: { questions: number; traces: number; bugs: number; problems: number } }
 
 export interface Settings { language: 'en' | 'ar'; suggestions: boolean; presets: Record<string, ExamChoice> }
 
-export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: ExamResult[]; settings: Settings; storageError?: string }
+export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: Exam[]; settings: Settings; storageError?: string }
 
 const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {} }
 const BACKUP_FORMAT = 'cs102-progress'
@@ -84,9 +89,10 @@ export function saveDraft(draft: Draft) {
   void saved(db?.put('drafts', draft))
 }
 
-export function addExam(result: ExamResult) {
-  set({ exams: [...state.exams, result] })
-  void saved(db?.put('exams', result))
+export function saveExam(exam: Exam) {
+  const others = state.exams.filter((e) => e.id !== exam.id)
+  set({ exams: [...others, exam].sort((a, b) => a.startedAt - b.startedAt) })
+  void saved(db?.put('exams', exam))
 }
 
 export function saveSettings(patch: Partial<Settings>) {
@@ -110,11 +116,11 @@ function readBackup(text: string) {
   const { attempts, drafts, exams, settings } = data
   const goodAttempt = (a: unknown) => isRecord(a) && typeof a.at === 'number' && typeof a.topic === 'string' && typeof a.item === 'string' && typeof a.correct === 'boolean'
   const goodDraft = (d: unknown) => isRecord(d) && typeof d.id === 'string' && isRecord(d.files) && Array.isArray(d.tried)
-  const goodExam = (e: unknown) => isRecord(e) && typeof e.id === 'string' && isRecord(e.byTopic)
+  const goodExam = (e: unknown) => isRecord(e) && typeof e.id === 'string' && typeof e.startedAt === 'number' && typeof e.minutes === 'number' && Array.isArray(e.items)
   if (!Array.isArray(attempts) || !attempts.every(goodAttempt) || !Array.isArray(drafts) || !drafts.every(goodDraft) || !Array.isArray(exams) || !exams.every(goodExam) || !isRecord(settings)) {
     throw new Error('This progress file is damaged, so nothing was changed.')
   }
-  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as ExamResult[], settings: { ...DEFAULTS, ...settings } as Settings }
+  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as Exam[], settings: { ...DEFAULTS, ...settings } as Settings }
 }
 
 /** Replaces all progress with the backup, or changes nothing if the file is not valid. */

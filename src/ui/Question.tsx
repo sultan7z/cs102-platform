@@ -5,12 +5,12 @@ import { Explain, Rich } from './Explain.tsx'
 
 interface Props { question: Q; seed?: number; chosen?: number; reveal?: boolean; onChoose: (option: number) => void }
 
-function shuffled(count: number, seed: number) {
+export function shuffled(count: number, seed: number) {
   const order = Array.from({ length: count }, (_, i) => i)
-  let s = seed
+  let s = seed | 0
   for (let i = count - 1; i > 0; i--) {
-    s = (s * 1103515245 + 12345) % 2147483648
-    const j = s % (i + 1);
+    s = (Math.imul(s, 1103515245) + 12345) | 0
+    const j = Math.floor(((s >>> 0) / 2 ** 32) * (i + 1));
     [order[i], order[j]] = [order[j], order[i]]
   }
   return order

@@ -20,6 +20,7 @@ interface Props {
   problem?: Problem
   expected?: string[]
   suggestions: boolean
+  exam?: boolean
   onBack: () => void
   onOutcome?: (outcome: Outcome, files: Files, tests: boolean) => void
   /** Shown in the dock instead of "Edit code" after a run. */
@@ -27,7 +28,7 @@ interface Props {
   header?: ReactNode
 }
 
-export function Workspace({ files, onFiles, problem, expected, suggestions, onBack, onOutcome, next, header }: Props) {
+export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, onOutcome, next, header }: Props) {
   const names = Object.keys(files)
   const [file, setFile] = useState(names[0])
   const [doing, setDoing] = useState<string>()
@@ -59,7 +60,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, onBa
     return (
       <>
         {header}
-        {outcome ? <ResultView outcome={outcome} files={files} onOpen={open} /> : <Loading doing={doing ?? 'Compiling'} />}
+        {outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} /> : <Loading doing={doing ?? 'Compiling'} />}
         <Dock onBack={back} backLabel="Back to the code">
           <button type="button" className={next ? 'secondary' : 'primary'} disabled={!outcome} onClick={back}>Edit code</button>
           {next}
@@ -85,7 +86,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, onBa
         <Editor key={`${file} ${place?.n ?? 0}`} name={file} code={files[file]} suggestions={suggestions} errors={errors.map((e) => e.line)} focusLine={place?.file === file ? place.line : undefined} onChange={(code) => onFiles({ ...files, [file]: code })} />
       </Suspense>
       {readsInput && <label className="predict">Keyboard input for main<textarea dir="ltr" rows={3} value={input} onChange={(e) => setInput(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>}
-      <Dock onBack={onBack} backLabel={problem ? 'Back to the task' : 'Back'}>
+      <Dock onBack={onBack} backLabel={problem || exam ? 'Back to the task' : 'Back'}>
         {hasMain && <button type="button" className={problem ? 'secondary' : 'primary'} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
         {problem && <button type="button" className="primary" onClick={() => void start(true)}>Run tests</button>}
       </Dock>

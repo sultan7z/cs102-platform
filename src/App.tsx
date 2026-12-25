@@ -3,6 +3,9 @@ import { topicContent } from './lib/content.ts'
 import { useRoute } from './lib/router.ts'
 import { useStore } from './lib/store.ts'
 import { BugPage } from './pages/BugPage.tsx'
+import { ExamPage } from './pages/ExamPage.tsx'
+import { ExamReportPage } from './pages/ExamReportPage.tsx'
+import { ExamRunPage } from './pages/ExamRunPage.tsx'
 import { LessonPage } from './pages/LessonPage.tsx'
 import { PlayPage } from './pages/PlayPage.tsx'
 import { ProblemPage } from './pages/ProblemPage.tsx'
@@ -32,6 +35,7 @@ function useUpdate() {
 }
 
 function Screen({ route }: { route: string[] }) {
+  const { exams } = useStore()
   const [section = '', id = '', view, item] = route
   if (section === 't') {
     const topic = topicContent(id)
@@ -45,6 +49,11 @@ function Screen({ route }: { route: string[] }) {
     return <TopicPage topic={topic} />
   }
   if (section === 'topics') return <TopicsPage />
+  if (section === 'exam' && id) {
+    const exam = exams.find((e) => e.id === id)
+    if (exam) return exam.finishedAt ? <ExamReportPage id={id} /> : <ExamRunPage id={id} />
+  }
+  if (section === 'exam') return <ExamPage />
   if (section === 'settings') return <SettingsPage />
   return <TodayPage />
 }
@@ -56,7 +65,7 @@ export function App() {
   const path = route.join('/')
   useEffect(() => { window.scrollTo(0, 0) }, [path])
   if (!ready) return null
-  const focused = route[0] === 't' && route.length > 2
+  const focused = (route[0] === 't' && route.length > 2) || (route[0] === 'exam' && route.length > 1)
   return (
     <>
       <main className={focused ? 'focused' : ''}>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 const TABS = [
   { path: '', label: 'Today' },
   { path: 'topics', label: 'Topics' },
+  { path: 'exam', label: 'Exam' },
   { path: 'settings', label: 'Settings' },
 ]
 

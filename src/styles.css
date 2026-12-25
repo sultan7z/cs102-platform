@@ -223,6 +223,28 @@ ul.plain li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .tests .fail b { color: var(--wrong); }
 .differences { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 
+
+.split { display: flex; justify-content: space-between; gap: 1rem; }
+.split span:last-child { color: var(--soft); }
+.stepper-row { display: grid; grid-template-columns: 1fr 48px 3rem 48px; align-items: center; min-height: 56px; border-top: 1px solid var(--line); }
+.stepper-row button { height: 48px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; font-size: 1.3rem; }
+.stepper-row button:disabled { opacity: .4; }
+.stepper-row output { text-align: center; font-variant-numeric: tabular-nums; }
+fieldset { margin: 1rem 0; padding: 0; border: 0; }
+legend { padding: 0; font: 600 1.05rem var(--head); }
+.exam-bar { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; margin: calc(-20px - env(safe-area-inset-top)) -18px 1rem; padding: env(safe-area-inset-top) 18px 0; background: var(--deep); border-bottom: 1px solid var(--line); }
+.exam-bar time { font: 600 1.35rem var(--head); font-variant-numeric: tabular-nums; }
+.exam-bar .low { color: var(--wrong); }
+.exam-bar button { min-height: 48px; padding: 0; background: none; border: 0; color: var(--pink); }
+.overview button { display: grid; grid-template-columns: 2rem 1fr auto; width: 100%; min-height: 52px; align-items: center; padding: 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.overview span:last-child { color: var(--wrong); }
+.overview .done span:last-child { color: var(--soft); }
+.review details { border-top: 1px solid var(--line); }
+.review summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 60px; padding: .6rem 0; cursor: pointer; list-style: none; }
+.review summary::-webkit-details-marker { display: none; }
+.review summary b { flex: none; color: var(--wrong); font-variant-numeric: tabular-nums; }
+.review .full summary b { color: var(--right); }
+
 @media (prefers-reduced-motion: no-preference) {
   .track span { transition: width .4s ease-out; }
 }

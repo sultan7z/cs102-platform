@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { compileErrors } from '../../content/compile-errors.ts'
 import { differences } from '../../content/differences.ts'
 import { runtimeErrors } from '../../content/runtime-errors.ts'
-import type { Files } from '../../content/types.ts'
+import type { Files, Text } from '../../content/types.ts'
 import type { Outcome, TestResult } from '../java/check.ts'
 import type { Diagnostic, RunResult } from '../java/runner.ts'
 import { preload, useJava } from '../java/service.ts'
 import { Comparison } from './Comparison.tsx'
 import { Code, Output } from './Code.tsx'
 import { Explain } from './Explain.tsx'
+
+/** In an exam, results show only what Java itself says. */
+const Plain = createContext(false)
+const Help = ({ text }: { text?: Text }) => (useContext(Plain) || !text ? null : <Explain text={text} />)
 
 export type Place = { file: string; line: number }
 
@@ -48,17 +52,18 @@ export function Unavailable({ message }: { message?: string }) {
 }
 
 function ErrorCard({ error, files, onOpen }: { error: Diagnostic; files: Files; onOpen: (place: Place) => void }) {
+  const plain = useContext(Plain)
   const info = compileErrors[error.code.replace('compiler.err.', '')]
   const inTests = error.file === 'Tests.java'
   const source = files[error.file]?.split('\n')[error.line - 1]?.trim()
   return (
     <article className="error-card">
-      <h3>{inTests ? 'The tests cannot use your code' : info?.title ?? 'Compiler error'}</h3>
+      <h3>{inTests ? 'The tests cannot use your code' : (!plain && info?.title) || 'Compiler error'}</h3>
       {inTests
         ? <p>Check the names, parameter types and return types against the task.</p>
         : <button type="button" className="where" onClick={() => onOpen(error)}><b>{error.file}, line {error.line}</b>{source && <code dir="ltr">{source}</code>}</button>}
       <pre className="raw" dir="ltr">{error.message}</pre>
-      {info && <Explain text={info.say} />}
+      <Help text={info?.say} />
     </article>
   )
 }
@@ -66,25 +71,26 @@ function ErrorCard({ error, files, onOpen }: { error: Diagnostic; files: Files; 
 const NAME = /^(?:Exception in thread "main" )?(?:[\w$]+\.)*([\w$]+)(?::|$)/m
 
 function Crash({ run, files, onOpen }: { run: RunResult; files: Files; onOpen: (place: Place) => void }) {
+  const plain = useContext(Plain)
   if (run.end === 'timeout' || run.end === 'lost') {
     return (
       <article className="error-card">
         <h3>The program never ended</h3>
         {run.file && files[run.file] && <button type="button" className="where" onClick={() => onOpen({ file: run.file!, line: run.line! })}><b>It was at {run.file}, line {run.line}</b><code dir="ltr">{files[run.file].split('\n')[run.line! - 1]?.trim()}</code></button>}
-        <Explain text={{ en: 'Look at the loop around this line. Something in its condition must change every time, or the loop never stops.', ar: 'انظر إلى الحلقة حول هذا السطر. يجب أن يتغير شيء في شرطها كل مرة، وإلا فلن تتوقف الحلقة.' }} />
+        <Help text={{ en: 'Look at the loop around this line. Something in its condition must change every time, or the loop never stops.', ar: 'انظر إلى الحلقة حول هذا السطر. يجب أن يتغير شيء في شرطها كل مرة، وإلا فلن تتوقف الحلقة.' }} />
       </article>
     )
   }
   if (run.end !== 'exception') return null
   const name = NAME.exec(run.stderr)?.[1] ?? ''
-  const info = runtimeErrors[name]
+  const info = plain ? undefined : runtimeErrors[name]
   const own = [...run.stderr.matchAll(/\(([\w$]+\.java):(\d+)\)/g)].map((m) => ({ file: m[1], line: +m[2] })).find((p) => files[p.file])
   return (
     <article className="error-card">
       <h3>{info?.title ?? 'The program crashed'}</h3>
       {own && <button type="button" className="where" onClick={() => onOpen(own)}><b>{own.file}, line {own.line}</b><code dir="ltr">{files[own.file].split('\n')[own.line - 1]?.trim()}</code></button>}
       <pre className="raw" dir="ltr">{run.stderr.trimEnd()}</pre>
-      {info && <Explain text={info.say} />}
+      <Help text={info?.say} />
     </article>
   )
 }
@@ -119,7 +125,11 @@ function Test({ test, files, onOpen }: { test: TestResult; files: Files; onOpen:
   )
 }
 
-export function ResultView({ outcome, files, onOpen }: { outcome: Outcome; files: Files; onOpen: (place: Place) => void }) {
+interface ResultProps { outcome: Outcome; files: Files; plain?: boolean; onOpen: (place: Place) => void }
+
+export const ResultView = ({ plain = false, ...props }: ResultProps) => <Plain value={plain}><Result {...props} /></Plain>
+
+function Result({ outcome, files, onOpen }: ResultProps) {
   if (outcome.kind === 'broken') return <Unavailable message={outcome.message} />
   if (outcome.kind === 'compile') {
     const n = outcome.errors.length
