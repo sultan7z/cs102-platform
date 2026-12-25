@@ -2,7 +2,7 @@
 
 ## Phases
 
-1. **Java execution proof** (this phase). See [java-execution.md](java-execution.md).
+1. **Java execution proof** (done). See [java-execution.md](java-execution.md).
 2. **Quiz 1, 6 January 2027.** App shell, topics 1 to 4, tracing, find-the-bug, editor, Quiz 1 preset, dashboard countdown, export and import. Deploy to GitHub Pages.
 3. **Major Exam 1, 16 January 2027.** Topic 5, Major 1 preset, mistakes notebook with spaced repetition.
 4. **The rest.** Topics 6 to 10, collection chooser, class diagrams, project checklist, grade calculator, remaining presets.
@@ -16,5 +16,5 @@
 
 ## Assumptions, editable in the app
 
-- Exam formats and coverage are not in the syllabus. Presets start from the topics scheduled before each date.
+- Exam formats and coverage are not in the syllabus. Presets start from the topics scheduled before each date. Points are also an assumption: 1 for a question or bug, 2 for a trace, 4 for a code problem, with part marks for traces and tests passed.
 - Exceptions, file I/O and lambdas are labelled "confirm timing with instructor".

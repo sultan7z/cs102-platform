@@ -4,3 +4,21 @@ A mobile-first study app for CS102: Computer Programming II (Java OOP).
 
 - [Plan](docs/plan.md)
 - [How Java runs in the browser](docs/java-execution.md)
+
+## What works now
+
+Topics 1 to 4 (CS101 review, 2D arrays, class design I and II), each with a lesson, 10 questions, 5 output traces, 4 bugs and 8 code problems. Real Java 8 in the browser, and a timed Quiz 1 with a weak topics report. Later topics and exams follow the [plan](docs/plan.md).
+
+Lessons, questions, traces and bugs work offline. Running Java needs a connection.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the app locally |
+| `npm run verify` | Run every program in `content/` on JDK 8 and compare it with the recorded output |
+| `npm run record` | Same, but save the new output. Read the diff before you commit it |
+| `npm test` | Unit tests |
+| `npm run browser` | Compare Java in the browser with JDK 8 |
+
+`verify` and `record` need a full JDK 8. Set `JDK8_HOME` if it is not in the default Ubuntu folder.
