@@ -66,7 +66,9 @@ section > h2 { margin-bottom: .6rem; }
   padding: 7px max(12px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: var(--deep); border-top: 1px solid var(--line);
 }
-.tabs a { flex: 1; display: grid; place-items: center; min-height: 50px; color: var(--soft); font: 600 .98rem var(--head); text-decoration: none; border-radius: 4px; }
+.tabs a { flex: 1; display: grid; place-items: center; min-height: 50px; color: var(--soft); font: 600 clamp(.8rem, 3.85vw, .98rem) var(--head); text-decoration: none; border-radius: 4px; }
+.tabs a { position: relative; }
+.badge { position: absolute; top: 3px; left: calc(50% + 1.5rem); min-width: 1.15rem; padding: 0 .3rem; border-radius: 4px; background: var(--pink); color: var(--pink-ink); font: 700 .72rem/1.15rem var(--head); text-align: center; }
 .tabs a[aria-current] { color: var(--pink); background: var(--ground); }
 .tabs.focused, .tabs ul, .brand, .exam-side { display: none; }
 .actions { justify-content: center; }
@@ -115,6 +117,11 @@ section > h2 { margin-bottom: .6rem; }
 .rows .again { color: var(--wrong); }
 .rows.lead a > span { font: 650 1.2rem var(--head); }
 .rows.lead small { font-family: system-ui, sans-serif; }
+
+.clue { display: block; margin: .15rem 0; font-size: .8rem; color: #dbe6e0; }
+.steps { display: flex; gap: 4px; margin-top: .45rem; }
+.steps i { width: 22px; height: 4px; background: var(--line); }
+.steps .on { background: var(--right); }
 
 .explain p { margin-bottom: 0; }
 .explain p[dir='rtl'] { font-size: 1.08rem; line-height: 1.85; text-align: right; }
@@ -282,6 +289,7 @@ legend { padding: 0; font: 600 1.05rem var(--head); }
   .brand { display: block; margin: 0 0 1.2rem; padding: 0 .75rem; font: 700 1.5rem var(--head); }
   .tabs a { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .75rem; }
   .tabs a[aria-current='page'] { background: none; }
+  .badge { position: static; font-size: .82rem; line-height: 1.35rem; }
   .tabs ul { display: block; margin: 0 0 .5rem .75rem; border-left: 1px solid var(--line); }
   .tabs li a { min-height: 36px; font: .92rem system-ui, sans-serif; }
   .tabs li span { font-size: .82rem; font-variant-numeric: tabular-nums; }

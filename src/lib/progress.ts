@@ -25,7 +25,7 @@ export function topicProgress(topic: Topic, attempts: Attempt[]) {
   return { parts, mastery }
 }
 
-const riyadhDay = (t: number) => Math.floor((t + 3 * 3600_000) / 86_400_000)
+export const riyadhDay = (t: number) => Math.floor((t + 3 * 3600_000) / 86_400_000)
 export const daysUntil = (iso: string, now: number) => riyadhDay(Date.parse(iso)) - riyadhDay(now)
 
 /** An assessment stays "next" until the end of its day in Riyadh. */

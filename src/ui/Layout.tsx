@@ -2,11 +2,13 @@ import { Fragment, type ReactNode } from 'react'
 import { topics } from '../../content/index.ts'
 import { topicInfo } from '../lib/content.ts'
 import { topicProgress } from '../lib/progress.ts'
+import { dueNow, notebook } from '../lib/review.ts'
 import { useStore } from '../lib/store.ts'
 
 const TABS = [
   { path: '', label: 'Today' },
   { path: 'topics', label: 'Topics' },
+  { path: 'review', label: 'Mistakes' },
   { path: 'exam', label: 'Exam' },
   { path: 'settings', label: 'Settings' },
 ]
@@ -14,13 +16,14 @@ const TABS = [
 /** Bottom tabs on a phone. On a wide screen the same links become a side bar that also lists the topics. */
 export function Tabs({ route, focused }: { route: string[]; focused: boolean }) {
   const { attempts } = useStore()
+  const due = dueNow(notebook(attempts), Date.now()).length
   const current = route[0] === 't' ? 'topics' : route[0] ?? ''
   return (
     <nav className={`dock tabs ${focused ? 'focused' : ''}`} aria-label="Main">
       <p className="brand">CS102</p>
       {TABS.map((t) => (
         <Fragment key={t.path}>
-          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}</a>
+          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}{t.path === 'review' && due > 0 && <b className="badge" aria-label={`${due} to review`}>{due}</b>}</a>
           {t.path === 'topics' && (
             <ul>
               {topics.map((topic) => <li key={topic.id}><a href={`#/t/${topic.id}`} aria-current={route[0] === 't' && route[1] === topic.id ? 'true' : undefined}>{topicInfo(topic.id).title}<span>{Math.round(topicProgress(topic, attempts).mastery * 100)}%</span></a></li>)}
@@ -33,6 +36,14 @@ export function Tabs({ route, focused }: { route: string[]; focused: boolean }) 
 }
 
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+
+/** Replaces the way back and the way forward when an item is opened from the mistakes notebook. */
+export interface Flow { back: string; label: string; next: () => void; draft?: string }
+
+/** The last button of an item: on to the next one, or back to the notebook. */
+export const Onward = ({ flow, href, label }: { flow?: Flow; href: string; label: string }) => (flow
+  ? <button type="button" className="primary" onClick={flow.next}>{flow.label}</button>
+  : <a className="primary" href={`#/${href}`}>{label}</a>)
 
 interface DockProps { back?: string; onBack?: () => void; backLabel?: string; children?: ReactNode }
 

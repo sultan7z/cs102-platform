@@ -2,6 +2,7 @@ import { assessments } from '../../content/course.ts'
 import type { Topic } from '../../content/types.ts'
 import { topicContent, topicInfo } from '../lib/content.ts'
 import { daysUntil, nextAssessment, suggest, topicProgress, type Suggestion } from '../lib/progress.ts'
+import { dueNow, notebook } from '../lib/review.ts'
 import { useStore, type Kind } from '../lib/store.ts'
 
 const ACTION: Record<Kind, string> = { lesson: 'Read the lesson', question: 'Take the quiz', trace: 'Trace a program', bug: 'Find a bug', problem: 'Write some code' }
@@ -22,6 +23,7 @@ export function TodayPage() {
   const covers = next ? settings.presets[next.id]?.covers ?? next.covers : []
   const covered = covers.map(topicContent).filter((t): t is Topic => !!t)
   const suggestion = suggest(covered, attempts)
+  const due = dueNow(notebook(attempts), now).length
   const days = next ? daysUntil(next.start, now) : 0
   return (
     <div className="board">
@@ -34,7 +36,14 @@ export function TodayPage() {
           </header>
         ) : <header><h1>All assessments are done</h1><p>Everything stays here if you want to review.</p></header>}
 
-        {suggestion && next && (
+        {due > 0 ? (
+          <section className="suggest">
+            <h2>Study this next</h2>
+            <p className="topic">{due === 1 ? '1 mistake' : `${due} mistakes`} to review</p>
+            <p>You got {due === 1 ? 'this' : 'these'} wrong before, and today is the right day to try again.{suggestion && ` Then go on with ${topicInfo(suggestion.topic).title}.`}</p>
+            <a className="primary" href="#/review/today">Start the review</a>
+          </section>
+        ) : suggestion && next && (
           <section className="suggest">
             <h2>Study this next</h2>
             <p className="topic">{topicInfo(suggestion.topic).title}</p>

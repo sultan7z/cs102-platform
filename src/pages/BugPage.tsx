@@ -5,7 +5,7 @@ import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Dock, LEVELS } from '../ui/Layout.tsx'
+import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 
 export interface Mark { file: string; line: number }
 
@@ -27,7 +27,7 @@ export function BugPicker({ topic, id, mark, onMark }: { topic: Topic; id: strin
   )
 }
 
-export function BugPage({ topic, id }: { topic: Topic; id: string }) {
+export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
   const index = topic.bugs.findIndex((b) => b.id === id)
   const bug = topic.bugs[index]
   const following = topic.bugs[index + 1]
@@ -58,9 +58,9 @@ export function BugPage({ topic, id }: { topic: Topic; id: string }) {
           </div>
         )
         : <BugPicker topic={topic} id={id} mark={mark} onMark={setMark} />}
-      <Dock back={`t/${topic.id}`}>
+      <Dock back={flow?.back ?? `t/${topic.id}`}>
         {checked
-          ? <a className="primary" href={`#/t/${topic.id}${following ? `/bug/${following.id}` : ''}`}>{following ? 'Next bug' : 'Finish'}</a>
+          ? <Onward flow={flow} href={`t/${topic.id}${following ? `/bug/${following.id}` : ''}`} label={following ? 'Next bug' : 'Finish'} />
           : <button type="button" className="primary" disabled={!mark} onClick={check}>{mark ? `Check line ${mark.line}` : 'Pick a line'}</button>}
       </Dock>
     </>

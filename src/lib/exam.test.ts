@@ -42,6 +42,24 @@ describe('pickItems', () => {
   })
 })
 
+describe('Major Exam 1', () => {
+  const major = assessments[1]
+  const covered = major.covers.map((t) => topicContent(t)!)
+  const runs = Array.from({ length: 100 }, () => pickItems(major, covered, new Set()))
+  it('has enough items for the full mix, from all five topics', () => {
+    expect(covered.map((t) => t?.id)).toEqual(['cs101-review', 'arrays-2d', 'class-design-1', 'class-design-2', 'inheritance-1'])
+    for (const items of runs) {
+      expect(items).toHaveLength(15 + 5 + 3 + 3)
+      const load = covered.map((t) => items.filter((i) => i.topic === t.id).reduce((n, i) => n + i.points, 0))
+      expect(Math.max(...load) - Math.min(...load)).toBeLessThanOrEqual(3)
+    }
+  })
+  it('includes exam-level code', () => {
+    const levels = runs.flatMap((items) => items.filter((i) => i.kind === 'problem').map((i) => (contentOf(i).item as { level: string }).level))
+    expect(levels).toContain('exam')
+  })
+})
+
 describe('grading', () => {
   const item = (kind: ExamItem['kind'], id: string, points: number, answer?: string): ExamItem => ({ kind, topic: 'arrays-2d', item: id, points, answer })
   it('grades multiple choice', () => {

@@ -21,6 +21,8 @@ export interface Assessment {
   start: string
   timeNote: string
   minutes: number
+  /** The syllabus gives the end time too, so `minutes` is a fact and not an assumption. */
+  timed?: true
   weight: number
   covers: string[]
   mix: { questions: number; traces: number; bugs: number; problems: number }
@@ -31,8 +33,8 @@ const through = (id: string) => outline.slice(0, outline.findIndex((t) => t.id =
 /** Dates and weights come from the syllabus. Minutes for quizzes, coverage and question mix are assumptions. */
 export const assessments: Assessment[] = [
   { id: 'quiz-1', title: 'Quiz 1', start: '2027-01-06T08:00:00+03:00', timeNote: 'during class', minutes: 20, weight: 5, covers: through('class-design-2'), mix: { questions: 8, traces: 2, bugs: 1, problems: 1 } },
-  { id: 'major-1', title: 'Major Exam 1', start: '2027-01-16T12:00:00+03:00', timeNote: '12:00-13:30', minutes: 90, weight: 15, covers: through('inheritance-1'), mix: { questions: 15, traces: 5, bugs: 3, problems: 3 } },
+  { id: 'major-1', title: 'Major Exam 1', start: '2027-01-16T12:00:00+03:00', timeNote: '12:00-13:30', minutes: 90, timed: true, weight: 15, covers: through('inheritance-1'), mix: { questions: 15, traces: 5, bugs: 3, problems: 3 } },
   { id: 'quiz-2', title: 'Quiz 2', start: '2027-03-31T08:00:00+03:00', timeNote: 'during class', minutes: 20, weight: 5, covers: ['inheritance-2', 'polymorphism', 'collections'], mix: { questions: 8, traces: 2, bugs: 1, problems: 1 } },
-  { id: 'major-2', title: 'Major Exam 2', start: '2027-04-10T12:00:00+03:00', timeNote: '12:00-13:30', minutes: 90, weight: 15, covers: ['inheritance-2', 'polymorphism', 'collections'], mix: { questions: 15, traces: 5, bugs: 3, problems: 3 } },
+  { id: 'major-2', title: 'Major Exam 2', start: '2027-04-10T12:00:00+03:00', timeNote: '12:00-13:30', minutes: 90, timed: true, weight: 15, covers: ['inheritance-2', 'polymorphism', 'collections'], mix: { questions: 15, traces: 5, bugs: 3, problems: 3 } },
   { id: 'final', title: 'Final exam', start: '2027-05-02T12:30:00+03:00', timeNote: '12:30, comprehensive', minutes: 120, weight: 40, covers: outline.map((t) => t.id), mix: { questions: 20, traces: 6, bugs: 4, problems: 4 } },
 ]

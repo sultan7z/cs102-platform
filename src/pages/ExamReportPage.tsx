@@ -3,6 +3,7 @@ import { assessments } from '../../content/course.ts'
 import { runTests } from '../java/check.ts'
 import { problemFacts, topicInfo, traceFacts } from '../lib/content.ts'
 import { codeScore, contentOf, KINDS, summary, WEAK } from '../lib/exam.ts'
+import { clueOf, titleOf } from '../lib/review.ts'
 import { addAttempt, saveExam, useStore, type Exam, type ExamItem } from '../lib/store.ts'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Dock } from '../ui/Layout.tsx'
@@ -28,11 +29,11 @@ async function gradeCode(exam: Exam, onStage: (text: string) => void) {
 
 function Review({ entry, number }: { entry: ExamItem; number: number }) {
   const content = contentOf(entry)
-  const label = 'title' in content.item ? content.item.title : content.item.prompt
+  const clue = clueOf(content)
   const mark = entry.score === undefined ? 'Not graded' : `${entry.score} / ${entry.points}`
   return (
     <details className={entry.score === entry.points ? 'full' : 'part'}>
-      <summary><span>{number}. {label.replaceAll('`', '')}<small>{topicInfo(entry.topic).title}, {KINDS.find(([, k]) => k === entry.kind)![2].toLowerCase()}</small></span><b>{mark}</b></summary>
+      <summary><span>{number}. {titleOf(content).replaceAll('`', '')}{clue && <code className="clue" dir="ltr">{clue}</code>}<small>{topicInfo(entry.topic).title}, {KINDS.find(([, k]) => k === entry.kind)![2].toLowerCase()}</small></span><b>{mark}</b></summary>
       {entry.detail && <p>{entry.detail}.</p>}
       {content.kind === 'question' && <Question question={content.item} seed={1} chosen={entry.answer === undefined ? undefined : +entry.answer} reveal onChoose={() => {}} />}
       {content.kind === 'trace' && <Comparison expected={traceFacts(entry.topic, entry.item).output} given={entry.answer ?? ''} />}
@@ -80,6 +81,7 @@ export function ExamReportPage({ id }: { id: string }) {
       </section>
       <section className="review">
         <h2>Every question</h2>
+        {exam.items.some((i) => i.score !== undefined && i.score < i.points) && <p>What you missed is in <a href="#/review">Mistakes</a> and comes back tomorrow.</p>}
         {exam.items.map((entry, n) => <Review key={n} entry={entry} number={n + 1} />)}
       </section>
       <Dock back="exam">

@@ -9,17 +9,18 @@ import { go } from '../lib/router.ts'
 import { addAttempt, useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Dock, LEVELS } from '../ui/Layout.tsx'
+import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
 
 const VERSIONS_BEFORE_SOLUTION = 2
 
-export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
+export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
   const { attempts, settings } = useStore()
   const index = topic.problems.findIndex((p) => p.id === id)
   const problem = topic.problems[index]
   const following = topic.problems[index + 1]
-  const [draft, update] = useDraft(`${topic.id}/${id}`, problem.starter)
+  const back = flow?.back ?? `t/${topic.id}`
+  const [draft, update] = useDraft(flow?.draft ?? `${topic.id}/${id}`, problem.starter)
   const desk = useDesk()
   const [working, setWorking] = useState(false)
   const [resets, setResets] = useState(0)
@@ -77,9 +78,9 @@ export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
       <Workspace
         key={resets}
         files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={problemFacts(topic.id, id).tests}
-        suggestions={settings.suggestions} onBack={() => (desk ? go(`t/${topic.id}`) : turn(false))} onOutcome={record}
+        suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} onOutcome={record}
         header={desk ? undefined : <header className="small"><h1>{problem.title}</h1></header>} task={task}
-        next={solved ? <a className="primary" href={`#/t/${topic.id}${following ? `/problem/${following.id}` : ''}`}>{following ? 'Next problem' : 'Finish'}</a> : undefined}
+        next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? 'Next problem' : 'Finish'} /> : undefined}
       />
     )
   }
@@ -87,7 +88,7 @@ export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
   return (
     <>
       {task}
-      <Dock back={`t/${topic.id}`}>
+      <Dock back={back}>
         <button type="button" className="primary" onClick={() => turn(true)}>{changed(problem.starter, draft.files) ? 'Continue your code' : 'Write code'}</button>
       </Dock>
     </>

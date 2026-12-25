@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { assessments, type Assessment } from '../../content/course.ts'
 import { topicContent, topicInfo } from '../lib/content.ts'
 import { endsAt, KINDS, pickItems, POINTS, summary } from '../lib/exam.ts'
+import { daysUntil } from '../lib/progress.ts'
 import { go } from '../lib/router.ts'
 import { saveExam, saveSettings, useStore, type ExamChoice } from '../lib/store.ts'
 
@@ -42,7 +43,7 @@ function Preset({ exam }: { exam: Assessment }) {
       <p>{choice.minutes} minutes, {count} questions, {points} points</p>
       <ul className="plain">{KINDS.filter(([key]) => choice.mix[key]).map(([key, kind, label]) => <li key={key} className="split"><span>{label}</span><span>{choice.mix[key]} × {POINTS[kind]} {POINTS[kind] === 1 ? 'point' : 'points'}</span></li>)}</ul>
       <p>Covers {topics.map((t) => topicInfo(t).title).join(', ') || 'nothing yet'}.</p>
-      <p className="notice">{custom ? 'You changed this format.' : 'This format is an assumption.'} The syllabus gives only the date and weight. Ask your instructor about the length, topics and question types, then change them here.</p>
+      <p className="notice">{custom ? 'You changed this format.' : exam.timed ? `The ${exam.minutes} minutes come from the syllabus. The rest of this format is an assumption.` : 'This format is an assumption. The syllabus gives only the date and weight.'} Ask your instructor about the {exam.timed ? '' : 'length, '}topics and question types, then change them here.</p>
       {editing && (
         <div className="format">
           <Stepper label="Minutes" value={choice.minutes} step={5} min={5} max={180} onChange={(minutes) => change({ minutes })} />
@@ -67,7 +68,8 @@ const when = (t: number) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', m
 export function ExamPage() {
   const { exams } = useStore()
   const running = exams.find((e) => !e.finishedAt && endsAt(e) > Date.now())
-  const ready = assessments.filter((a) => a.covers.every(available))
+  const over = (a: Assessment) => +(daysUntil(a.start, Date.now()) < 0)
+  const ready = assessments.filter((a) => a.covers.every(available)).sort((a, b) => over(a) - over(b))
   const later = assessments.filter((a) => !ready.includes(a))
   const past = exams.filter((e) => e !== running).reverse()
   const title = (id: string) => assessments.find((a) => a.id === id)?.title ?? 'Exam'

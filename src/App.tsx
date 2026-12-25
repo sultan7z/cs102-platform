@@ -10,6 +10,8 @@ import { LessonPage } from './pages/LessonPage.tsx'
 import { PlayPage } from './pages/PlayPage.tsx'
 import { ProblemPage } from './pages/ProblemPage.tsx'
 import { QuizPage } from './pages/QuizPage.tsx'
+import { ReviewPage } from './pages/ReviewPage.tsx'
+import { ReviewRunPage } from './pages/ReviewRunPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { TodayPage } from './pages/TodayPage.tsx'
 import { TopicPage } from './pages/TopicPage.tsx'
@@ -54,6 +56,7 @@ function Screen({ route }: { route: string[] }) {
     if (exam) return exam.finishedAt ? <ExamReportPage id={id} /> : <ExamRunPage id={id} />
   }
   if (section === 'exam') return <ExamPage />
+  if (section === 'review') return id ? <ReviewRunPage path={route.slice(1).join('/')} /> : <ReviewPage />
   if (section === 'settings') return <SettingsPage />
   return <TodayPage />
 }
@@ -65,7 +68,7 @@ export function App() {
   const path = route.join('/')
   useEffect(() => { window.scrollTo(0, 0) }, [path])
   if (!ready) return null
-  const focused = (route[0] === 't' && route.length > 2) || (route[0] === 'exam' && route.length > 1)
+  const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1)
   const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)
   return (
     <>

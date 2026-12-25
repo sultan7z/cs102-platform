@@ -7,7 +7,7 @@ import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain } from '../ui/Explain.tsx'
-import { Dock, LEVELS } from '../ui/Layout.tsx'
+import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 
 export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <label className="predict">
@@ -16,7 +16,7 @@ export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: s
   </label>
 )
 
-export function TracePage({ topic, id }: { topic: Topic; id: string }) {
+export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
   const index = topic.traces.findIndex((t) => t.id === id)
   const trace = topic.traces[index]
   const { output, steps } = traceFacts(topic.id, id)
@@ -42,11 +42,11 @@ export function TracePage({ topic, id }: { topic: Topic; id: string }) {
           <Explain text={trace.steps[step].say} />
           <Output text={now.output} label={now.output ? 'Printed so far' : 'Nothing printed yet'} />
         </div>
-        <Dock back={`t/${topic.id}`}>
+        <Dock back={flow?.back ?? `t/${topic.id}`}>
           <button type="button" className="secondary" onClick={() => setStep(step - 1)}>{step ? 'Previous' : 'Result'}</button>
           {step + 1 < steps.length
             ? <button type="button" className="primary" onClick={() => setStep(step + 1)}>Next step</button>
-            : <a className="primary" href={`#/t/${topic.id}${following ? `/trace/${following.id}` : ''}`}>{following ? 'Next program' : 'Finish'}</a>}
+            : <Onward flow={flow} href={`t/${topic.id}${following ? `/trace/${following.id}` : ''}`} label={following ? 'Next program' : 'Finish'} />}
         </Dock>
       </div>
     )
@@ -65,7 +65,7 @@ export function TracePage({ topic, id }: { topic: Topic; id: string }) {
         <div className="left">{files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} />)}</div>
         {!checked && <PredictBox value={given} onChange={setGiven} />}
       </div>
-      <Dock back={`t/${topic.id}`}>
+      <Dock back={flow?.back ?? `t/${topic.id}`}>
         {checked
           ? <button type="button" className="primary" onClick={() => setStep(0)}>See it step by step</button>
           : <button type="button" className="primary" disabled={!given.trim()} onClick={check}>Check my answer</button>}
