@@ -1,0 +1,266 @@
+{
+ "example": {
+  "source": "65d0c0a59e43",
+  "output": "false\ntrue\nHuda: 50.0\nFahad: 120.0\n"
+ },
+ "t1": {
+  "source": "68ea1ea7caec",
+  "output": "small water\nwas water\nwater tea\n550\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 19,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": "small water\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": "small water\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "small water\nwas water\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "small water\nwas water\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "small water\nwas water\nwater tea\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": "small water\nwas water\nwater tea\n550\n"
+   }
+  ]
+ },
+ "t2": {
+  "source": "9ab3a433bd07",
+  "output": "70 50\n40 80\n80\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 18,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 9,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": "70 50\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "70 50\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 10,
+    "output": "70 50\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 23,
+    "output": "70 50\n40 80\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": "70 50\n40 80\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "70 50\n40 80\n80\n"
+   }
+  ]
+ },
+ "t3": {
+  "source": "8849b4e81d32",
+  "output": "now code\n10\nnull\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 17,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 20,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 24,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 25,
+    "output": "now code\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": "now code\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "now code\n10\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "now code\n10\nnull\n"
+   }
+  ]
+ },
+ "t4": {
+  "source": "c2a36d27127d",
+  "output": "5 11\n16 11\n32 11\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 2,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 7,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "5 11\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": "5 11\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "5 11\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "5 11\n16 11\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 12,
+    "output": "5 11\n16 11\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "5 11\n16 11\n32 11\n"
+   }
+  ]
+ },
+ "t5": {
+  "source": "68f4e2820840",
+  "output": "engine 100\ncar A\nengine 100\ncustom B\n150\ntrue\n",
+  "steps": [
+   {
+    "file": "Main.java",
+    "line": 28,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 11,
+    "output": ""
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "engine 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 16,
+    "output": "engine 100\ncar A\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 29,
+    "output": "engine 100\ncar A\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 6,
+    "output": "engine 100\ncar A\nengine 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 21,
+    "output": "engine 100\ncar A\nengine 100\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 22,
+    "output": "engine 100\ncar A\nengine 100\ncustom B\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 30,
+    "output": "engine 100\ncar A\nengine 100\ncustom B\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 31,
+    "output": "engine 100\ncar A\nengine 100\ncustom B\n150\n"
+   },
+   {
+    "file": "Main.java",
+    "line": 32,
+    "output": "engine 100\ncar A\nengine 100\ncustom B\n150\ntrue\n"
+   }
+  ]
+ }
+}
