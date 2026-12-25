@@ -34,7 +34,7 @@ function useUpdate() {
         const worker = registration.installing
         worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && hadController) setWaiting(worker) })
       })
-    })
+    }).catch((e) => console.warn('No offline copy in this browser:', e))
   }, [])
   return waiting
 }

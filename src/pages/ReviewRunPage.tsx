@@ -20,7 +20,7 @@ function QuestionReview({ content, flow }: { content: Extract<Item, { kind: 'que
     <>
       <header className="small"><p>{topicInfo(topic).title}</p></header>
       <Question question={question} chosen={chosen} reveal={chosen !== undefined} onChoose={answer} />
-      <Dock back={flow.back}><button type="button" className="primary" disabled={chosen === undefined} onClick={flow.next}>{flow.label}</button></Dock>
+      <Dock back={flow.back} backLabel="Mistakes"><button type="button" className="primary" disabled={chosen === undefined} onClick={flow.next}>{flow.label}</button></Dock>
     </>
   )
 }
@@ -40,7 +40,7 @@ export function ReviewRunPage({ path }: { path: string }) {
     return (
       <>
         <header><h1>{queue.length ? 'Review done' : 'Nothing to review'}</h1><p>{queue.length > 0 && 'What you got right comes back later. What you got wrong comes back tomorrow.'}</p></header>
-        <Dock back="review"><a className="primary" href="#/">Back to today</a></Dock>
+        <Dock back="review" backLabel="Mistakes"><a className="primary" href="#/">Back to today</a></Dock>
       </>
     )
   }

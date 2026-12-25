@@ -4,15 +4,14 @@ import { topicInfo } from '../lib/content.ts'
 import { topicProgress } from '../lib/progress.ts'
 import { dueNow, notebook } from '../lib/review.ts'
 import { useStore } from '../lib/store.ts'
-import { Icon } from './Kind.tsx'
 
 const TABS = [
-  { path: '', label: 'Today', icon: 'today' },
-  { path: 'topics', label: 'Topics', icon: 'topics' },
-  { path: 'review', label: 'Mistakes', icon: 'mistakes' },
-  { path: 'exam', label: 'Exam', icon: 'exam' },
-  { path: 'settings', label: 'Settings', icon: 'settings' },
-] as const
+  { path: '', label: 'Today' },
+  { path: 'topics', label: 'Topics' },
+  { path: 'review', label: 'Mistakes' },
+  { path: 'exam', label: 'Exam' },
+  { path: 'settings', label: 'Settings' },
+]
 
 /** Bottom tabs on a phone. On a wide screen the same links become a side bar that also lists the topics. */
 export function Tabs({ route, focused }: { route: string[]; focused: boolean }) {
@@ -24,7 +23,7 @@ export function Tabs({ route, focused }: { route: string[]; focused: boolean }) 
       <p className="brand">CS102</p>
       {TABS.map((t) => (
         <Fragment key={t.path}>
-          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}><Icon name={t.icon} /><span>{t.label}</span>{t.path === 'review' && due > 0 && <b className="badge" aria-label={`${due} to review`}>{due}</b>}</a>
+          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}{t.path === 'review' && due > 0 && <b className="badge" aria-label={`${due} to review`}>{due}</b>}</a>
           {t.path === 'topics' && (
             <ul>
               {topics.map((topic) => <li key={topic.id}><a href={`#/t/${topic.id}`} aria-current={route[0] === 't' && route[1] === topic.id ? 'true' : undefined}>{topicInfo(topic.id).title}<span>{Math.round(topicProgress(topic, attempts).mastery * 100)}%</span></a></li>)}
@@ -35,6 +34,8 @@ export function Tabs({ route, focused }: { route: string[]; focused: boolean }) 
     </nav>
   )
 }
+
+const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
 
 /** Replaces the way back and the way forward when an item is opened from the mistakes notebook. */
 export interface Flow { back: string; label: string; next: () => void; draft?: string }
@@ -47,16 +48,13 @@ export const Onward = ({ flow, href, label, quiet }: { flow?: Flow; href: string
 interface DockProps { back?: string; onBack?: () => void; backLabel?: string; children?: ReactNode }
 
 /** Bottom bar for focused screens: back on the left, the main action under the thumb. */
-export function Dock({ back, onBack, backLabel = 'Back', children }: DockProps) {
-  const inside = <><Icon name="back" /><span>{backLabel}</span></>
-  return (
-    <div className="dock actions">
-      {onBack
-        ? <button type="button" className="back" onClick={onBack}>{inside}</button>
-        : <a className="back" href={`#/${back}`}>{inside}</a>}
-      {children}
-    </div>
-  )
-}
+export const Dock = ({ back, onBack, backLabel = 'Back', children }: DockProps) => (
+  <div className="dock actions">
+    {onBack
+      ? <button type="button" className="back" onClick={onBack}>{ARROW}<span>{backLabel}</span></button>
+      : <a className="back" href={`#/${back}`}>{ARROW}<span>{backLabel}</span></a>}
+    {children}
+  </div>
+)
 
 export const LEVELS = { easy: 'Easy', medium: 'Medium', exam: 'Exam level' }

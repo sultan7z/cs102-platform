@@ -37,6 +37,8 @@ export function SettingsPage() {
         <h2>Code editor</h2>
         <label className="toggle"><input type="checkbox" checked={settings.suggestions} onChange={(e) => saveSettings({ suggestions: e.target.checked })} />Suggest words while I type</label>
         <p className="fine">Suggestions are always off in exam mode.</p>
+        <p className="fine">Running code needs a connection. Lessons, tracing and quizzes work offline after the first visit.</p>
+        <p className="fine"><a href="https://cheerpj.com/">Built with CheerpJ</a>. The Java compiler is OpenJDK 8 <code>javac</code>, under <a href="java/LICENSE-openjdk.txt">GPLv2 with the Classpath Exception</a>.</p>
       </section>
       <section>
         <h2>Your progress</h2>
@@ -58,11 +60,6 @@ export function SettingsPage() {
           </div>
         )}
         {message && <p role="status">{message}</p>}
-      </section>
-      <section>
-        <h2>About</h2>
-        <p>Lessons, tracing and quizzes work offline after the first visit. Every example and answer was checked on a real JDK 8.</p>
-        <p className="fine"><a href="https://cheerpj.com/">Built with CheerpJ</a>. The Java compiler is OpenJDK 8 <code>javac</code>, under <a href="java/LICENSE-openjdk.txt">GPLv2 with the Classpath Exception</a>.</p>
       </section>
     </>
   )

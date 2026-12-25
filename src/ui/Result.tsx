@@ -9,7 +9,6 @@ import { preload, useJava } from '../java/service.ts'
 import { Comparison } from './Comparison.tsx'
 import { Code, Output } from './Code.tsx'
 import { Explain } from './Explain.tsx'
-import { Icon } from './Kind.tsx'
 
 /** In an exam, results show only what Java itself says. */
 const Plain = createContext(false)
@@ -114,7 +113,7 @@ function Test({ test, files, onOpen }: { test: TestResult; files: Files; onOpen:
   const crashed = test.run.end !== 'ok' && test.run.end !== 'exit'
   return (
     <li className={test.pass ? 'pass' : 'fail'}>
-      <p><Icon name={test.pass ? 'check' : 'cross'} /><span>{test.name}</span><b>{test.pass ? 'Passed' : 'Failed'}</b></p>
+      <p><span>{test.name}</span><b>{test.pass ? 'Passed' : 'Failed'}</b></p>
       {!test.pass && (
         <>
           <Code code={test.code} name="Test code" />
@@ -136,7 +135,7 @@ function Result({ outcome, files, onOpen }: ResultProps) {
     const n = outcome.errors.length
     return (
       <section>
-        <h2 className="verdict no"><Icon name="cross" />{n === 1 ? '1 compiler error' : `${n} compiler errors`}</h2>
+        <h2 className="bad">{n === 1 ? '1 compiler error' : `${n} compiler errors`}</h2>
         {n > 1 && <p>Fix the first one, then run again. Later errors often come from it.</p>}
         {outcome.errors.slice(0, 5).map((e, i) => <ErrorCard key={i} error={e} files={files} onOpen={onOpen} />)}
         {n > 5 && <p>{n - 5} more not shown.</p>}
@@ -158,7 +157,7 @@ function Result({ outcome, files, onOpen }: ResultProps) {
   const right = outcome.tests.filter((t) => t.pass).length
   return (
     <section>
-      <h2 className={right === outcome.tests.length ? 'verdict yes' : 'verdict no'}><Icon name={right === outcome.tests.length ? 'check' : 'cross'} />{right === outcome.tests.length ? 'Every test passed' : `${right} of ${outcome.tests.length} tests passed`}</h2>
+      <h2 className={right === outcome.tests.length ? 'good' : 'bad'}>{right === outcome.tests.length ? 'Every test passed' : `${right} of ${outcome.tests.length} tests passed`}</h2>
       <ul className="tests">{outcome.tests.map((t) => <Test key={t.name} test={t} files={files} onOpen={onOpen} />)}</ul>
       <Differences files={files} runs={outcome.tests.map((t) => t.run)} />
     </section>

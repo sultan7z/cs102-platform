@@ -114,7 +114,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     </>
   )
   const dock = (
-    <Dock onBack={onBack} backLabel={backLabel ?? (exam ? (desk ? 'Previous question' : 'Task') : 'Back')}>
+    <Dock onBack={onBack} backLabel={backLabel ?? (exam ? (desk ? 'Previous' : 'Task') : 'Back')}>
       {desk && <span className="shortcut"><kbd>{MAC ? '⌘' : 'Ctrl'}</kbd><kbd>Enter</kbd> {problem ? 'runs the tests' : 'runs main'}</span>}
       {hasMain && <button type="button" className={problem || lead ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
       {problem && <button type="button" className={lead ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(true)}>Run tests</button>}

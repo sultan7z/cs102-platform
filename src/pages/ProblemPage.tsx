@@ -10,7 +10,6 @@ import { addAttempt, useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Icon } from '../ui/Kind.tsx'
 import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
 
@@ -48,16 +47,12 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
 
   const task = (
     <>
-      <header className="item-head" data-look="problem">
-        <p><Icon name="problem" />Write code, {index + 1} of {topic.problems.length}</p>
-        <h1>{problem.title}</h1>
-        <p className="chips"><span>{LEVELS[problem.level]}</span>{solved && <span><Icon name="check" />Solved</span>}</p>
-      </header>
+      <header className="small"><h1>{problem.title}</h1><p>{LEVELS[problem.level]}, problem {index + 1} of {topic.problems.length}{solved && ', solved'}</p></header>
       <Prose text={problem.prompt} />
       {!desk && <JavaStatus />}
       <section>
         <h2>What the tests check</h2>
-        <ul className="checked">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
+        <ul className="plain">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
       </section>
       <section>
         <h2>Hints</h2>

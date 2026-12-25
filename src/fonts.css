@@ -1,5 +1,4 @@
 /* Only the scripts that the site uses, so that the offline copy stays small. */
-@font-face { font-family: 'Unbounded'; font-weight: 200 900; font-display: swap; src: url('@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Readex Pro'; font-weight: 160 700; font-display: swap; src: url('@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-02FF, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
-@font-face { font-family: 'Readex Pro'; font-weight: 160 700; font-display: swap; src: url('@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
-@font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; font-display: swap; src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex'; font-weight: 100 700; font-display: swap; src: url('@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-02FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Plex'; font-weight: 400; font-display: swap; src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Plex Code'; font-weight: 400; font-display: swap; src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }

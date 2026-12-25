@@ -27,7 +27,7 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
     return (
       <>
         <header><h1>{right} of {questions.length} correct</h1><p>{right === questions.length ? 'Every answer was right.' : 'The ones you missed come first next time.'}</p></header>
-        <Dock back={back}><button type="button" className="primary" onClick={restart}>Go again</button></Dock>
+        <Dock back={back} backLabel={guide?.title ?? topicInfo(topic.id).title}><button type="button" className="primary" onClick={restart}>Go again</button></Dock>
       </>
     )
   }
@@ -41,7 +41,7 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
     <>
       <header className="small"><p>{guide?.title ?? `${topicInfo(topic.id).title} quiz,`} {at + 1} of {questions.length}</p></header>
       <Question key={question.id} question={question} chosen={chosen} reveal={chosen !== undefined} onChoose={answer} />
-      <Dock back={back}>
+      <Dock back={back} backLabel={guide?.title ?? topicInfo(topic.id).title}>
         <button type="button" className="primary" disabled={chosen === undefined} onClick={() => { choose(undefined); setAt(at + 1); window.scrollTo(0, 0) }}>{at + 1 === questions.length ? 'See the result' : 'Next question'}</button>
       </Dock>
     </>

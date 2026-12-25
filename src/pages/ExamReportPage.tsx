@@ -84,7 +84,7 @@ export function ExamReportPage({ id }: { id: string }) {
         {exam.items.some((i) => i.score !== undefined && i.score < i.points) && <p>What you missed is in <a href="#/review">Mistakes</a> and comes back tomorrow.</p>}
         {exam.items.map((entry, n) => <Review key={n} entry={entry} number={n + 1} />)}
       </section>
-      <Dock back="exam">
+      <Dock back="exam" backLabel="Exam">
         {weak[0] ? <a className="primary" href={`#/t/${weak[0].topic}`}>Study {topicInfo(weak[0].topic).title}</a> : <a className="primary" href="#/">Back to today</a>}
       </Dock>
     </>

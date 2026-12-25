@@ -3,7 +3,7 @@ import type { Topic } from '../../content/types.ts'
 import { itemsOf } from './content.ts'
 import type { Attempt, Kind } from './store.ts'
 
-export const WEIGHTS: Record<Kind, number> = { lesson: 1, question: 3, trace: 4, bug: 2, problem: 6 }
+const WEIGHTS: Record<Kind, number> = { lesson: 1, question: 3, trace: 4, bug: 2, problem: 6 }
 export const READY = 0.6
 
 export const latest = (attempts: Attempt[]) => new Map(attempts.map((a) => [`${a.topic}/${a.item}`, a]))

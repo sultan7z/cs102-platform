@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Topic } from '../../content/types.ts'
-import { traceFacts } from '../lib/content.ts'
+import { topicInfo, traceFacts } from '../lib/content.ts'
 import { compareOutput } from '../lib/progress.ts'
 import { plainQuotes } from '../lib/text.ts'
 import { addAttempt } from '../lib/store.ts'
@@ -42,7 +42,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
           <Explain text={trace.steps[step].say} />
           <Output text={now.output} label={now.output ? 'Printed so far' : 'Nothing printed yet'} />
         </div>
-        <Dock back={flow?.back ?? `t/${topic.id}`}>
+        <Dock back={flow?.back ?? `t/${topic.id}`} backLabel={flow ? 'Mistakes' : topicInfo(topic.id).title}>
           <button type="button" className="secondary" onClick={() => setStep(step - 1)}>{step ? 'Previous' : 'Result'}</button>
           {step + 1 < steps.length
             ? <button type="button" className="primary" onClick={() => setStep(step + 1)}>Next step</button>
@@ -65,7 +65,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
         <div className="left">{files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} />)}</div>
         {!checked && <PredictBox value={given} onChange={setGiven} />}
       </div>
-      <Dock back={flow?.back ?? `t/${topic.id}`}>
+      <Dock back={flow?.back ?? `t/${topic.id}`} backLabel={flow ? 'Mistakes' : topicInfo(topic.id).title}>
         {checked
           ? <button type="button" className="primary" onClick={() => setStep(0)}>See it step by step</button>
           : <button type="button" className="primary" disabled={!given.trim()} onClick={check}>Check my answer</button>}

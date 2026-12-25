@@ -39,7 +39,7 @@ export function Grades() {
     return `To reach ${tidy(goal)}, you need ${Math.ceil(needed)}% on average in the other ${open} points.`
   }
   return (
-    <section className="card grade-card">
+    <section>
       <h2>Grade calculator</h2>
       <p>{settled === 0 ? 'Enter the points you already have. Leave the rest empty.' : <>You have <b>{tidy(earned)}</b> of {settled} points so far.</>}</p>
       <div className="grades">

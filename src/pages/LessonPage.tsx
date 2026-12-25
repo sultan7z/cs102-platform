@@ -58,7 +58,7 @@ export function LessonPage({ topic }: { topic: Topic }) {
         <h2>Check yourself</h2>
         {lesson.check.map((q) => <Question key={q.id} question={q} chosen={answers[q.id]} reveal={q.id in answers} onChoose={(o) => choose(q.id, q.answer, o)} />)}
       </section>
-      <Dock back={`t/${topic.id}`}>
+      <Dock back={`t/${topic.id}`} backLabel={topicInfo(topic.id).title}>
         {answered === lesson.check.length
           ? <a className="primary" href={`#/t/${topic.id}/trace/${topic.traces[0].id}`}>Start tracing</a>
           : <span className="status">Check: {answered} of {lesson.check.length} answered</span>}

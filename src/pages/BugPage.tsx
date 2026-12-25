@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Topic } from '../../content/types.ts'
-import { bugFacts } from '../lib/content.ts'
+import { bugFacts, topicInfo } from '../lib/content.ts'
 import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
@@ -58,7 +58,7 @@ export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: 
           </div>
         )
         : <BugPicker topic={topic} id={id} mark={mark} onMark={setMark} />}
-      <Dock back={flow?.back ?? `t/${topic.id}`}>
+      <Dock back={flow?.back ?? `t/${topic.id}`} backLabel={flow ? 'Mistakes' : topicInfo(topic.id).title}>
         {checked
           ? <Onward flow={flow} href={`t/${topic.id}${following ? `/bug/${following.id}` : ''}`} label={following ? 'Next bug' : 'Finish'} />
           : <button type="button" className="primary" disabled={!mark} onClick={check}>{mark ? `Check line ${mark.line}` : 'Pick a line'}</button>}

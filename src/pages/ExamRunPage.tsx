@@ -93,7 +93,7 @@ export function ExamRunPage({ id }: { id: string }) {
         <h1>{title}</h1>
         <p>{open ? `${open} without an answer.` : 'Everything has an answer.'}</p>
         {list}
-        <Dock onBack={() => setOverview(false)} backLabel="Back to the question">
+        <Dock onBack={() => setOverview(false)} backLabel="Question">
           <button type="button" className="primary" onClick={() => finish(exam)}>{open ? `Finish with ${open} open` : 'Finish the exam'}</button>
         </Dock>
       </>
@@ -122,7 +122,7 @@ export function ExamRunPage({ id }: { id: string }) {
           <p className="fine">You can compile and run main during the exam. The tests run after you finish.</p>
         </>
       )}
-      <Dock onBack={previous} backLabel={at ? 'Previous question' : 'All questions'}>{forward}</Dock>
+      <Dock onBack={previous} backLabel={at ? 'Previous' : 'All questions'}>{forward}</Dock>
     </>
   )
 }
