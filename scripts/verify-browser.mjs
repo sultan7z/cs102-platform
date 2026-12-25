@@ -30,8 +30,9 @@ async function loadCases() {
     const files = Object.fromEntries(await Promise.all(names.map(async (f) => [f, await readFile(path.join(dir, f), 'utf8')])));
     const stdin = entries.includes('stdin.txt') ? await readFile(path.join(dir, 'stdin.txt'), 'utf8') : '';
     const out = await mkdtemp(path.join(tmpdir(), 'poc-'));
-    const javac = await sh(`${jdk}/bin/javac`, ['-d', out, ...names.map((f) => path.join(dir, f))]);
-    const java = javac.code ? null : await sh(`${jdk}/bin/java`, ['-cp', out, 'Main'], { cwd: out, input: stdin, timeout: 8000 });
+    const work = await mkdtemp(path.join(tmpdir(), 'poc-work-'));
+    const javac = await sh(`${jdk}/bin/javac`, ['-encoding', 'UTF-8', '-d', out, ...names.map((f) => path.join(dir, f))]);
+    const java = javac.code ? null : await sh(`${jdk}/bin/java`, ['-Dfile.encoding=UTF-8', '-cp', out, 'Main'], { cwd: work, input: stdin, timeout: 8000 });
     const expected = java
       ? { stdout: java.stdout, error: ownError(java.stderr, files), neverEnds: java.killed }
       : { compileErrors: [...javac.stderr.matchAll(/(\w+\.java):(\d+): error: (.*)/g)].map((m) => `${m[1]}:${m[2]}: ${m[3]}`).join('\n') };

@@ -4,12 +4,14 @@ import com.sun.tools.javac.api.JavacTool;
 import com.sun.tools.javac.util.RichDiagnosticFormatter;
 import cs102run.Guard;
 import cs102run.Instrumenter;
+import cs102run.Workspace;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -38,8 +40,13 @@ public class Harness {
     private static final int GUARD = 2;
     private static final long LIMIT_MS = 3000;
     private static final PrintStream REAL_OUT = System.out;
+    private static File folder;
 
     public static void main(String[] args) throws Exception {
+        folder = new File(args[0]).getCanonicalFile();
+        if (!folder.equals(new File("").getCanonicalFile()) || folder.list().length > 0) {
+            throw new IllegalArgumentException("Start the harness inside a new, empty folder");
+        }
         DataInputStream in = new DataInputStream(System.in);
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         DataOutputStream out = new DataOutputStream(buffer);
@@ -135,6 +142,7 @@ public class Harness {
         System.setOut(new PrintStream(stdout, true, "UTF-8"));
         PrintStream realErr = System.err;
         System.setErr(new PrintStream(new ByteArrayOutputStream()));
+        Workspace.clear(folder);
         LineRecorder.start(mode == RECORD ? stdout : null);
         Guard.start(LIMIT_MS, 5000, classes.keySet());
         Thread thread = new Thread(null, new Runnable() {

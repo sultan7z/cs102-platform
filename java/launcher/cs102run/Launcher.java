@@ -7,6 +7,7 @@ import com.sun.tools.javac.util.RichDiagnosticFormatter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -72,6 +73,7 @@ public class Launcher {
         System.setIn(new ByteArrayInputStream(stdin.getBytes(StandardCharsets.UTF_8)));
         System.setOut(new PrintStream(new Pipe(1), true, "UTF-8"));
         System.setErr(new PrintStream(new Pipe(2), true, "UTF-8"));
+        Workspace.clear(new File(System.getProperty("user.dir")));
         Guard.start(limitMillis, depthLimit, classes.keySet());
         try {
             Method main = Class.forName(mainClass, true, new Loader(classes)).getMethod("main", String[].class);

@@ -20,12 +20,13 @@ Use **CheerpJ 4.3 (Java 8 runtime) with OpenJDK 8's own `javac`**, loaded in an 
 
 `scripts/verify-browser.mjs` compiles and runs each program in `java/cases` with a real JDK 8 (1.8.0_514), then in the browser, and compares standard output, compile errors and whether the program failed.
 
-Chromium 159, WebKitGTK 2.52.6 and a real iPhone in Safari (25 December 2026) give the same result: **12 of 13 match**, including exception messages and the stack trace lines inside your own files.
+Chromium 159 and WebKitGTK 2.52.6: **14 of 14 match**, including exception messages and the stack trace lines inside your own files. A real iPhone in Safari (25 December 2026) matched 12 of the 13 programs that existed then. The one that differed, appending to a file, was fixed afterwards and has not been run on the iPhone again.
 
 CheerpJ alone matches 10. `java/launcher` changes the compiled classes just before they run, which adds:
 
 - exception details that CheerpJ leaves out (`/ by zero`, the bad index, the types in a bad cast), plus `NegativeArraySizeException` and `ArrayStoreException`
 - line numbers in stack traces
+- `FileWriter` and `FileOutputStream` that really append
 - a real `StackOverflowError`, `System.exit`, and a 5 second limit for endless loops
 
 `npm run verify` runs every program in the course with and without these changes on JDK 8, and fails if the output, exception or trace differs.
@@ -37,7 +38,8 @@ Differences that remain, each shown in the app next to the result:
 | Recursion stops at 1,000 nested calls. Real Java allows many more. Heavier methods overflow Chromium's own stack below 2,000. | Shows a note with the `StackOverflowError` |
 | Library lines in a stack trace have no line numbers | Shows a note |
 | Endless loops stop after 5 seconds. NetBeans keeps running. | Says that the program was stopped |
-| `new FileWriter(file, true)` overwrites the start of the file instead of appending | Not used yet. To be solved before the file topic (phase 4) |
+| `StandardOpenOption.APPEND` overwrites the start of the file | Shows a note and suggests `new FileWriter(name, true)`, which works |
+| Every run starts with an empty folder. NetBeans keeps the files. | Shows a note when a program uses files |
 
 Course answers come from the real JDK, never from the browser.
 

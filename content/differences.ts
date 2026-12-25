@@ -37,11 +37,19 @@ export const differences: Difference[] = [
     },
   },
   {
-    id: 'files',
-    when: ({ code }) => /\b(FileWriter|PrintWriter|FileReader|FileOutputStream|FileInputStream|new File)\b/.test(code),
+    id: 'nio-append',
+    when: ({ code }) => /\bAPPEND\b/.test(code),
     say: {
-      en: 'Files are written to a temporary space in the browser, not to your device. Appending with `new FileWriter(name, true)` does not work correctly here, so test that in NetBeans.',
-      ar: 'تُكتب الملفات في مساحة مؤقتة داخل المتصفح وليس على جهازك. والإضافة باستخدام `new FileWriter(name, true)` لا تعمل هنا بشكل صحيح، لذلك جرّبها في NetBeans.',
+      en: 'Appending with `StandardOpenOption.APPEND` overwrites the start of the file here. Use `new FileWriter(name, true)`, which works, or test this in NetBeans.',
+      ar: 'الإضافة باستخدام `StandardOpenOption.APPEND` تكتب فوق بداية الملف هنا. استخدم `new FileWriter(name, true)` فهي تعمل، أو جرّب ذلك في NetBeans.',
+    },
+  },
+  {
+    id: 'files',
+    when: ({ code }) => /\b(FileWriter|PrintWriter|FileReader|FileOutputStream|FileInputStream|new File|Paths?\.)\b/.test(code),
+    say: {
+      en: 'Files live in a temporary folder in the browser, and every run starts with an empty one. In NetBeans they stay in the project folder until you delete them.',
+      ar: 'توجد الملفات في مجلد مؤقت داخل المتصفح، ويبدأ كل تشغيل بمجلد فارغ. أما في NetBeans فتبقى في مجلد المشروع حتى تحذفها.',
     },
   },
 ]

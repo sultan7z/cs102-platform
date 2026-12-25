@@ -1,8 +1,10 @@
 package cs102run;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import jdk.internal.org.objectweb.asm.ClassReader;
@@ -31,6 +33,13 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 public class Instrumenter implements Opcodes {
     private static final String[] ARRAYS = {"[I", "[J", "[F", "[D", "[Ljava/lang/Object;", "Ljava/lang/Object;", "[C", "[S"};
     private static final String[] VALUES = {"I", "J", "F", "D", "Ljava/lang/Object;", "I", "I", "I"};
+
+    private static final Map<String, String> REPLACED = new HashMap<>();
+
+    static {
+        REPLACED.put("java/io/FileWriter", "cs102run/Workspace$Writer");
+        REPLACED.put("java/io/FileOutputStream", "cs102run/Workspace$Stream");
+    }
 
     private final MethodNode method;
     private final InsnList code;
@@ -97,6 +106,7 @@ public class Instrumenter implements Opcodes {
                     before(node, call("tick", "()V"));
                 }
             } else if (node.getOpcode() >= 0) {
+                replace(node, type.superName);
                 check(node);
             }
         }
@@ -107,6 +117,21 @@ public class Instrumenter implements Opcodes {
         start.add(call("enter", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I"));
         start.add(new VarInsnNode(ISTORE, levelSlot));
         code.insert(start);
+    }
+
+    /** Leaves subclasses of a replaced class alone, because their constructors must call the real one. */
+    private void replace(AbstractInsnNode node, String superName) {
+        if (node.getOpcode() == NEW) {
+            TypeInsnNode created = (TypeInsnNode) node;
+            if (!created.desc.equals(superName) && REPLACED.containsKey(created.desc)) {
+                created.desc = REPLACED.get(created.desc);
+            }
+        } else if (node.getOpcode() == INVOKESPECIAL) {
+            MethodInsnNode target = (MethodInsnNode) node;
+            if (target.name.equals("<init>") && !target.owner.equals(superName) && REPLACED.containsKey(target.owner)) {
+                target.owner = REPLACED.get(target.owner);
+            }
+        }
     }
 
     private void check(AbstractInsnNode node) {

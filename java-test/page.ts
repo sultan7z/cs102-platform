@@ -2,7 +2,6 @@ import { JavaRunner, type RunResult } from '../src/java/runner.ts'
 import checksJson from './checks.json'
 import { judge, type Check } from './judge.ts'
 
-const KNOWN_GAPS = ['file-io']
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const DEEP = `public class Deep {
     static int dive(int n, String text, int[] data) {
@@ -81,8 +80,8 @@ $('all').onclick = async () => {
     } catch (e) {
       got = String(e)
     }
-    const kind = pass ? 'match' : KNOWN_GAPS.includes(check.name) ? 'known' : 'differs'
-    const label = { match: 'matches', known: 'differs (known)', differs: 'DIFFERS' }[kind]
+    const kind = pass ? 'match' : 'differs'
+    const label = { match: 'matches', differs: 'DIFFERS' }[kind]
     const row = document.createElement('li')
     row.append(check.name, Object.assign(document.createElement('span'), { className: kind, textContent: label }))
     $('checks').append(row)

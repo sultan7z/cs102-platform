@@ -62,7 +62,8 @@ function decode(data: Buffer) {
 
 function runBatch(classes: string, jobs: Job[]) {
   return new Promise<Map<string, Result>>((resolve, reject) => {
-    const child = spawn(`${jdk}/bin/java`, ['-Xverify:all', '-cp', `${classes}:${jdk}/lib/tools.jar`, 'Harness'], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+    const cwd = mkdtempSync(path.join(tmpdir(), 'programs-'))
+    const child = spawn(`${jdk}/bin/java`, ['-Dfile.encoding=UTF-8', '-Xverify:all', '-cp', `${classes}:${jdk}/lib/tools.jar`, 'Harness', cwd], { cwd, env, stdio: ['pipe', 'pipe', 'inherit'] })
     const chunks: Buffer[] = []
     child.stdout.on('data', (c) => chunks.push(c))
     child.on('error', reject)
