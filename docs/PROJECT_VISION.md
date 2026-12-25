@@ -6,11 +6,11 @@ The app in this repository is the starting point. JavaLab grows from it, because
 
 ## Requirements and current state
 
-Checked in the code on 25 December 2026.
+Checked in the code on 25 December 2026, after Phase 1.
 
 | Requirement | State | Now | Gap |
 |---|---|---|---|
-| Personalized dashboard | Have | Countdown, next step with a reason, grades | - |
+| Personalized dashboard | Have | Countdown, next step with a reason, last 7 days, mistakes, grades | Mastery instead of finished work |
 | Interactive chapters | Partly | Lesson, checkpoints and practice for 10 topics | Sections are mostly for reading |
 | Java editor | Have | CodeMirror with Java | - |
 | Real compilation and execution | Have | OpenJDK 8 `javac` on CheerpJ, in the browser | Needs a connection |
@@ -22,10 +22,10 @@ Checked in the code on 25 December 2026.
 | Exam simulator | Have | Five timed presets with reports | Formats are assumptions |
 | Revision system, mistake notebook | Have | 1, 3, 7, 14 days | Grouping by misconception |
 | Progress analytics | Partly | Topic progress, exam reports | Time, hint use, retention |
-| Daily goals, achievements | Missing | - | Must reward learning, not clicks |
+| Daily goals, achievements | Partly | Daily goal | Must reward learning, not clicks |
 | Optional AI tutor | Missing | - | Separate module, off by default |
-| Dark and light mode | Partly | Dark only | Light theme |
-| Arabic and English, RTL and LTR | Partly | Explanations in both | The interface is English only |
+| Dark and light mode | Have | Both, or as on the device | - |
+| Arabic and English, RTL and LTR | Have | Interface and explanations in both. Exercises stay English | Explanations use many Arabic terms |
 | Local-first storage | Have | IndexedDB, export and import | - |
 | Offline | Partly | Lessons, questions, traces | The CheerpJ licence does not allow self-hosting for free |
 
@@ -54,17 +54,10 @@ Keep React, TypeScript, Vite, CodeMirror, IndexedDB and CheerpJ. A framework cha
 
 | Addition | Why | When |
 |---|---|---|
-| `@playwright/test` | Repeatable browser tests of the main journeys | Before larger interface changes |
+| `playwright` | Run `npm run ui` in CI. The script exists and uses the installed Playwright | When approved |
 | JUnit 5 console jar (development only) | Classic unit tests, as in many Java courses | When JUnit exercises are wanted |
-| An axe accessibility check (development only) | Finds contrast and label errors | With the light theme |
+| An axe accessibility check (development only) | Finds contrast and label errors | When approved |
 
-## Suggested order for Phase 1
+## Order
 
-This is a proposal and needs approval.
-
-1. **Before Quiz 1 on 6 January 2027**: small and safe improvements only, such as more practice for topics 1 to 4.
-2. Visualizer: record variables, stack and heap on JDK 8, then a player with Run, speed and inspection.
-3. Light theme, and an Arabic interface with right-to-left layout.
-4. Better analytics: hint use, misconception groups, explained recommendations.
-5. Daily goals and achievements.
-6. Optional AI tutor.
+See [development-roadmap.md](development-roadmap.md).

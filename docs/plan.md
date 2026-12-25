@@ -1,4 +1,6 @@
-# Plan
+# Plan of the first version
+
+History of the app before JavaLab. Current structure: [architecture.md](architecture.md). Next phases: [development-roadmap.md](development-roadmap.md).
 
 ## Phases
 

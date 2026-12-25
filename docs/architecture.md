@@ -1,0 +1,63 @@
+# Architecture
+
+One rule comes before every other: **JavaLab is a static website that runs completely in the student's browser.** No backend, no account, no cloud database, no analytics, no API key, no paid service. Student answers and code never leave the device. A feature that breaks this rule is redesigned to work locally, or listed as a limitation.
+
+## Overview
+
+```
+GitHub Pages (static files)
+  index.html, JS, CSS, icons         cached by src/sw.js, works offline
+  java/launcher.jar, javac8.jar      loaded only when code is run
+
+Browser
+  src/App.tsx          hash router, layout, theme and language
+   |- src/ui/Shell     side bar, tabs, top bar, search
+   |- src/pages/*      one file for each screen
+   |- src/ui/*         parts used by several screens
+   |- src/lib/store    state in memory, saved to IndexedDB
+   |- src/lib/*        pure functions: progress, review, exam, stats, search
+   |- content/*        the course: lessons, questions, programs, recorded output
+   '- src/java/*       talks to CheerpJ (Java in WebAssembly, from its own CDN)
+```
+
+The only outside server is CheerpJ's CDN. It delivers the Java runtime and receives no student code. See [java-execution.md](java-execution.md).
+
+## Layers
+
+| Layer | May use | Must not |
+|---|---|---|
+| `content/` | `content/types.ts` | Import from `src/` |
+| `src/lib/` | `content/` | Render, except the small `i18n` provider |
+| `src/ui/` | `src/lib/` | Know about routes other than links |
+| `src/pages/` | Everything above | Be imported by `src/ui/` |
+
+Calculations live in `src/lib` as pure functions with tests. Pages only show them.
+
+## Routes
+
+`#/` Today, `#/topics` Path, `#/t/<topic>` topic, `#/t/<topic>/<lesson|question|trace|bug|problem|play|guide>/<item>`, `#/review`, `#/review/today`, `#/exam`, `#/exam/<id>`, `#/project`, `#/diagrams`, `#/settings`. The part after `lesson` is a section number, so search can open one section. Old links still work.
+
+## Layouts
+
+| Width | Layout |
+|---|---|
+| Below 64rem (1024 px) | Tabs at the bottom. Exercises hide them and show their own action bar |
+| From 64rem | Side bar (can be small), top bar with path and search |
+| From 64rem with a mouse | Code workspace with three resizable panes |
+| Exam and focus mode | No side bar, no top bar |
+
+## Languages
+
+`src/lib/i18n.tsx` works like gettext: `t('English text {n}', { n })`. The English text is the key. Arabic is in `src/lib/ar.ts` (interface) and `content/arabic.ts` (course titles). `src/lib/i18n.test.ts` reads all source files and fails when a text has no Arabic, so a new text cannot be forgotten. Exercises, questions, code and the exam stay in English and left to right.
+
+## Where the other documents are
+
+The specification asks for some documents under names that already existed here in another form. They were kept, not copied.
+
+| Asked for | Here |
+|---|---|
+| project-vision | [PROJECT_VISION.md](PROJECT_VISION.md) |
+| skills-inventory, skills-validation | [SKILLS_INVENTORY.md](SKILLS_INVENTORY.md), [SKILLS_VALIDATION.md](SKILLS_VALIDATION.md) |
+| educational-methodology | [EDUCATIONAL_PRINCIPLES.md](EDUCATIONAL_PRINCIPLES.md) |
+| security | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) |
+| data-migration | [data-model.md](data-model.md), last part |
