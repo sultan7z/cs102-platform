@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Files, Problem } from '../../content/types.ts'
 import { MAIN, runMain, runTests, type Outcome } from '../java/check.ts'
 import { preload, useJava } from '../java/service.ts'
@@ -45,6 +45,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   const [input, setInput] = useState(problem?.tests[0].stdin ?? '')
   useEffect(() => preload(), [])
   const running = runs > 0 && !outcome
+  const hasMain = Object.values(files).some((code) => MAIN.test(code))
 
   const start = async (tests: boolean) => {
     setShowResult(true)
@@ -65,6 +66,19 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   }
   const back = () => { setPlace(undefined); setShowResult(false) }
 
+  const latest = useRef(() => {})
+  latest.current = () => { if (!running && (problem || hasMain)) void start(!!problem) }
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return
+      e.preventDefault()
+      e.stopPropagation()
+      latest.current()
+    }
+    addEventListener('keydown', press, true)
+    return () => removeEventListener('keydown', press, true)
+  }, [])
+
   const result = outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} /> : <Loading doing={doing ?? 'Compiling'} />
   if (showResult && !desk) {
     return (
@@ -81,7 +95,6 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
 
   const errors = outcome?.kind === 'compile' ? outcome.errors.filter((e) => e.file === file) : []
   const readsInput = Object.values(files).some((code) => /System\.in\b/.test(code))
-  const hasMain = Object.values(files).some((code) => MAIN.test(code))
   const onward = desk && (outcome || exam) && next
   const code = (
     <>
@@ -110,7 +123,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
         <div className={`panes ${task ? 'with-task' : ''}`}>
           {task && <div className="pane task">{task}</div>}
           <div className="pane work">{code}</div>
-          <div className="pane outcome" key={runs}>{runs ? result : <><h2>Result</h2><p className="fine">{problem ? 'Run your code to see its output and the tests here.' : 'Run your code to see its output here.'}</p><JavaStatus /></>}</div>
+          <div className="pane outcome" key={runs}>{runs ? result : <><h2>Result</h2><p className="fine">{problem ? 'Run your code to see its output and the tests here.' : 'Run your code to see its output here.'} Ctrl+Enter also runs it.</p><JavaStatus /></>}</div>
         </div>
         {dock}
       </div>

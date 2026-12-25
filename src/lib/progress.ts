@@ -8,17 +8,6 @@ export const READY = 0.6
 
 export const latest = (attempts: Attempt[]) => new Map(attempts.map((a) => [`${a.topic}/${a.item}`, a]))
 
-export type Status = 'right' | 'wrong' | 'open'
-export interface Group { kind: Kind; cells: Status[] }
-
-/** The latest result of every item, grouped by kind. */
-export function statuses(topic: Topic, attempts: Attempt[]): Group[] {
-  const last = latest(attempts)
-  const status = (id: string): Status => { const a = last.get(`${topic.id}/${id}`); return !a ? 'open' : a.correct ? 'right' : 'wrong' }
-  const items = itemsOf(topic)
-  return [{ kind: 'lesson', cells: [status('lesson')] }, ...(['question', 'trace', 'bug', 'problem'] as const).map((kind) => ({ kind, cells: items.filter((i) => i.kind === kind).map((i) => status(i.item.id)) }))]
-}
-
 export interface Part { kind: Kind; done: number; total: number; next?: string }
 
 export function topicProgress(topic: Topic, attempts: Attempt[]) {
@@ -61,8 +50,6 @@ export function planFor(next: Assessment | undefined, presets: Settings['presets
   const covered = covers.map(topicContent).filter((t): t is Topic => !!t)
   return { covered, suggestion: suggest(covered, attempts) }
 }
-
-export const pathOf = (s: Suggestion) => `t/${s.topic}/${s.kind}${s.item && ['trace', 'bug', 'problem'].includes(s.kind) ? `/${s.item}` : ''}`
 
 export function compareOutput(expected: string, given: string) {
   const clean = (s: string) => s.replace(/\r/g, '').trimEnd().split('\n').map((l) => l.trimEnd())

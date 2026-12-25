@@ -7,20 +7,17 @@ import { useDraft } from '../lib/drafts.ts'
 import { useDesk } from '../lib/media.ts'
 import { go } from '../lib/router.ts'
 import { addAttempt, useStore } from '../lib/store.ts'
-import { LevelMark } from '../ui/Cells.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Dock, Onward, placeName, type Flow } from '../ui/Layout.tsx'
+import { Dock, LEVELS, Onward, placeName, type Flow } from '../ui/Layout.tsx'
 import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
 
 const VERSIONS_BEFORE_SOLUTION = 2
 
 export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
   const { attempts, settings } = useStore()
-  const index = topic.problems.findIndex((p) => p.id === id)
-  const problem = topic.problems[index]
-  const following = topic.problems[index + 1]
+  const problem = topic.problems.find((p) => p.id === id)!
   const facts = problemFacts(topic.id, id)
   const back = flow?.back ?? `t/${topic.id}`
   const [draft, update] = useDraft(flow?.draft ?? `${topic.id}/${id}`, problem.starter)
@@ -43,7 +40,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
 
   const task = (
     <>
-      <header className="small"><h1>{problem.title}</h1><p><LevelMark level={problem.level} />{solved && <b className="good">Solved</b>}</p></header>
+      <header className="small"><h1>{problem.title}</h1><p>{LEVELS[problem.level]}{solved && <b className="good">, solved</b>}</p></header>
       <Prose text={problem.prompt} />
       {!desk && <JavaStatus />}
       <section>
@@ -84,7 +81,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
         files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={facts.tests}
         suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} backLabel={placeName(back)} onOutcome={record}
         header={desk ? undefined : <header className="small"><h1>{problem.title}</h1></header>} task={task}
-        next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? 'Next problem' : 'Finish'} /> : undefined}
+        next={solved || flow ? <Onward flow={flow} topic={topic} path={`t/${topic.id}/problem/${id}`} /> : undefined}
       />
     )
   }

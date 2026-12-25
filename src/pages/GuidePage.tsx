@@ -2,7 +2,7 @@ import type { Guide, Topic } from '../../content/types.ts'
 import { guideOutput } from '../lib/content.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Explain } from '../ui/Explain.tsx'
-import { Dock } from '../ui/Layout.tsx'
+import { Dock, Onward } from '../ui/Layout.tsx'
 
 export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
   return (
@@ -28,7 +28,7 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
           })}
         </div>
       </section>
-      <Dock back={`t/${topic.id}`}><a className="primary" href={`#/t/${topic.id}/guide/quiz`}>Practise choosing</a></Dock>
+      <Dock back={`t/${topic.id}`}><a className="secondary" href={`#/t/${topic.id}/guide/quiz`}>Practise choosing</a><Onward topic={topic} path={`t/${topic.id}/guide`} /></Dock>
     </>
   )
 }

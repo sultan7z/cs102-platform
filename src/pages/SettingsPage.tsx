@@ -31,6 +31,14 @@ export function SettingsPage() {
         <p className="fine">Every explanation also has its own switch. Code and exam questions stay in English.</p>
       </section>
       <section>
+        <h2>Colours</h2>
+        <div className="choice" role="radiogroup" aria-label="Colours">
+          {([['auto', 'Same as device'], ['light', 'Light'], ['dark', 'Dark']] as const).map(([value, label]) => (
+            <button key={value} type="button" role="radio" aria-checked={settings.theme === value} onClick={() => saveSettings({ theme: value })}>{label}</button>
+          ))}
+        </div>
+      </section>
+      <section>
         <h2>Code editor</h2>
         <label className="toggle"><input type="checkbox" checked={settings.suggestions} onChange={(e) => saveSettings({ suggestions: e.target.checked })} />Suggest words while I type</label>
         <p className="fine">Suggestions are always off in exam mode.</p>

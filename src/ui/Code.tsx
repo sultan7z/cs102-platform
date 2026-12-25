@@ -14,7 +14,10 @@ function highlight(code: string): ReactNode[][] {
     },
     () => lines.push([]),
   )
-  return lines
+  return lines.map(([first, ...rest]) => {
+    const indent = typeof first === 'string' ? /^\s+/.exec(first)?.[0] : undefined
+    return indent ? [<span key="indent" className="indent">{indent}</span>, first!.toString().slice(indent.length), ...rest] : [first, ...rest]
+  })
 }
 
 interface Props { code: string; name?: string; active?: number; marked?: number; onPick?: (line: number) => void }
@@ -32,7 +35,7 @@ export function Code({ code, name, active, marked, onPick }: Props) {
             const n = i + 1
             const state = `${n === active ? ' active' : ''}${n === marked ? ' marked' : ''}`
             const hang = { '--hang': `${source[i].search(/\S|$/) + 4}ch` } as CSSProperties
-            const body = <><i aria-hidden="true">{n}</i><span style={hang}>{line.length ? line : '\u200b'}</span></>
+            const body = <><i aria-hidden="true">{n}</i><span style={hang}>{line[0] || line.length > 1 ? line : '\u200b'}</span></>
             return onPick
               ? <button key={n} type="button" className={`line${state}`} onClick={() => onPick(n)} aria-pressed={n === marked}>{body}</button>
               : <div key={n} ref={n === active ? current : undefined} className={`line${state}`}>{body}</div>

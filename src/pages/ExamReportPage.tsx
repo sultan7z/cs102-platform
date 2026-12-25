@@ -62,9 +62,8 @@ export function ExamReportPage({ id }: { id: string }) {
   const title = assessments.find((a) => a.id === exam.preset)?.title ?? 'Exam'
   return (
     <>
-      <header className="countdown">
-        <p className="days"><strong>{points ? Math.round((score / points) * 100) : 0}</strong> %</p>
-        <h1>{title}</h1>
+      <header>
+        <h1>{title}: {points ? Math.round((score / points) * 100) : 0}%</h1>
         <p>{score} of {points} points in {minutes} {minutes === 1 ? 'minute' : 'minutes'}</p>
       </header>
       {stage && <p className="notice" role="status">Grading your code with real tests: {stage}</p>}
@@ -85,7 +84,7 @@ export function ExamReportPage({ id }: { id: string }) {
         {exam.items.map((entry, n) => <Review key={n} entry={entry} number={n + 1} />)}
       </section>
       <Dock back="exam">
-        {weak[0] ? <a className="primary" href={`#/t/${weak[0].topic}`}>Study {topicInfo(weak[0].topic).title}</a> : <a className="primary" href="#/">Back to today</a>}
+        {weak[0] ? <a className="primary" href={`#/t/${weak[0].topic}`}>Study {topicInfo(weak[0].topic).title}</a> : <a className="primary" href="#/">Back to the course</a>}
       </Dock>
     </>
   )

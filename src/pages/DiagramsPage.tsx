@@ -8,7 +8,7 @@ export function DiagramsPage() {
   const drawn = topics.flatMap((topic) => { const boxes = exampleDiagram(topic.id); return boxes ? [{ topic, boxes }] : [] })
   return (
     <>
-      <header><p><a href="#/topics">Topics</a></p><h1>Class diagrams</h1><p>A plan of the classes without the code inside them. Draw one before you write a program with several classes.</p></header>
+      <header><p className="crumbs"><a href="#/">Course</a></p><h1>Class diagrams</h1><p>A plan of the classes without the code inside them. Draw one before you write a program with several classes.</p></header>
       {legend.map((part) => (
         <section key={part.title}>
           <h2>{part.title}</h2>

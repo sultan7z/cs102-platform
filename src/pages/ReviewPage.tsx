@@ -13,13 +13,13 @@ function Row({ review, today }: { review: Review; today: number }) {
   const clue = clueOf(content)
   return (
     <li>
-      <a href={`#/review/${review.key}`} className={wait <= 0 ? 'wrong' : 'open'}>
+      <a href={`#/review/${review.key}`}>
         <span>
           <Rich text={titleOf(content)} />
           {clue && <code className="clue" dir="ltr">{clue}</code>}
-          <small>{topicInfo(content.topic).title}, {kindName(content.kind)}. Missed {misses === 1 ? 'once' : `${misses} times`}.</small>
+          <small>{topicInfo(content.topic).title}, {kindName(content.kind)}{misses > 1 && `, missed ${misses} times`}</small>
         </span>
-        <b><span className="cells" role="img" aria-label={`${stage} of ${WAITS.length} reviews done`}><span>{WAITS.map((_, i) => <i key={i} className={i < stage ? 'right' : 'open'} />)}</span></span>{wait > 0 && (wait === 1 ? 'Tomorrow' : `In ${wait} days`)}</b>
+        <small>{wait > 0 ? (wait === 1 ? 'Tomorrow' : `In ${wait} days`) : `Review ${stage + 1} of ${WAITS.length}`}</small>
       </a>
     </li>
   )
@@ -33,38 +33,28 @@ export function ReviewPage() {
   const due = dueNow(all, now)
   const later = all.slice(due.length)
   return (
-    <div className="aside-left">
-      <div>
-        <header>
-          <h1>Mistakes</h1>
-          <p>{all.length ? 'Everything you got wrong comes back until you know it.' : 'Nothing here. When you get something wrong, it comes back here the next day.'}</p>
-        </header>
-        {due.length > 0 && (
-          <section className="suggest">
-            <h2>To review today</h2>
-            <p className="topic">{due.length === 1 ? '1 mistake' : `${due.length} mistakes`}</p>
-            <a className="primary" href="#/review/today">Start the review</a>
-          </section>
-        )}
+    <>
+      <header>
+        <h1>Mistakes</h1>
+        <p>{all.length ? 'What you got wrong comes back until you know it.' : 'Nothing here. When you get something wrong, it comes back here the next day.'}</p>
+      </header>
+      {due.length > 0 && (
+        <>
+          <ul className="now"><li><p>{due.length === 1 ? '1 question' : `${due.length} questions`} to review today</p><a className="primary" href="#/review/today">Start the review</a></li></ul>
+          <ul className="rows">{due.map((r) => <Row key={r.key} review={r} today={today} />)}</ul>
+        </>
+      )}
+      {later.length > 0 && (
         <section>
-          <h2>Four reviews each</h2>
-          <ol className="waits">
-            {WAITS.map((days, i) => <li key={days}><b>{all.filter((r) => r.stage === i).length}</b><span>after {days} {days === 1 ? 'day' : 'days'}</span></li>)}
-          </ol>
-          <p>The numbers show how many mistakes wait at each step. A right answer moves one on, and a wrong one starts it again. After {WAITS.length} right answers it leaves the list.</p>
-          <p className="fine">For code, only the last test run of a day counts, so trying things out is free.</p>
+          <h2>{due.length ? 'Later' : 'Nothing to review today'}</h2>
+          <ul className="rows">{later.map((r) => <Row key={r.key} review={r} today={today} />)}</ul>
+          <p className="fine">You can open these early, but only an answer on the day or after it counts as a review.</p>
         </section>
-      </div>
-      <div>
-        {due.length > 0 && <section><h2>Today</h2><ul className="items">{due.map((r) => <Row key={r.key} review={r} today={today} />)}</ul></section>}
-        {later.length > 0 && (
-          <section>
-            <h2>{due.length ? 'Later' : 'Nothing to review today'}</h2>
-            <ul className="items">{later.map((r) => <Row key={r.key} review={r} today={today} />)}</ul>
-            <p className="fine">You can open these early, but only an answer on the day or after it counts as a review.</p>
-          </section>
-        )}
-      </div>
-    </div>
+      )}
+      <section>
+        <h2>When does a mistake come back?</h2>
+        <p>After {WAITS[0]} day, then after {WAITS.slice(1, -1).join(' and ')} and {WAITS.at(-1)} days. A wrong answer starts it again, and after {WAITS.length} right answers it leaves this list. For code, only the last test run of a day counts, so trying things out is free.</p>
+      </section>
+    </>
   )
 }

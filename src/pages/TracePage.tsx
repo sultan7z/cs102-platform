@@ -4,11 +4,10 @@ import { traceFacts } from '../lib/content.ts'
 import { compareOutput } from '../lib/progress.ts'
 import { plainQuotes } from '../lib/text.ts'
 import { addAttempt } from '../lib/store.ts'
-import { LevelMark } from '../ui/Cells.tsx'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain } from '../ui/Explain.tsx'
-import { Dock, Onward, type Flow } from '../ui/Layout.tsx'
+import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 
 export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <label className="predict">
@@ -18,13 +17,12 @@ export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: s
 )
 
 export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
-  const index = topic.traces.findIndex((t) => t.id === id)
-  const trace = topic.traces[index]
+  const trace = topic.traces.find((t) => t.id === id)!
   const { output, steps } = traceFacts(topic.id, id)
   const [given, setGiven] = useState('')
   const [checked, setChecked] = useState(false)
   const [step, setStep] = useState(-1)
-  const following = topic.traces[index + 1]
+  const onward = <Onward flow={flow} topic={topic} path={`t/${topic.id}/trace/${id}`} />
   const { correct } = compareOutput(output, given)
   const check = () => {
     setChecked(true)
@@ -47,7 +45,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
           <button type="button" className="secondary" onClick={() => setStep(step - 1)}>{step ? 'Previous' : 'Result'}</button>
           {step + 1 < steps.length
             ? <button type="button" className="primary" onClick={() => setStep(step + 1)}>Next step</button>
-            : <Onward flow={flow} href={`t/${topic.id}${following ? `/trace/${following.id}` : ''}`} label={following ? 'Next program' : 'Finish'} />}
+            : onward}
         </Dock>
       </div>
     )
@@ -55,7 +53,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
 
   return (
     <>
-      <header className="small"><h1>{trace.title}</h1><p><LevelMark level={trace.level} /></p></header>
+      <header className="small"><h1>{trace.title}</h1><p>{LEVELS[trace.level]}</p></header>
       <div className="duo">
         {checked && (
           <section>
@@ -68,7 +66,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
       </div>
       <Dock back={flow?.back ?? `t/${topic.id}`}>
         {checked
-          ? <button type="button" className="primary" onClick={() => setStep(0)}>See it step by step</button>
+          ? <><button type="button" className="secondary" onClick={() => setStep(0)}>See it step by step</button>{onward}</>
           : <button type="button" className="primary" disabled={!given.trim()} onClick={check}>Check my answer</button>}
       </Dock>
     </>

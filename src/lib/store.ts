@@ -45,11 +45,12 @@ export interface Settings {
   grades: Record<string, number>
   goal: number
   plan: Plan
+  theme: 'auto' | 'light' | 'dark'
 }
 
 export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: Exam[]; settings: Settings; storageError?: string }
 
-const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {}, grades: {}, goal: 90, plan: { done: [], notes: {} } }
+const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {}, grades: {}, goal: 90, plan: { done: [], notes: {} }, theme: 'auto' }
 const BACKUP_FORMAT = 'cs102-progress'
 
 let state: State = { ready: false, attempts: [], drafts: {}, exams: [], settings: DEFAULTS }
