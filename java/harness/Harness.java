@@ -1,4 +1,7 @@
+import com.sun.tools.javac.api.ClientCodeWrapper;
+import com.sun.tools.javac.api.JavacTaskImpl;
 import com.sun.tools.javac.api.JavacTool;
+import com.sun.tools.javac.util.RichDiagnosticFormatter;
 import cs102run.Guard;
 import cs102run.Instrumenter;
 
@@ -98,7 +101,9 @@ public class Harness {
                 };
             }
         };
-        boolean ok = javac.getTask(null, memory, found, Arrays.asList("-g", "-proc:none"), null, units).call();
+        JavacTaskImpl task = (JavacTaskImpl) javac.getTask(null, memory, found, Arrays.asList("-g", "-proc:none"), null, units);
+        RichDiagnosticFormatter formatter = RichDiagnosticFormatter.instance(task.getContext());
+        boolean ok = task.call();
         List<Diagnostic<? extends JavaFileObject>> errors = new ArrayList<>();
         for (Diagnostic<? extends JavaFileObject> d : found.getDiagnostics()) {
             if (d.getKind() == Diagnostic.Kind.ERROR) {
@@ -110,7 +115,7 @@ public class Harness {
             write(out, d.getSource() == null ? "" : d.getSource().getName().replaceFirst("^/", ""));
             out.writeInt((int) d.getLineNumber());
             write(out, d.getCode());
-            write(out, d.getMessage(Locale.ENGLISH));
+            write(out, formatter.formatMessage(((ClientCodeWrapper.DiagnosticSourceUnwrapper) d).d, Locale.ENGLISH));
         }
         if (!ok) {
             return null;
