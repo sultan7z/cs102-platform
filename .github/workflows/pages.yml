@@ -22,8 +22,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install JDK 8
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-8-jdk-headless
       - name: Run every Java program on JDK 8
-        run: JDK8_HOME="$JAVA_HOME_8_X64" npm run verify
+        run: npm run verify
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5

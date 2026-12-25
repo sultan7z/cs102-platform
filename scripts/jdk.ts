@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Files } from '../content/types.ts'
@@ -9,10 +9,12 @@ export interface CompileError { file: string; line: number; code: string; messag
 export interface Run { output: string; failure: string; events: { file: string; line: number; printed: number }[] }
 export interface Result { errors: CompileError[]; runs: Run[] }
 
-const jdk = process.env.JDK8_HOME ?? process.env.JAVA_HOME_8_X64 ?? '/usr/lib/jvm/java-8-openjdk-amd64'
+const jdk = process.env.JDK8_HOME || '/usr/lib/jvm/java-8-openjdk-amd64'
 const env = { ...process.env }
 delete env.JAVA_TOOL_OPTIONS
 delete env._JAVA_OPTIONS
+
+if (!existsSync(`${jdk}/lib/tools.jar`)) throw new Error(`No JDK 8 in ${jdk}. Install openjdk-8-jdk-headless or set JDK8_HOME.`)
 
 function buildHarness() {
   const dir = path.join(import.meta.dirname, '../java/harness')
