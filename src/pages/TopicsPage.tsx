@@ -10,7 +10,7 @@ export function TopicsPage() {
   const { attempts } = useStore()
   return (
     <>
-      <header><h1>Topics</h1><p>Each topic builds on the one above it.</p></header>
+      <header><h1>Topics</h1><p>Each topic builds on the one above it. The boxes are a <a href="#/diagrams">class diagram</a>.</p></header>
       <ol className="diagram">
         {outline.map((info) => {
           const topic = topicContent(info.id)
@@ -21,7 +21,7 @@ export function TopicsPage() {
               <p>{info.summary}</p>
               {progress
                 ? <ul>{progress.parts.map((p) => <li key={p.kind} className={p.done === p.total ? 'full' : ''}>{PART_NAMES[p.kind]} <b>{p.done}/{p.total}</b></li>)}</ul>
-                : <p className="soon">{info.phase ? `Coming in phase ${info.phase}` : 'Coming next'}</p>}
+                : <p className="soon">Coming next</p>}
               {info.confirmTiming && <p className="soon">Confirm timing with instructor</p>}
             </>
           )

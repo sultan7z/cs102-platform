@@ -1,7 +1,47 @@
 {
  "example": {
   "source": "65d0c0a59e43",
-  "output": "false\ntrue\nHuda: 50.0\nFahad: 120.0\n"
+  "output": "false\ntrue\nHuda: 50.0\nFahad: 120.0\n",
+  "diagram": [
+   {
+    "name": "Account",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "~",
+      "text": "owner: String"
+     },
+     {
+      "sign": "~",
+      "text": "balance: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "~",
+      "text": "Account(String)"
+     },
+     {
+      "sign": "~",
+      "text": "Account(String, double)"
+     },
+     {
+      "sign": "~",
+      "text": "deposit(double)"
+     },
+     {
+      "sign": "~",
+      "text": "withdraw(double): boolean"
+     },
+     {
+      "sign": "~",
+      "text": "describe(): String"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "68ea1ea7caec",
@@ -349,6 +389,64 @@
    "mouse\n",
    "0.0 null\n",
    "false\nfalse\n10.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Cart",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "~",
+      "text": "items: Item[]"
+     },
+     {
+      "sign": "~",
+      "text": "count: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "~",
+      "text": "add(Item): boolean"
+     },
+     {
+      "sign": "~",
+      "text": "total(): double"
+     },
+     {
+      "sign": "~",
+      "text": "mostExpensive(): Item"
+     }
+    ]
+   },
+   {
+    "name": "Item",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "~",
+      "text": "name: String"
+     },
+     {
+      "sign": "~",
+      "text": "price: double"
+     },
+     {
+      "sign": "~",
+      "text": "quantity: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "~",
+      "text": "Item(String, double, int)"
+     }
+    ]
+   }
   ]
  },
  "p8": {

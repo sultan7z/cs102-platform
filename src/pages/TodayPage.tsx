@@ -2,8 +2,10 @@ import { assessments } from '../../content/course.ts'
 import type { Topic } from '../../content/types.ts'
 import { topicContent, topicInfo } from '../lib/content.ts'
 import { daysUntil, nextAssessment, suggest, topicProgress, type Suggestion } from '../lib/progress.ts'
+import { planProgress } from '../lib/project.ts'
 import { dueNow, notebook } from '../lib/review.ts'
 import { useStore, type Kind } from '../lib/store.ts'
+import { Grades } from '../ui/Grades.tsx'
 
 const ACTION: Record<Kind, string> = { lesson: 'Read the lesson', question: 'Take the quiz', trace: 'Trace a program', bug: 'Find a bug', problem: 'Write some code' }
 
@@ -23,6 +25,7 @@ export function TodayPage() {
   const covers = next ? settings.presets[next.id]?.covers ?? next.covers : []
   const covered = covers.map(topicContent).filter((t): t is Topic => !!t)
   const suggestion = suggest(covered, attempts)
+  const plan = planProgress(settings.plan)
   const due = dueNow(notebook(attempts), now).length
   const days = next ? daysUntil(next.start, now) : 0
   return (
@@ -86,7 +89,14 @@ export function TodayPage() {
             ))}
           </ol>
         </section>
+
+        <section>
+          <h2>Course project</h2>
+          <p>{plan.done === 0 ? 'Plan it with your team, and check that every OOP idea has its place.' : `${plan.done} of ${plan.total} points answered or checked.`}</p>
+          <a className="secondary" href="#/project">{plan.done === 0 ? 'Start planning' : 'Open the plan'}</a>
+        </section>
       </div>
+      <Grades />
     </div>
   )
 }

@@ -2,12 +2,19 @@
 
 A mobile-first study app for CS102: Computer Programming II (Java OOP).
 
+**[Open the app](https://sultan7z.github.io/cs102-platform/)**
+
 - [Plan](docs/plan.md)
 - [How Java runs in the browser](docs/java-execution.md)
 
-## What works now
+## What is in it
 
-Topics 1 to 5 (CS101 review, 2D arrays, class design I and II, inheritance I), each with a lesson, 10 questions, 5 output traces, 4 bugs and 8 code problems. Real Java 8 in the browser, timed Quiz 1 and Major Exam 1 presets with a weak topics report, and a mistakes notebook that brings each mistake back after 1, 3, 7 and 14 days. Later topics and exams follow the [plan](docs/plan.md).
+- All 10 course topics. Each has a lesson, a quiz, output traces, find-the-bug questions and 8 to 10 code problems with tests, hints and a solution that stays locked until you have tried.
+- Real Java 8 in the browser, with every compiler error explained in simple words.
+- A timed preset for each of the five assessments, with a report about weak topics. Coverage and question counts can be edited.
+- A mistakes notebook that brings each mistake back after 1, 3, 7 and 14 days.
+- Class diagrams, a guide to choosing a collection, a grade calculator and a planner for the team project.
+- Every explanation in English and simple Arabic.
 
 Lessons, questions, traces and bugs work offline. Running Java needs a connection.
 

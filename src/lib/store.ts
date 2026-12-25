@@ -34,11 +34,22 @@ export interface Exam { id: string; preset: string; startedAt: number; minutes: 
 
 export interface ExamChoice { minutes: number; covers: string[]; mix: { questions: number; traces: number; bugs: number; problems: number } }
 
-export interface Settings { language: 'en' | 'ar'; suggestions: boolean; presets: Record<string, ExamChoice> }
+/** The project page: ids of ticked points, and what you wrote for each question. */
+export interface Plan { done: string[]; notes: Record<string, string> }
+
+export interface Settings {
+  language: 'en' | 'ar'
+  suggestions: boolean
+  presets: Record<string, ExamChoice>
+  /** Points per part of the grade. A missing part is not graded yet. */
+  grades: Record<string, number>
+  goal: number
+  plan: Plan
+}
 
 export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: Exam[]; settings: Settings; storageError?: string }
 
-const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {} }
+const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {}, grades: {}, goal: 90, plan: { done: [], notes: {} } }
 const BACKUP_FORMAT = 'cs102-progress'
 
 let state: State = { ready: false, attempts: [], drafts: {}, exams: [], settings: DEFAULTS }
@@ -117,10 +128,14 @@ function readBackup(text: string) {
   const goodAttempt = (a: unknown) => isRecord(a) && typeof a.at === 'number' && typeof a.topic === 'string' && typeof a.item === 'string' && typeof a.correct === 'boolean'
   const goodDraft = (d: unknown) => isRecord(d) && typeof d.id === 'string' && isRecord(d.files) && Array.isArray(d.tried)
   const goodExam = (e: unknown) => isRecord(e) && typeof e.id === 'string' && typeof e.startedAt === 'number' && typeof e.minutes === 'number' && Array.isArray(e.items)
-  if (!Array.isArray(attempts) || !attempts.every(goodAttempt) || !Array.isArray(drafts) || !drafts.every(goodDraft) || !Array.isArray(exams) || !exams.every(goodExam) || !isRecord(settings)) {
+  const goodSettings = (s: unknown) => isRecord(s)
+    && [s.presets, s.grades, s.plan].every((v) => v === undefined || isRecord(v))
+    && (!isRecord(s.grades) || Object.values(s.grades).every((v) => typeof v === 'number'))
+    && (!isRecord(s.plan) || (Array.isArray(s.plan.done) && isRecord(s.plan.notes) && Object.values(s.plan.notes).every((v) => typeof v === 'string')))
+  if (!Array.isArray(attempts) || !attempts.every(goodAttempt) || !Array.isArray(drafts) || !drafts.every(goodDraft) || !Array.isArray(exams) || !exams.every(goodExam) || !goodSettings(settings)) {
     throw new Error('This progress file is damaged, so nothing was changed.')
   }
-  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as Exam[], settings: { ...DEFAULTS, ...settings } as Settings }
+  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as Exam[], settings: { ...DEFAULTS, ...(settings as Partial<Settings>) } }
 }
 
 /** Replaces all progress with the backup, or changes nothing if the file is not valid. */

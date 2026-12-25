@@ -1,7 +1,78 @@
 {
  "example": {
   "source": "6bdd9fb612d0",
-  "output": "40.0\n20.0\n180.0\nSum 240.0\nVisitors 7\n"
+  "output": "40.0\n20.0\n180.0\nSum 240.0\nVisitors 7\n",
+  "diagram": [
+   {
+    "name": "Ticket",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "#",
+      "text": "price: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Ticket(double)"
+     },
+     {
+      "sign": "+",
+      "text": "total(): double"
+     }
+    ]
+   },
+   {
+    "name": "StudentTicket",
+    "kind": "class",
+    "extends": [
+     "Ticket"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "StudentTicket(double)"
+     },
+     {
+      "sign": "+",
+      "text": "total(): double"
+     }
+    ]
+   },
+   {
+    "name": "GroupTicket",
+    "kind": "class",
+    "extends": [
+     "Ticket"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "people: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "GroupTicket(double, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getPeople(): int"
+     },
+     {
+      "sign": "+",
+      "text": "total(): double"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "d1d8fca50f8f",
@@ -243,6 +314,83 @@
    "true\n",
    "true\n",
    "0.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "ShapeTools",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "largest(Shape[]): Shape",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Shape",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "area(): double"
+     }
+    ]
+   },
+   {
+    "name": "Circle",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "radius: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Circle(double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     }
+    ]
+   },
+   {
+    "name": "Square",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "side: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Square(double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     }
+    ]
+   }
   ]
  },
  "p2": {
@@ -252,6 +400,89 @@
    "[Tiny ]\n",
    "[Max ]\n",
    "[]\n"
+  ],
+  "diagram": [
+   {
+    "name": "Shelter",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "dogNames(Animal[]): String",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Animal",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Animal(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     }
+    ]
+   },
+   {
+    "name": "Dog",
+    "kind": "class",
+    "extends": [
+     "Animal"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Dog(String)"
+     }
+    ]
+   },
+   {
+    "name": "Puppy",
+    "kind": "class",
+    "extends": [
+     "Dog"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Puppy(String)"
+     }
+    ]
+   },
+   {
+    "name": "Cat",
+    "kind": "class",
+    "extends": [
+     "Animal"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Cat(String)"
+     }
+    ]
+   }
   ]
  },
  "p3": {
@@ -262,6 +493,58 @@
    "70\n",
    "0\n",
    "0\n"
+  ],
+  "diagram": [
+   {
+    "name": "TurboCar",
+    "kind": "class",
+    "extends": [
+     "Car"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "turbo()"
+     },
+     {
+      "sign": "+",
+      "text": "brake()"
+     }
+    ]
+   },
+   {
+    "name": "Car",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "+",
+      "text": "MAX: int",
+      "style": "static"
+     },
+     {
+      "sign": "#",
+      "text": "speed: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "accelerate(int)"
+     },
+     {
+      "sign": "+",
+      "text": "brake()"
+     },
+     {
+      "sign": "+",
+      "text": "getSpeed(): int"
+     }
+    ]
+   }
   ]
  },
  "p4": {
@@ -271,6 +554,48 @@
    "true false\n",
    "false false\n",
    "2\n-1\n0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Point",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "x: int"
+     },
+     {
+      "sign": "-",
+      "text": "y: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Point(int, int)"
+     },
+     {
+      "sign": "+",
+      "text": "equals(Object): boolean"
+     }
+    ]
+   },
+   {
+    "name": "Finder",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "indexOf(Object[], Object): int",
+      "style": "static"
+     }
+    ]
+   }
   ]
  },
  "p5": {
@@ -280,6 +605,120 @@
    "760 1\n",
    "true\nfalse\n200 1\n",
    "0 0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Playlist",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "items: Media[]"
+     },
+     {
+      "sign": "-",
+      "text": "size: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Playlist(int)"
+     },
+     {
+      "sign": "+",
+      "text": "add(Media): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "totalTime(): int"
+     },
+     {
+      "sign": "+",
+      "text": "countSongs(): int"
+     }
+    ]
+   },
+   {
+    "name": "Podcast",
+    "kind": "class",
+    "extends": [
+     "Media"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "introSeconds: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Podcast(String, int, int)"
+     },
+     {
+      "sign": "+",
+      "text": "playTime(): int"
+     }
+    ]
+   },
+   {
+    "name": "Media",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "title: String"
+     },
+     {
+      "sign": "-",
+      "text": "seconds: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Media(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getTitle(): String"
+     },
+     {
+      "sign": "+",
+      "text": "playTime(): int"
+     }
+    ]
+   },
+   {
+    "name": "Song",
+    "kind": "class",
+    "extends": [
+     "Media"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "singer: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Song(String, int, String)"
+     },
+     {
+      "sign": "+",
+      "text": "getSinger(): String"
+     }
+    ]
+   }
   ]
  },
  "p6": {
@@ -289,6 +728,108 @@
    "2070.00\n",
    "Lama 3600.00\n",
    "4050.00\n0.00\n"
+  ],
+  "diagram": [
+   {
+    "name": "HourlyEmployee",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "rate: double"
+     },
+     {
+      "sign": "-",
+      "text": "hours: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "HourlyEmployee(String, double, int)"
+     },
+     {
+      "sign": "#",
+      "text": "basePay(): double"
+     }
+    ]
+   },
+   {
+    "name": "SalesEmployee",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "salary: double"
+     },
+     {
+      "sign": "-",
+      "text": "sales: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "SalesEmployee(String, double, double)"
+     },
+     {
+      "sign": "#",
+      "text": "basePay(): double"
+     }
+    ]
+   },
+   {
+    "name": "Payroll",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "total(Employee[]): double",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Employee",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Employee(String)"
+     },
+     {
+      "sign": "#",
+      "text": "basePay(): double"
+     },
+     {
+      "sign": "+",
+      "text": "netPay(): double"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     }
+    ]
+   }
   ]
  },
  "p7": {
@@ -299,6 +840,115 @@
    "false\n0 5.0\n",
    "true\nnull\n5.0 true\n1\n",
    "Object\nVehicle\nVehicle\nObject\n"
+  ],
+  "diagram": [
+   {
+    "name": "Vehicle",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "plate: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Vehicle(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getPlate(): String"
+     },
+     {
+      "sign": "+",
+      "text": "fee(int): double"
+     }
+    ]
+   },
+   {
+    "name": "Motorcycle",
+    "kind": "class",
+    "extends": [
+     "Vehicle"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Motorcycle(String)"
+     },
+     {
+      "sign": "+",
+      "text": "fee(int): double"
+     }
+    ]
+   },
+   {
+    "name": "Truck",
+    "kind": "class",
+    "extends": [
+     "Vehicle"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "tons: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Truck(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "fee(int): double"
+     }
+    ]
+   },
+   {
+    "name": "ParkingLot",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "places: Vehicle[]"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "ParkingLot(int)"
+     },
+     {
+      "sign": "-",
+      "text": "find(String): int"
+     },
+     {
+      "sign": "+",
+      "text": "enter(Vehicle): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "leave(String): Vehicle"
+     },
+     {
+      "sign": "+",
+      "text": "countTrucks(): int"
+     },
+     {
+      "sign": "+",
+      "text": "fees(int): double"
+     }
+    ]
+   }
   ]
  },
  "p8": {
@@ -309,6 +959,87 @@
    "2\n[tray, cheese (day 9), fish (day 31), null, null]\n",
    "1\n[tray, null, null, null]\n",
    "0\n[jam (day 90), tray]\n0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Food",
+    "kind": "class",
+    "extends": [
+     "Item"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "day: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Food(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "isExpired(int): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "FrozenFood",
+    "kind": "class",
+    "extends": [
+     "Food"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "FrozenFood(String, int)"
+     }
+    ]
+   },
+   {
+    "name": "Fridge",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "removeExpired(Item[], int): int",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Item",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Item(String)"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  }
 }

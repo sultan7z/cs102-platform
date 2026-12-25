@@ -1,7 +1,35 @@
 {
  "example": {
   "source": "143e63ee37c6",
-  "output": "2\n0\n[blue, is, the]\n"
+  "output": "2\n0\n[blue, is, the]\n",
+  "diagram": [
+   {
+    "name": "WordCounter",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "counts: HashMap<String, Integer>"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "read(String)"
+     },
+     {
+      "sign": "+",
+      "text": "count(String): int"
+     },
+     {
+      "sign": "+",
+      "text": "repeated(): ArrayList<String>"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "6627dc725e61",
@@ -328,6 +356,74 @@
    "Zain Adel Mona Badr Wafa \n",
    "Adel\nFahd Mona\n",
    "Nobody 0\n"
+  ],
+  "diagram": [
+   {
+    "name": "EmergencyRoom",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "queue: PriorityQueue<Patient>"
+     },
+     {
+      "sign": "-",
+      "text": "arrived: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "arrive(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "next(): String"
+     },
+     {
+      "sign": "+",
+      "text": "waiting(): int"
+     }
+    ]
+   },
+   {
+    "name": "Patient",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Comparable<Patient>"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     },
+     {
+      "sign": "-",
+      "text": "urgency: int"
+     },
+     {
+      "sign": "-",
+      "text": "number: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Patient(String, int, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "compareTo(Patient): int"
+     }
+    ]
+   }
   ]
  },
  "p7": {
@@ -368,6 +464,90 @@
    "[A9, A10, B3, C1] 16\n",
    "[A1] 9\n",
    "Checked\n"
+  ],
+  "diagram": [
+   {
+    "name": "Seat",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Comparable<Seat>"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "row: char"
+     },
+     {
+      "sign": "-",
+      "text": "number: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Seat(char, int)"
+     },
+     {
+      "sign": "+",
+      "text": "equals(Object): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "hashCode(): int"
+     },
+     {
+      "sign": "+",
+      "text": "compareTo(Seat): int"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Cinema",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "taken: HashSet<Seat>"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "book(char, int): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "cancel(char, int): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "free(int): int"
+     },
+     {
+      "sign": "+",
+      "text": "booked(): ArrayList<Seat>"
+     }
+    ]
+   }
   ]
+ },
+ "guide": {
+  "source": "a4244517eb6f",
+  "outputs": {
+   "Array": "[kiwi, fig, kiwi, apple]",
+   "ArrayList": "[kiwi, fig, kiwi, apple]",
+   "LinkedList": "[kiwi, fig, kiwi, apple]",
+   "HashSet": "[apple, kiwi, fig]",
+   "TreeSet": "[apple, fig, kiwi]",
+   "HashMap": "{apple=1, kiwi=2, fig=1}",
+   "PriorityQueue": "apple fig kiwi kiwi"
+  }
  }
 }

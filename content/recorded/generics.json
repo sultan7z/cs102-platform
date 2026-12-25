@@ -1,7 +1,40 @@
 {
  "example": {
   "source": "b945fc330368",
-  "output": "ARTICLE\nnews 2\n11\nnull\n"
+  "output": "ARTICLE\nnews 2\n11\nnull\n",
+  "diagram": [
+   {
+    "name": "Stack<E>",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "items: ArrayList<E>"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "push(E)"
+     },
+     {
+      "sign": "+",
+      "text": "pop(): E"
+     },
+     {
+      "sign": "+",
+      "text": "size(): int"
+     },
+     {
+      "sign": "+",
+      "text": "largest(Stack<T>): T",
+      "style": "static"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "1b4fc2a8994a",
@@ -278,6 +311,72 @@
    "true [b, c, d]\ntrue [b, d]\ntrue [b]\nfalse 1\n",
    "true [5000]\n",
    "[] null\n[z] 1\n"
+  ],
+  "diagram": [
+   {
+    "name": "Chain<E>",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "head: Node<E>"
+     },
+     {
+      "sign": "-",
+      "text": "size: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "addFirst(E)"
+     },
+     {
+      "sign": "+",
+      "text": "addLast(E)"
+     },
+     {
+      "sign": "+",
+      "text": "get(int): E"
+     },
+     {
+      "sign": "+",
+      "text": "remove(E): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "size(): int"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Node<E>",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "~",
+      "text": "item: E"
+     },
+     {
+      "sign": "~",
+      "text": "next: Node<E>"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "~",
+      "text": "Node(E)"
+     }
+    ]
+   }
   ]
  },
  "p8": {
@@ -287,6 +386,84 @@
    "true\ntrue\nfalse\n40:cup null 2\n",
    "[1000:p, 5000:p, 7000:p]\n5\n[]\n",
    "[Abha, Hail, Jeddah, Taif]\nHail false\n"
+  ],
+  "diagram": [
+   {
+    "name": "Store<K, V>",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "items: ArrayList<V>"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "add(V): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "find(K): V"
+     },
+     {
+      "sign": "+",
+      "text": "between(K, K): ArrayList<V>"
+     },
+     {
+      "sign": "+",
+      "text": "size(): int"
+     }
+    ]
+   },
+   {
+    "name": "Product",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "HasKey<Integer>"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "code: int"
+     },
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Product(int, String)"
+     },
+     {
+      "sign": "+",
+      "text": "key(): Integer"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "HasKey<K>",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "key(): K",
+      "style": "abstract"
+     }
+    ]
+   }
   ]
  }
 }

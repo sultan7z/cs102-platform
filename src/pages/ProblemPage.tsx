@@ -8,6 +8,7 @@ import { useDesk } from '../lib/media.ts'
 import { go } from '../lib/router.ts'
 import { addAttempt, useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
+import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
 import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
 import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
@@ -19,6 +20,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
   const index = topic.problems.findIndex((p) => p.id === id)
   const problem = topic.problems[index]
   const following = topic.problems[index + 1]
+  const facts = problemFacts(topic.id, id)
   const back = flow?.back ?? `t/${topic.id}`
   const [draft, update] = useDraft(flow?.draft ?? `${topic.id}/${id}`, problem.starter)
   const desk = useDesk()
@@ -60,6 +62,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
         {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); if (!draft.seen) update({ seen: Date.now() }) }}>Show the solution</button>}
         {open && solution && (
           <>
+            {facts.diagram && <Diagram boxes={facts.diagram} />}
             {Object.entries(problem.solution).map(([name, code]) => <Code key={name} name={name} code={code} />)}
             <Explain text={problem.note} />
           </>
@@ -77,7 +80,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
     return (
       <Workspace
         key={resets}
-        files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={problemFacts(topic.id, id).tests}
+        files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={facts.tests}
         suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} onOutcome={record}
         header={desk ? undefined : <header className="small"><h1>{problem.title}</h1></header>} task={task}
         next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? 'Next problem' : 'Finish'} /> : undefined}

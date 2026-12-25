@@ -1,5 +1,5 @@
 import type { Item } from './content.ts'
-import { itemsOf, topicContent } from './content.ts'
+import { guideItems, itemsOf, topicContent } from './content.ts'
 import { riyadhDay } from './progress.ts'
 import type { Attempt } from './store.ts'
 
@@ -21,7 +21,7 @@ export function notebook(attempts: Attempt[]): Review[] {
   const reviews: Review[] = []
   for (const [key, all] of byItem) {
     const topic = topicContent(all[0].topic)
-    const content = topic && itemsOf(topic).find((i) => i.kind === all[0].kind && i.item.id === all[0].item)
+    const content = topic && [...itemsOf(topic), ...guideItems(topic)].find((i) => i.kind === all[0].kind && i.item.id === all[0].item)
     if (!content) continue
     let review: Review | undefined
     let misses = 0

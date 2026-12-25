@@ -3,10 +3,13 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from 'node:path'
 import { topics as allTopics } from '../content/index.ts'
 import { lineNumber, snippetFiles, testsFile } from '../content/snippets.ts'
-import type { Files, Mistake, Problem, Question, Text, Topic } from '../content/types.ts'
+import type { ClassBox, Files, Guide, Mistake, Problem, Question, Text, Topic } from '../content/types.ts'
 import { compileErrors } from '../content/compile-errors.ts'
+import { legend } from '../content/diagrams.ts'
 import { differences } from '../content/differences.ts'
+import { project } from '../content/project.ts'
 import { runtimeErrors } from '../content/runtime-errors.ts'
+import { CLASS_INFO, readDiagram, typeNames } from './diagram.ts'
 import { runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
 
 const write = process.argv.includes('--write')
@@ -14,6 +17,7 @@ const write = process.argv.includes('--write')
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const topics = only.length ? allTopics.filter((t) => only.includes(t.id)) : allTopics
 const recordedDir = path.join(import.meta.dirname, '../content/recorded')
+const classInfo = readFileSync(path.join(import.meta.dirname, '../java/diagram/ClassInfo.java'), 'utf8')
 const jobs: Job[] = []
 const checks: ((results: Map<string, Result>) => void)[] = []
 const problems: string[] = []
@@ -76,6 +80,18 @@ function checkMistake(id: string, m: Mistake) {
   })
 }
 
+/** The boxes appear in the result once the program has run. Programs with fewer than `least` types get no diagram. */
+function diagramOf(id: string, files: Files, least: number) {
+  const result: { diagram?: ClassBox[] } = {}
+  const names = typeNames(files)
+  if (names.length >= least) {
+    run(`${id}/diagram`, { ...files, [`${CLASS_INFO}.java`]: classInfo }, (r) => {
+      result.diagram = readDiagram(expectRuns(`${id}/diagram`, r), files)
+    }, { runs: [{ main: CLASS_INFO, stdin: names.join(' ') }] })
+  }
+  return result
+}
+
 function checkProblem(topic: Topic, p: Problem) {
   const id = `${topic.id}/${p.id}`
   p.hints.forEach((h, i) => checkText(`${id}/hint${i + 1}`, h))
@@ -84,6 +100,7 @@ function checkProblem(topic: Topic, p: Problem) {
   const tests = testsFile(p.tests)
   const runs = p.tests.map((t, i) => ({ main: `Test${i + 1}`, stdin: t.stdin }))
   let expected: string[] = []
+  const design = diagramOf(id, { ...p.starter, ...p.solution }, 2)
   run(`${id}/solution`, { ...p.starter, ...p.solution, 'Tests.java': tests }, (r) => {
     if (r.errors.length) return fail(id, `solution does not compile: ${r.errors[0].file}:${r.errors[0].line} ${r.errors[0].message}`)
     r.runs.forEach((t, i) => {
@@ -91,7 +108,7 @@ function checkProblem(topic: Topic, p: Problem) {
       if (!t.output.trim()) fail(id, `test ${i + 1} prints nothing`)
     })
     expected = r.runs.map((t) => t.output)
-    save(topic, p.id, p, { tests: expected })
+    save(topic, p.id, p, { tests: expected, ...design })
   }, { runs })
   run(`${id}/starter`, p.starter, (r) => {
     if (r.errors.length) fail(id, `starter does not compile: ${r.errors[0].file}:${r.errors[0].line} ${r.errors[0].message}`)
@@ -99,6 +116,23 @@ function checkProblem(topic: Topic, p: Problem) {
   run(`${id}/starter-tests`, { ...p.starter, 'Tests.java': tests }, (r) => {
     if (!r.errors.length && r.runs.every((t, i) => !t.failure && t.output === expected[i])) fail(id, 'starter already passes every test')
   }, { runs })
+}
+
+function checkGuide(topic: Topic, guide: Guide) {
+  const id = `${topic.id}/guide`
+  const names = guide.cards.map((c) => c.name)
+  const outputs: Record<string, string> = {}
+  checkText(id, guide.intro)
+  for (const use of [...guide.steps.map((s) => s.use), ...names]) if (names.filter((n) => n === use).length !== 1) fail(id, `${use} needs one card`)
+  for (const card of guide.cards) {
+    checkText(`${id}/${card.name}`, card.say)
+    checkCode(`${id}/${card.name}`, snippetFiles(card.code))
+    run(`${id}/${card.name}`, snippetFiles(card.code), (r) => {
+      outputs[card.name] = expectRuns(`${id}/${card.name}`, r).trim()
+      save(topic, 'guide', guide.cards.map((c) => c.code), { outputs })
+    })
+  }
+  for (const q of guide.quiz) checkQuestion(topic, q)
 }
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12)
@@ -118,7 +152,8 @@ for (const topic of topics) {
     }
   })
   checkCode(`${topic.id}/example`, lesson.example.files)
-  run(`${topic.id}/example`, lesson.example.files, (r) => save(topic, 'example', lesson.example.files, { output: expectRuns(`${topic.id}/example`, r) }))
+  const example = diagramOf(`${topic.id}/example`, lesson.example.files, 1)
+  run(`${topic.id}/example`, lesson.example.files, (r) => save(topic, 'example', lesson.example.files, { output: expectRuns(`${topic.id}/example`, r), ...example }))
   lesson.mistakes.forEach((m, i) => checkMistake(`${topic.id}/mistake${i + 1}`, m))
   for (const q of [...lesson.check, ...topic.quiz]) checkQuestion(topic, q)
 
@@ -165,7 +200,8 @@ for (const topic of topics) {
   }
 
   for (const p of topic.problems) checkProblem(topic, p)
-  const ids = [...lesson.check, ...topic.quiz, ...topic.traces, ...topic.bugs, ...topic.problems].map((x) => x.id)
+  if (topic.guide) checkGuide(topic, topic.guide)
+  const ids = [...lesson.check, ...topic.quiz, ...topic.traces, ...topic.bugs, ...topic.problems, ...topic.guide?.quiz ?? []].map((x) => x.id)
   ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => fail(topic.id, `duplicate id ${id}`))
 }
 
@@ -185,6 +221,7 @@ if (!only.length) {
     })
   }
   for (const d of differences) checkText(`difference ${d.id}`, d.say)
+  for (const part of [...legend, ...project]) checkText(part.title, part.say)
 
   const casesDir = path.join(import.meta.dirname, '../java/cases')
   for (const name of readdirSync(casesDir)) {

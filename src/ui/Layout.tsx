@@ -17,7 +17,7 @@ const TABS = [
 export function Tabs({ route, focused }: { route: string[]; focused: boolean }) {
   const { attempts } = useStore()
   const due = dueNow(notebook(attempts), Date.now()).length
-  const current = route[0] === 't' ? 'topics' : route[0] ?? ''
+  const current = ['t', 'diagrams'].includes(route[0]) ? 'topics' : route[0] === 'project' ? '' : route[0] ?? ''
   return (
     <nav className={`dock tabs ${focused ? 'focused' : ''}`} aria-label="Main">
       <p className="brand">CS102</p>

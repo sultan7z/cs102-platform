@@ -38,3 +38,11 @@ export const assessments: Assessment[] = [
   { id: 'major-2', title: 'Major Exam 2', start: '2027-04-10T12:00:00+03:00', timeNote: '12:00-13:30', minutes: 90, timed: true, weight: 15, covers: ['inheritance-2', 'polymorphism', 'collections'], mix: { questions: 15, traces: 5, bugs: 3, problems: 3 } },
   { id: 'final', title: 'Final exam', start: '2027-05-02T12:30:00+03:00', timeNote: '12:30, comprehensive', minutes: 120, weight: 40, covers: outline.map((t) => t.id), mix: { questions: 20, traces: 6, bugs: 4, problems: 4 } },
 ]
+
+/** Everything that counts towards the grade. The weights add up to 100. */
+export const gradeParts: { id: string; title: string; weight: number }[] = [
+  { id: 'labs', title: 'Labs', weight: 5 },
+  { id: 'attendance', title: 'Attendance', weight: 5 },
+  { id: 'project', title: 'Project', weight: 10 },
+  ...assessments,
+]

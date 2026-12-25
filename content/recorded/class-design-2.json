@@ -1,7 +1,81 @@
 {
  "example": {
   "source": "afebbf72792f",
-  "output": "1 Reem 2000.0\n2 unknown 600.0\nYousef\n"
+  "output": "1 Reem 2000.0\n2 unknown 600.0\nYousef\n",
+  "diagram": [
+   {
+    "name": "Employee",
+    "kind": "abstract class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "nextId: int",
+      "style": "static"
+     },
+     {
+      "sign": "-",
+      "text": "id: int"
+     },
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Employee(String)"
+     },
+     {
+      "sign": "+",
+      "text": "setName(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "pay(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "HourlyEmployee",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "hours: double"
+     },
+     {
+      "sign": "-",
+      "text": "rate: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "HourlyEmployee(String, double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "pay(): double"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "7f53eb90ba9f",
@@ -357,6 +431,91 @@
    "Circle 3.14\nCircle 19.63\n",
    "Rect 13.50\n",
    "4.0\n0.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Circle",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "radius: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Circle(double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     },
+     {
+      "sign": "+",
+      "text": "name(): String"
+     }
+    ]
+   },
+   {
+    "name": "Rect",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "width: double"
+     },
+     {
+      "sign": "-",
+      "text": "height: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Rect(double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     },
+     {
+      "sign": "+",
+      "text": "name(): String"
+     }
+    ]
+   },
+   {
+    "name": "Shape",
+    "kind": "abstract class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "area(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "name(): String",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "describe(): String"
+     }
+    ]
+   }
   ]
  },
  "p6": {
@@ -376,6 +535,100 @@
    "6000.0\n",
    "Hana: 9500.0\nAli: 4500.0\n",
    "14000.0\n0.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Employee",
+    "kind": "abstract class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Employee(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "pay(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     },
+     {
+      "sign": "+",
+      "text": "total(Employee[]): double",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Manager",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "salary: double"
+     },
+     {
+      "sign": "-",
+      "text": "bonus: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Manager(String, double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "pay(): double"
+     }
+    ]
+   },
+   {
+    "name": "Seller",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "salary: double"
+     },
+     {
+      "sign": "-",
+      "text": "sales: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Seller(String, double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "pay(): double"
+     }
+    ]
+   }
   ]
  },
  "p8": {

@@ -1,7 +1,71 @@
 {
  "example": {
   "source": "98be00d373d8",
-  "output": "Sony 91%\nNova 85%, calls: 1\n85\n"
+  "output": "Sony 91%\nNova 85%, calls: 1\n85\n",
+  "diagram": [
+   {
+    "name": "Device",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "brand: String"
+     },
+     {
+      "sign": "-",
+      "text": "battery: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Device(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getBattery(): int"
+     },
+     {
+      "sign": "+",
+      "text": "use(int)"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Phone",
+    "kind": "class",
+    "extends": [
+     "Device"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "calls: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Phone(String)"
+     },
+     {
+      "sign": "+",
+      "text": "call(int)"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "ff2ed173b2ea",
@@ -293,6 +357,58 @@
    "Sara\nKFUPM\n",
    "Omar, KSU\n",
    "1\n"
+  ],
+  "diagram": [
+   {
+    "name": "Student",
+    "kind": "class",
+    "extends": [
+     "Person"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "school: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Student(String, String)"
+     },
+     {
+      "sign": "+",
+      "text": "getSchool(): String"
+     },
+     {
+      "sign": "+",
+      "text": "card(): String"
+     }
+    ]
+   },
+   {
+    "name": "Person",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Person(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     }
+    ]
+   }
   ]
  },
  "p2": {
@@ -302,6 +418,62 @@
    "60.0\n10.0\n",
    "bag 60.0\n",
    "cup 20.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "SaleProduct",
+    "kind": "class",
+    "extends": [
+     "Product"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "percent: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "SaleProduct(String, double, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getPrice(): double"
+     }
+    ]
+   },
+   {
+    "name": "Product",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     },
+     {
+      "sign": "-",
+      "text": "price: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Product(String, double)"
+     },
+     {
+      "sign": "+",
+      "text": "getPrice(): double"
+     },
+     {
+      "sign": "+",
+      "text": "label(): String"
+     }
+    ]
+   }
   ]
  },
  "p3": {
@@ -311,6 +483,58 @@
    "MAN 2015, 12.0 tons | Isuzu 2023, 3.5 tons\n",
    "Kia 2019\n",
    "Checked\n"
+  ],
+  "diagram": [
+   {
+    "name": "Truck",
+    "kind": "class",
+    "extends": [
+     "Vehicle"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "tons: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Truck(String, int, double)"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Vehicle",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "brand: String"
+     },
+     {
+      "sign": "-",
+      "text": "year: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Vehicle(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  },
  "p4": {
@@ -321,6 +545,70 @@
    "3 5\n",
    "0 0\n1 0\n",
    "0 1\n"
+  ],
+  "diagram": [
+   {
+    "name": "LimitedCounter",
+    "kind": "class",
+    "extends": [
+     "Counter"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "limit: int"
+     },
+     {
+      "sign": "-",
+      "text": "refused: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "LimitedCounter(int)"
+     },
+     {
+      "sign": "+",
+      "text": "increment()"
+     },
+     {
+      "sign": "+",
+      "text": "reset()"
+     },
+     {
+      "sign": "+",
+      "text": "getRefused(): int"
+     }
+    ]
+   },
+   {
+    "name": "Counter",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "count: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "increment()"
+     },
+     {
+      "sign": "+",
+      "text": "reset()"
+     },
+     {
+      "sign": "+",
+      "text": "getCount(): int"
+     }
+    ]
+   }
   ]
  },
  "p5": {
@@ -330,6 +618,86 @@
    "Hana earns 9000.0\nHana earns 9900.0\n",
    "Hana earns 9000.0 and leads 4\nHana earns 10350.0 and leads 4\n",
    "Ali earns 5000.0\nNoor earns 8400.0 and leads 2\n"
+  ],
+  "diagram": [
+   {
+    "name": "Employee",
+    "kind": "class",
+    "extends": [
+     "Person"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "salary: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Employee(String, double)"
+     },
+     {
+      "sign": "+",
+      "text": "raise(int)"
+     },
+     {
+      "sign": "+",
+      "text": "describe(): String"
+     }
+    ]
+   },
+   {
+    "name": "Manager",
+    "kind": "class",
+    "extends": [
+     "Employee"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "team: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Manager(String, double, int)"
+     },
+     {
+      "sign": "+",
+      "text": "raise(int)"
+     },
+     {
+      "sign": "+",
+      "text": "describe(): String"
+     }
+    ]
+   },
+   {
+    "name": "Person",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Person(String)"
+     },
+     {
+      "sign": "+",
+      "text": "describe(): String"
+     }
+    ]
+   }
   ]
  },
  "p6": {
@@ -340,6 +708,79 @@
    "true true true false 70.0\n",
    "false false\ntrue true\ntrue false\n70.0\n",
    "false\ntrue 200.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "SavingsAccount",
+    "kind": "class",
+    "extends": [
+     "Account"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "MAX_WITHDRAWALS: int",
+      "style": "static"
+     },
+     {
+      "sign": "-",
+      "text": "rate: double"
+     },
+     {
+      "sign": "-",
+      "text": "withdrawals: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "SavingsAccount(String, double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "addInterest()"
+     },
+     {
+      "sign": "+",
+      "text": "withdraw(double): boolean"
+     }
+    ]
+   },
+   {
+    "name": "Account",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "owner: String"
+     },
+     {
+      "sign": "-",
+      "text": "balance: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Account(String, double)"
+     },
+     {
+      "sign": "+",
+      "text": "getBalance(): double"
+     },
+     {
+      "sign": "+",
+      "text": "deposit(double)"
+     },
+     {
+      "sign": "+",
+      "text": "withdraw(double): boolean"
+     }
+    ]
+   }
   ]
  },
  "p7": {
@@ -349,6 +790,107 @@
    "30.0\n7.0 20.0\n2.5\n",
    "0.0\n0.0\n0.0\n",
    "Object\nLibraryItem\nLibraryItem\n"
+  ],
+  "diagram": [
+   {
+    "name": "LibraryItem",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "items: int",
+      "style": "static"
+     },
+     {
+      "sign": "-",
+      "text": "number: int"
+     },
+     {
+      "sign": "-",
+      "text": "title: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "LibraryItem(String)"
+     },
+     {
+      "sign": "+",
+      "text": "getNumber(): int"
+     },
+     {
+      "sign": "+",
+      "text": "getTitle(): String"
+     },
+     {
+      "sign": "+",
+      "text": "lateFee(int): double"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Book",
+    "kind": "class",
+    "extends": [
+     "LibraryItem"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "pages: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Book(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "lateFee(int): double"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Magazine",
+    "kind": "class",
+    "extends": [
+     "LibraryItem"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "issue: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Magazine(String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "lateFee(int): double"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  },
  "p8": {
@@ -359,6 +901,90 @@
    "true false\ntrue\n",
    "Type of 2.5?\n1) int\n2) double\n3) String\ntrue true\nfalse false\n",
    "Ready?\n1) yes\n2) no\n"
+  ],
+  "diagram": [
+   {
+    "name": "NumberQuestion",
+    "kind": "class",
+    "extends": [
+     "Question"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "answer: double"
+     },
+     {
+      "sign": "-",
+      "text": "tolerance: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "NumberQuestion(String, double, double)"
+     },
+     {
+      "sign": "+",
+      "text": "isCorrect(String): boolean"
+     }
+    ]
+   },
+   {
+    "name": "ChoiceQuestion",
+    "kind": "class",
+    "extends": [
+     "Question"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "options: String[]"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "ChoiceQuestion(String, String[], int)"
+     },
+     {
+      "sign": "+",
+      "text": "display(): String"
+     }
+    ]
+   },
+   {
+    "name": "Question",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "text: String"
+     },
+     {
+      "sign": "-",
+      "text": "answer: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Question(String, String)"
+     },
+     {
+      "sign": "+",
+      "text": "isCorrect(String): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "display(): String"
+     }
+    ]
+   }
   ]
  }
 }

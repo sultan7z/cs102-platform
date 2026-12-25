@@ -68,6 +68,18 @@ export interface Problem {
   note: Text
 }
 
+/** One class of a diagram. The recorder reads it from the compiled program. */
+export interface ClassBox {
+  name: string
+  kind: 'class' | 'abstract class' | 'interface'
+  extends: string[]
+  implements: string[]
+  fields: Member[]
+  methods: Member[]
+}
+
+export interface Member { sign: string; text: string; style?: 'static' | 'abstract' }
+
 export interface Topic {
   id: string
   lesson: Lesson
@@ -75,6 +87,17 @@ export interface Topic {
   traces: Trace[]
   bugs: Bug[]
   problems: Problem[]
+  guide?: Guide
+}
+
+/** Helps to choose between similar tools: questions to ask, one runnable card for each, and a quiz. */
+export interface Guide {
+  title: string
+  intro: Text
+  /** Answered from top to bottom. The first yes decides. */
+  steps: { ask: string; use: string }[]
+  cards: { name: string; facts: string; code: string; say: Text }[]
+  quiz: Question[]
 }
 
 export interface TopicInfo {
@@ -83,7 +106,6 @@ export interface TopicInfo {
   className: string
   weeks: string
   summary: string
-  phase?: number
   confirmTiming?: boolean
 }
 

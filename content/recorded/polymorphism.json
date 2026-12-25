@@ -1,7 +1,92 @@
 {
  "example": {
   "source": "916cd3a47209",
-  "output": "Elantra: 240.0, a week 672.0\nRoom 3: 300.0, a week 840.0\nRoom 12: 400.0, a week 1120.0\n"
+  "output": "Elantra: 240.0, a week 672.0\nRoom 3: 300.0, a week 840.0\nRoom 12: 400.0, a week 1120.0\n",
+  "diagram": [
+   {
+    "name": "Rentable",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "pricePerDay(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "label(): String",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "priceFor(int): double"
+     }
+    ]
+   },
+   {
+    "name": "Room",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Rentable"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "number: int"
+     },
+     {
+      "sign": "-",
+      "text": "beds: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Room(int, int)"
+     },
+     {
+      "sign": "+",
+      "text": "pricePerDay(): double"
+     },
+     {
+      "sign": "+",
+      "text": "label(): String"
+     }
+    ]
+   },
+   {
+    "name": "RentalCar",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Rentable"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "model: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "RentalCar(String)"
+     },
+     {
+      "sign": "+",
+      "text": "pricePerDay(): double"
+     },
+     {
+      "sign": "+",
+      "text": "label(): String"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "125c7c3747a4",
@@ -212,6 +297,87 @@
    "coffee: 14.0\n8.0\n",
    "juice: 16.0\njuice: 12.0\n",
    "27.0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Coffee",
+    "kind": "class",
+    "extends": [
+     "Drink"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "shots: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Coffee(int)"
+     },
+     {
+      "sign": "+",
+      "text": "name(): String"
+     },
+     {
+      "sign": "+",
+      "text": "price(): double"
+     }
+    ]
+   },
+   {
+    "name": "Juice",
+    "kind": "class",
+    "extends": [
+     "Drink"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "large: boolean"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Juice(boolean)"
+     },
+     {
+      "sign": "+",
+      "text": "name(): String"
+     },
+     {
+      "sign": "+",
+      "text": "price(): double"
+     }
+    ]
+   },
+   {
+    "name": "Drink",
+    "kind": "abstract class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "name(): String",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "price(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "receipt(): String"
+     }
+    ]
+   }
   ]
  },
  "p2": {
@@ -222,6 +388,68 @@
    "true false\n",
    "true false\n",
    "Checked\n"
+  ],
+  "diagram": [
+   {
+    "name": "Safe",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Lockable"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "code: int"
+     },
+     {
+      "sign": "-",
+      "text": "locked: boolean"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Safe(int)"
+     },
+     {
+      "sign": "+",
+      "text": "lock()"
+     },
+     {
+      "sign": "+",
+      "text": "unlock(int): boolean"
+     },
+     {
+      "sign": "+",
+      "text": "isLocked(): boolean"
+     }
+    ]
+   },
+   {
+    "name": "Lockable",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "lock()",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "unlock(int): boolean",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "isLocked(): boolean",
+      "style": "abstract"
+     }
+    ]
+   }
   ]
  },
  "p3": {
@@ -251,6 +479,71 @@
    "[Zaid 91.0, Hind 90.0, Omar 90.0]\n",
    "[Omar 80.0]\n",
    "[Omar 80.0, Hind 95.0]\n"
+  ],
+  "diagram": [
+   {
+    "name": "ByGrade",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Comparator<Student>"
+    ],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "compare(Student, Student): int"
+     }
+    ]
+   },
+   {
+    "name": "Honors",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "top(Student[], int): Student[]",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Student",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     },
+     {
+      "sign": "-",
+      "text": "grade: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Student(String, double)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "getGrade(): double"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  },
  "p6": {
@@ -260,6 +553,41 @@
    "[8, 10]\n[3, 8, 5, 10]\n",
    "0\n0\n",
    "[8, 12]\n"
+  ],
+  "diagram": [
+   {
+    "name": "NumberRule",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "accepts(int): boolean",
+      "style": "abstract"
+     }
+    ]
+   },
+   {
+    "name": "Filter",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "count(int[], NumberRule): int",
+      "style": "static"
+     },
+     {
+      "sign": "+",
+      "text": "keep(int[], NumberRule): int[]",
+      "style": "static"
+     }
+    ]
+   }
   ]
  },
  "p7": {
@@ -270,6 +598,114 @@
    "2\n[Square 36.0, Hexagon 7.5, Square 4.0]\n",
    "0 Square 9.0\n0 Square 9.0\n",
    "true\nfalse\n"
+  ],
+  "diagram": [
+   {
+    "name": "Shape",
+    "kind": "abstract class",
+    "extends": [],
+    "implements": [
+     "Comparable<Shape>"
+    ],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "area(): double",
+      "style": "abstract"
+     },
+     {
+      "sign": "+",
+      "text": "compareTo(Shape): int"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   },
+   {
+    "name": "Square",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [
+     "Resizable"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "side: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Square(double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     },
+     {
+      "sign": "+",
+      "text": "resize(double)"
+     }
+    ]
+   },
+   {
+    "name": "Hexagon",
+    "kind": "class",
+    "extends": [
+     "Shape"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "area: double"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Hexagon(double)"
+     },
+     {
+      "sign": "+",
+      "text": "area(): double"
+     }
+    ]
+   },
+   {
+    "name": "ShapeTools",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "growAll(Shape[], double): int",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Resizable",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "resize(double)",
+      "style": "abstract"
+     }
+    ]
+   }
   ]
  },
  "p8": {
@@ -280,6 +716,71 @@
    "[test, code, mail, read]\n[test, code, mail, read]\n",
    "[][read]\n",
    "[d, c, b, a]\n"
+  ],
+  "diagram": [
+   {
+    "name": "TaskSorter",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "sort(Task[])",
+      "style": "static"
+     },
+     {
+      "sign": "+",
+      "text": "sort(Task[], Comparator<Task>)",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Task",
+    "kind": "class",
+    "extends": [],
+    "implements": [
+     "Comparable<Task>"
+    ],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     },
+     {
+      "sign": "-",
+      "text": "priority: int"
+     },
+     {
+      "sign": "-",
+      "text": "minutes: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Task(String, int, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "getMinutes(): int"
+     },
+     {
+      "sign": "+",
+      "text": "compareTo(Task): int"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  }
 }

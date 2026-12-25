@@ -1,7 +1,50 @@
 {
  "example": {
   "source": "4cf729d53c4a",
-  "output": "No file yet\n[95, 81, 70]\nLine 2 is wrong: abc\n"
+  "output": "No file yet\n[95, 81, 70]\nLine 2 is wrong: abc\n",
+  "diagram": [
+   {
+    "name": "BadLineException",
+    "kind": "class",
+    "extends": [
+     "Exception"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "BadLineException(int, String)"
+     }
+    ]
+   },
+   {
+    "name": "MarkFile",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "MarkFile(String)"
+     },
+     {
+      "sign": "+",
+      "text": "save(String[])"
+     },
+     {
+      "sign": "+",
+      "text": "load(): List<Integer>"
+     }
+    ]
+   }
+  ]
  },
  "t1": {
   "source": "a08b05d5d6f8",
@@ -302,6 +345,62 @@
    "false\n2 seats missing\n",
    "refused 10\n",
    "3\n0\n"
+  ],
+  "diagram": [
+   {
+    "name": "Bus",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "free: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Bus(int)"
+     },
+     {
+      "sign": "+",
+      "text": "getFree(): int"
+     },
+     {
+      "sign": "+",
+      "text": "book(int)"
+     },
+     {
+      "sign": "+",
+      "text": "bookAll(int[]): int"
+     }
+    ]
+   },
+   {
+    "name": "NoSeatsException",
+    "kind": "class",
+    "extends": [
+     "Exception"
+    ],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "missing: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "NoSeatsException(int)"
+     },
+     {
+      "sign": "+",
+      "text": "getMissing(): int"
+     }
+    ]
+   }
   ]
  },
  "p5": {
@@ -320,6 +419,41 @@
    "*ava\njava\n",
    "[aaaa., bcbcbcbc.]\n",
    "made\nchanging x\nchanging x\n"
+  ],
+  "diagram": [
+   {
+    "name": "Texts",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "changeAll(List<String>, TextChange): List<String>",
+      "style": "static"
+     },
+     {
+      "sign": "+",
+      "text": "both(TextChange, TextChange): TextChange",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "TextChange",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "apply(String): String",
+      "style": "abstract"
+     }
+    ]
+   }
   ]
  },
  "p7": {
@@ -329,6 +463,88 @@
    "[Hind 90, Zaid 90, Ali 60]\n",
    "[Ali 60, Omar 59]\n[]\n",
    "[]\n"
+  ],
+  "diagram": [
+   {
+    "name": "Queries",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "find(List<Student>, Condition, Comparator<Student>): List<Student>",
+      "style": "static"
+     },
+     {
+      "sign": "+",
+      "text": "passed(List<Student>): List<Student>",
+      "style": "static"
+     },
+     {
+      "sign": "+",
+      "text": "inCity(List<Student>, String): List<Student>",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "Condition",
+    "kind": "interface",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "fits(Student): boolean",
+      "style": "abstract"
+     }
+    ]
+   },
+   {
+    "name": "Student",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [
+     {
+      "sign": "-",
+      "text": "name: String"
+     },
+     {
+      "sign": "-",
+      "text": "city: String"
+     },
+     {
+      "sign": "-",
+      "text": "grade: int"
+     }
+    ],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "Student(String, String, int)"
+     },
+     {
+      "sign": "+",
+      "text": "getName(): String"
+     },
+     {
+      "sign": "+",
+      "text": "getCity(): String"
+     },
+     {
+      "sign": "+",
+      "text": "getGrade(): int"
+     },
+     {
+      "sign": "+",
+      "text": "toString(): String"
+     }
+    ]
+   }
   ]
  },
  "p8": {
@@ -339,6 +555,42 @@
    "Line 1: pen,3\n",
    "not found\nfalse\n",
    "TOTAL 0.00\n"
+  ],
+  "diagram": [
+   {
+    "name": "SalesReport",
+    "kind": "class",
+    "extends": [],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "write(String, String)",
+      "style": "static"
+     },
+     {
+      "sign": "-",
+      "text": "read(String): HashMap<String, Double>",
+      "style": "static"
+     }
+    ]
+   },
+   {
+    "name": "BadLineException",
+    "kind": "class",
+    "extends": [
+     "Exception"
+    ],
+    "implements": [],
+    "fields": [],
+    "methods": [
+     {
+      "sign": "+",
+      "text": "BadLineException(int, String)"
+     }
+    ]
+   }
   ]
  },
  "p9": {

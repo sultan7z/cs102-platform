@@ -3,12 +3,15 @@ import { topicContent } from './lib/content.ts'
 import { useRoute } from './lib/router.ts'
 import { useStore } from './lib/store.ts'
 import { BugPage } from './pages/BugPage.tsx'
+import { DiagramsPage } from './pages/DiagramsPage.tsx'
 import { ExamPage } from './pages/ExamPage.tsx'
 import { ExamReportPage } from './pages/ExamReportPage.tsx'
 import { ExamRunPage } from './pages/ExamRunPage.tsx'
+import { GuidePage } from './pages/GuidePage.tsx'
 import { LessonPage } from './pages/LessonPage.tsx'
 import { PlayPage } from './pages/PlayPage.tsx'
 import { ProblemPage } from './pages/ProblemPage.tsx'
+import { ProjectPage } from './pages/ProjectPage.tsx'
 import { QuizPage } from './pages/QuizPage.tsx'
 import { ReviewPage } from './pages/ReviewPage.tsx'
 import { ReviewRunPage } from './pages/ReviewRunPage.tsx'
@@ -47,9 +50,12 @@ function Screen({ route }: { route: string[] }) {
     if (view === 'trace' && topic.traces.some((t) => t.id === item)) return <TracePage key={item} topic={topic} id={item} />
     if (view === 'bug' && topic.bugs.some((b) => b.id === item)) return <BugPage key={item} topic={topic} id={item} />
     if (view === 'problem' && topic.problems.some((p) => p.id === item)) return <ProblemPage key={item} topic={topic} id={item} />
+    if (view === 'guide' && topic.guide) return item === 'quiz' ? <QuizPage topic={topic} guide={topic.guide} /> : <GuidePage topic={topic} guide={topic.guide} />
     if (view === 'play') return <PlayPage topic={topic} />
     return <TopicPage topic={topic} />
   }
+  if (section === 'project') return <ProjectPage />
+  if (section === 'diagrams') return <DiagramsPage />
   if (section === 'topics') return <TopicsPage />
   if (section === 'exam' && id) {
     const exam = exams.find((e) => e.id === id)

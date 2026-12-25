@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { Topic } from '../../content/types.ts'
-import { exampleOutput, topicInfo } from '../lib/content.ts'
+import { exampleDiagram, exampleOutput, topicInfo } from '../lib/content.ts'
 import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
+import { Diagram } from '../ui/Diagram.tsx'
 import { Explain } from '../ui/Explain.tsx'
 import { Dock } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
@@ -11,6 +12,7 @@ const RESULT = { 'does not compile': 'Does not compile', crashes: 'Crashes', 'wr
 
 export function LessonPage({ topic }: { topic: Topic }) {
   const { lesson } = topic
+  const diagram = exampleDiagram(topic.id)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [shown, setShown] = useState(false)
   const answered = lesson.check.filter((q) => q.id in answers).length
@@ -32,6 +34,7 @@ export function LessonPage({ topic }: { topic: Topic }) {
       ))}
       <section>
         <h2>{lesson.example.title}</h2>
+        {diagram && <Diagram boxes={diagram} />}
         <p>Read it and decide what it prints before you look.</p>
         {Object.entries(lesson.example.files).map(([name, code]) => <Code key={name} name={name} code={code} />)}
         {shown
