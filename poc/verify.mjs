@@ -4,6 +4,7 @@ import { readFile, readdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { judge } from './judge.js';
 
 const root = import.meta.dirname;
 const jdk = process.env.JDK8_HOME ?? '/usr/lib/jvm/java-8-openjdk-amd64';
@@ -29,7 +30,10 @@ async function loadCases() {
     const out = await mkdtemp(path.join(tmpdir(), 'poc-'));
     const javac = await sh(`${jdk}/bin/javac`, ['-d', out, ...files.map((f) => path.join(dir, f.name))]);
     const java = javac.code ? null : await sh(`${jdk}/bin/java`, ['-cp', out, 'Main'], { cwd: out, input: stdin, timeout: 3000 });
-    return { name, files, stdin, javac: javac.stderr, java };
+    const expected = java
+      ? { stdout: java.stdout, neverEnds: java.killed, fails: !java.killed && java.code !== 0 }
+      : { compileErrors: [...javac.stderr.matchAll(/(\w+\.java):(\d+): error: (.*)/g)].map((m) => `${m[1]}:${m[2]}: ${m[3]}`).join('\n') };
+    return { name, files, stdin, expected, realErr: java?.stderr };
   }));
 }
 
@@ -97,19 +101,13 @@ async function webkitBrowser() {
   };
 }
 
-function judge(test, result) {
-  if (!test.java) {
-    const real = [...test.javac.matchAll(/(\w+\.java):(\d+): error: (.*)/g)].map((m) => `${m[1]}:${m[2]}: ${m[3]}`);
-    const ours = result.diagnostics.filter((d) => d.severity === 'error').map((d) => `${d.fileName.replace(/^\//, '')}:${d.lineNumber}: ${d.message.split('\n')[0]}`);
-    return { pass: !result.run && real.join('\n') === ours.join('\n'), expected: real.join('\n'), actual: ours.join('\n') || result.message };
-  }
-  if (!result.run) return { pass: false, expected: test.java.stdout, actual: `[${result.stage}] ${result.message ?? ''} ${JSON.stringify(result.diagnostics)}` };
-  const { stdout, stderr, error, timedOut } = result.run;
-  const failedAsExpected = test.java.killed ? timedOut : (test.java.code !== 0) === !!(error || stderr);
-  const expected = test.java.killed ? test.java.stdout || stdout : test.java.stdout;
-  return { pass: stdout === expected && failedAsExpected, expected, actual: stdout, realErr: test.java.stderr, ourErr: [stderr, error].filter(Boolean).join('\n') };
+if (wanted[0] === '--expected') {
+  wanted.length = 0;
+  const cases = await loadCases();
+  await writeFile(path.join(root, 'checks.json'), JSON.stringify(cases.map(({ realErr, ...test }) => test), null, 1) + '\n');
+  console.log(`checks.json: ${cases.length} programs run on the real JDK 8`);
+  process.exit(0);
 }
-
 const only = process.env.BROWSER;
 const starters = [chromiumBrowser, webkitBrowser].filter((s) => !only || s.name.startsWith(only));
 const [cases, ...engines] = await Promise.all([loadCases(), ...starters.map((start) => start().catch((e) => ({ failed: e, name: start.name })))]);
@@ -123,7 +121,7 @@ await Promise.all(engines.map(async (browser) => {
     for (const test of cases) {
       const result = await browser.evaluate('return JSON.parse(JSON.stringify(await window.runner.run(arg.files, { stdin: arg.stdin })));', { files: test.files, stdin: test.stdin });
       if (process.env.DEBUG) console.log(version, test.name, JSON.stringify(result.run ?? result).slice(0, 300));
-      rows.push({ name: test.name, lastLine: result.run?.lastLine, jankMs: await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;'), compileMs: Math.round(result.compileMs), ...judge(test, result) });
+      rows.push({ name: test.name, lastLine: result.run?.lastLine, jankMs: await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;'), compileMs: Math.round(result.compileMs), realErr: test.realErr, ourErr: result.run?.stderr, ...judge(test.expected, result) });
     }
     await browser.evaluate('document.getElementById("run").click(); while (document.getElementById("run").disabled) await new Promise(r => setTimeout(r, 50));');
     if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, `${version.split(' ')[0]}.png`), await browser.screenshot());
