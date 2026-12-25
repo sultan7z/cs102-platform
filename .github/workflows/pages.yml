@@ -17,17 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 8
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Run every Java program on JDK 8
-        run: JDK8_HOME="$JAVA_HOME" npm run verify
+        run: JDK8_HOME="$JAVA_HOME_8_X64" npm run verify
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5

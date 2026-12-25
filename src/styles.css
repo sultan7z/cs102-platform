@@ -122,10 +122,10 @@ figure { margin: .75rem 0; }
 .code { margin-inline: -18px; background: var(--deep); border-block: 1px solid var(--line); }
 figcaption { padding: .45rem 18px 0; color: var(--soft); font: .82rem var(--mono); }
 .lines { padding: .6rem 0; }
-.line { display: flex; width: 100%; padding: 0 18px 0 0; border: 0; background: none; color: #dbe6e0; font: .82rem/1.6 var(--mono); text-align: left; tab-size: 4; }
+.line { display: flex; width: 100%; padding: 0 10px 0 0; border: 0; background: none; color: #dbe6e0; font: .78rem/1.65 var(--mono); text-align: left; tab-size: 4; }
 .line span { white-space: pre-wrap; }
 .line > span { flex: 1; padding-left: var(--hang); text-indent: calc(-1 * var(--hang)); overflow-wrap: anywhere; }
-.line i { flex: none; width: 2.3rem; padding-right: .7rem; color: #5f7d7b; font-style: normal; text-align: right; user-select: none; }
+.line i { flex: none; width: 2.1rem; padding-right: .6rem; color: #5f7d7b; font-style: normal; text-align: right; user-select: none; }
 button.line { min-height: 36px; align-items: center; }
 .line.active { background: #40263a; box-shadow: inset 3px 0 var(--pink); }
 .line.active i { color: var(--pink); }
