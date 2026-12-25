@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CheerpJ frame</title>
+<script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+<script type="module">
+  const base = '/app' + new URL('.', location.href).pathname;
+  const send = (message) => parent.postMessage(message, location.origin);
+  try {
+    await cheerpjInit({
+      version: 8,
+      status: 'none',
+      natives: { async Java_Launcher_emit(lib, stream, text) { send({ type: 'output', stream, text }); } },
+    });
+    const lib = await cheerpjRunLibrary(`${base}launcher.jar:${base}javac8.jar`);
+    const launcher = await lib.Launcher;
+    onmessage = async ({ data: { id, method, args } }) => {
+      try {
+        send({ id, value: await launcher[method](...args) });
+      } catch (e) {
+        send({ id, error: String((await e?.toString?.()) ?? e) });
+      }
+    };
+    send({ type: 'ready' });
+  } catch (e) {
+    send({ type: 'fatal', message: String(e?.message ?? e) });
+  }
+</script>
