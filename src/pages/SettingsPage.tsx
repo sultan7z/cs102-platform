@@ -40,7 +40,7 @@ export function SettingsPage() {
       </section>
       <section>
         <h2>Your progress</h2>
-        <p>{attempts.length} answers saved on this device only. Export a copy before you clear Safari data or change phones.</p>
+        <p>{attempts.length} answers saved on this device only. Export a copy before you clear browser data or change devices.</p>
         <button type="button" className="secondary" onClick={() => download(exportProgress())}>Export progress</button>
         <label className="secondary file">
           Import progress

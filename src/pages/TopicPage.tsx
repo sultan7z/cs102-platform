@@ -40,9 +40,11 @@ export function TopicPage({ topic }: { topic: Topic }) {
         <li><a href={`#/t/${topic.id}/lesson`}><span>Lesson<small>{topic.lesson.sections.length} short parts and a 3-question check</small></span><b className="ok">{state('lesson')}</b></a></li>
         <li><a href={`#/t/${topic.id}/question`}><span>Quiz<small>{allQuestions(topic).length} questions</small></span><b className="ok">{right > 0 && `${right}/${allQuestions(topic).length}`}</b></a></li>
       </ul>
-      {list('trace', 'Tracing', 'Predict the output before you see it.', topic.traces)}
-      {list('bug', 'Find the bug', 'Tap the line that is wrong.', topic.bugs)}
-      {list('problem', 'Write code', 'Your code runs against real tests.', topic.problems)}
+      <div className="lists">
+        {list('trace', 'Tracing', 'Predict the output before you see it.', topic.traces)}
+        {list('bug', 'Find the bug', 'Choose the line that is wrong.', topic.bugs)}
+        {list('problem', 'Write code', 'Your code runs against real tests.', topic.problems)}
+      </div>
     </>
   )
 }

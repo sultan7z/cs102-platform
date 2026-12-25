@@ -55,14 +55,16 @@ export function TracePage({ topic, id }: { topic: Topic; id: string }) {
   return (
     <>
       <header className="small"><h1>{trace.title}</h1><p>{LEVELS[trace.level]}</p></header>
-      {checked && (
-        <section>
-          <h2 className={correct ? 'good' : 'bad'}>{correct ? 'Every line is right' : 'Not the same as Java'}</h2>
-          <Comparison expected={output} given={given} />
-        </section>
-      )}
-      {files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} />)}
-      {!checked && <PredictBox value={given} onChange={setGiven} />}
+      <div className="duo">
+        {checked && (
+          <section>
+            <h2 className={correct ? 'good' : 'bad'}>{correct ? 'Every line is right' : 'Not the same as Java'}</h2>
+            <Comparison expected={output} given={given} />
+          </section>
+        )}
+        <div className="left">{files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} />)}</div>
+        {!checked && <PredictBox value={given} onChange={setGiven} />}
+      </div>
       <Dock back={`t/${topic.id}`}>
         {checked
           ? <button type="button" className="primary" onClick={() => setStep(0)}>See it step by step</button>

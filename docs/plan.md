@@ -18,3 +18,4 @@
 
 - Exam formats and coverage are not in the syllabus. Presets start from the topics scheduled before each date. Points are also an assumption: 1 for a question or bug, 2 for a trace, 4 for a code problem, with part marks for traces and tests passed.
 - Exceptions, file I/O and lambdas are labelled "confirm timing with instructor".
+- The layout is designed for a phone first. From 1024 px the tabs become a side bar. With a mouse, code pages show the task, the code and the result together. Tablets keep the phone editor, because their keyboard covers half the screen.

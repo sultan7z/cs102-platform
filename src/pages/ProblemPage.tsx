@@ -4,6 +4,8 @@ import { changed, fingerprint, passed, type Outcome } from '../java/check.ts'
 import { preload } from '../java/service.ts'
 import { problemFacts } from '../lib/content.ts'
 import { useDraft } from '../lib/drafts.ts'
+import { useDesk } from '../lib/media.ts'
+import { go } from '../lib/router.ts'
 import { addAttempt, useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
@@ -18,7 +20,9 @@ export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
   const problem = topic.problems[index]
   const following = topic.problems[index + 1]
   const [draft, update] = useDraft(`${topic.id}/${id}`, problem.starter)
+  const desk = useDesk()
   const [working, setWorking] = useState(false)
+  const [resets, setResets] = useState(0)
   const [solution, setSolution] = useState(false)
   const [resetting, setResetting] = useState(false)
   useEffect(() => preload(), [])
@@ -33,22 +37,11 @@ export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
   }
   const turn = (on: boolean) => { setWorking(on); window.scrollTo(0, 0) }
 
-  if (working) {
-    return (
-      <Workspace
-        files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={problemFacts(topic.id, id).tests}
-        suggestions={settings.suggestions} onBack={() => turn(false)} onOutcome={record}
-        header={<header className="small"><h1>{problem.title}</h1></header>}
-        next={solved ? <a className="primary" href={`#/t/${topic.id}${following ? `/problem/${following.id}` : ''}`}>{following ? 'Next problem' : 'Finish'}</a> : undefined}
-      />
-    )
-  }
-
-  return (
+  const task = (
     <>
       <header className="small"><h1>{problem.title}</h1><p>{LEVELS[problem.level]}{solved && ', solved'}</p></header>
       <Prose text={problem.prompt} />
-      <JavaStatus />
+      {!desk && <JavaStatus />}
       <section>
         <h2>What the tests check</h2>
         <ul className="plain">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
@@ -73,9 +66,27 @@ export function ProblemPage({ topic, id }: { topic: Topic; id: string }) {
       </section>
       <section>
         {resetting
-          ? <div className="notice"><p>Delete your code and start from the original file?</p><button type="button" className="secondary" onClick={() => setResetting(false)}>Keep my code</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false) }}>Delete it</button></div>
+          ? <div className="notice"><p>Delete your code and start from the original file?</p><button type="button" className="secondary" onClick={() => setResetting(false)}>Keep my code</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false); setResets(resets + 1) }}>Delete it</button></div>
           : changed(problem.starter, draft.files) && <button type="button" className="link" onClick={() => setResetting(true)}>Start over</button>}
       </section>
+    </>
+  )
+
+  if (working || desk) {
+    return (
+      <Workspace
+        key={resets}
+        files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={problemFacts(topic.id, id).tests}
+        suggestions={settings.suggestions} onBack={() => (desk ? go(`t/${topic.id}`) : turn(false))} onOutcome={record}
+        header={desk ? undefined : <header className="small"><h1>{problem.title}</h1></header>} task={task}
+        next={solved ? <a className="primary" href={`#/t/${topic.id}${following ? `/problem/${following.id}` : ''}`}>{following ? 'Next problem' : 'Finish'}</a> : undefined}
+      />
+    )
+  }
+
+  return (
+    <>
+      {task}
       <Dock back={`t/${topic.id}`}>
         <button type="button" className="primary" onClick={() => turn(true)}>{changed(problem.starter, draft.files) ? 'Continue your code' : 'Write code'}</button>
       </Dock>

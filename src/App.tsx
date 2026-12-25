@@ -60,20 +60,21 @@ function Screen({ route }: { route: string[] }) {
 
 export function App() {
   const route = useRoute()
-  const { ready, storageError } = useStore()
+  const { ready, storageError, exams } = useStore()
   const waiting = useUpdate()
   const path = route.join('/')
   useEffect(() => { window.scrollTo(0, 0) }, [path])
   if (!ready) return null
   const focused = (route[0] === 't' && route.length > 2) || (route[0] === 'exam' && route.length > 1)
+  const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)
   return (
     <>
+      {!inExam && <Tabs route={route} focused={focused} />}
       <main className={focused ? 'focused' : ''}>
         {storageError && <p className="notice" role="alert">Progress can't be saved on this device: {storageError}. Private browsing often causes this.</p>}
         {waiting && <p className="notice">A new version is ready. <button type="button" className="link" onClick={() => waiting.postMessage('activate')}>Update now</button></p>}
         <Screen key={path} route={route} />
       </main>
-      {!focused && <Tabs current={route[0] === 't' ? 'topics' : route[0] ?? ''} />}
     </>
   )
 }

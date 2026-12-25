@@ -45,7 +45,7 @@ export function Unavailable({ message }: { message?: string }) {
   return (
     <section className="notice">
       <h2>{offline ? 'Running Java needs a connection' : 'Java did not start'}</h2>
-      <p>{offline ? 'Your code is saved on this phone. Connect and run it again. Lessons, tracing and quizzes work offline.' : `Your code is saved. The browser reported: ${error ?? message}`}</p>
+      <p>{offline ? 'Your code is saved on this device. Connect and run it again. Lessons, tracing and quizzes work offline.' : `Your code is saved. The browser reported: ${error ?? message}`}</p>
       <button type="button" className="secondary" onClick={() => preload(true)}>Start Java again</button>
     </section>
   )

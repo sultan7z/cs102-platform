@@ -75,7 +75,7 @@ async function chromiumBrowser() {
 
 async function webkitBrowser() {
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const driver = spawn('xvfb-run', ['-a', 'dbus-run-session', '--', 'WebKitWebDriver', `--port=${port}`], { env: { ...process.env, WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', LIBGL_ALWAYS_SOFTWARE: '1' }, stdio: 'ignore', detached: true });
+  const driver = spawn('xvfb-run', ['-a', 'dbus-run-session', '--', 'WebKitWebDriver', `--port=${port}`], { env: { ...process.env, WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: 'softpipe' }, stdio: 'ignore', detached: true });
   const call = async (method, route, body) => {
     const res = await fetch(`http://127.0.0.1:${port}${route}`, { method, body: body && JSON.stringify(body) });
     const { value } = await res.json();

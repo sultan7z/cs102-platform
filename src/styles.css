@@ -13,6 +13,7 @@
   --head: 'Familjen Grotesk Variable', system-ui, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace;
   --dock: calc(64px + env(safe-area-inset-bottom));
+  --side: 0px;
   background: var(--ground);
   color: var(--ink);
   font: 1rem/1.55 system-ui, -apple-system, sans-serif;
@@ -67,6 +68,7 @@ section > h2 { margin-bottom: .6rem; }
 }
 .tabs a { flex: 1; display: grid; place-items: center; min-height: 50px; color: var(--soft); font: 600 .98rem var(--head); text-decoration: none; border-radius: 4px; }
 .tabs a[aria-current] { color: var(--pink); background: var(--ground); }
+.tabs.focused, .tabs ul, .brand, .exam-side { display: none; }
 .actions { justify-content: center; }
 .actions > * { flex: 1; max-width: 26rem; margin: 0; }
 .actions .back { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 4px; }
@@ -244,6 +246,93 @@ legend { padding: 0; font: 600 1.05rem var(--head); }
 .review summary::-webkit-details-marker { display: none; }
 .review summary b { flex: none; color: var(--wrong); font-variant-numeric: tabular-nums; }
 .review .full summary b { color: var(--right); }
+
+@media (pointer: fine) {
+  button.line { min-height: 1.9rem; }
+}
+
+@media (hover: hover) {
+  .primary:enabled:hover, a.primary:hover { background: #ffbdd6; }
+  .secondary:hover, .option:enabled:hover, .choice button:hover { border-color: var(--pink); }
+  .rows a:hover span:first-child, .bars a:hover span:first-child, .overview button:hover span:first-of-type, .tabs a:hover, .file-tabs button:hover { color: var(--pink); }
+  .rows a:hover small { color: var(--soft); }
+  a.uml:hover { border-color: var(--pink); }
+  button.line:not(.marked):hover { background: #14292d; }
+}
+
+/* Wide enough that the page no longer touches both edges. */
+@media (min-width: 48rem) {
+  .code, .editor, .suggest { margin-inline: 0; border: 1px solid var(--line); border-radius: 4px; }
+  .suggest { padding-inline: 1.5rem; }
+  .code { overflow: hidden; }
+  .line { font-size: .88rem; }
+  .file-tabs { margin-inline: 0; padding: 0; }
+  .actions > * { max-width: 18rem; }
+}
+
+@media (min-width: 64rem) {
+  :root:has(.tabs, .exam-side):not(:has(.bench)) { --side: 15.5rem; }
+  #root { padding-left: var(--side); }
+  main { padding-inline: 2.5rem; padding-top: 2.5rem; max-width: 49rem; }
+  .actions { left: var(--side); }
+  .exam-bar { margin: -2.5rem 0 1.5rem; padding: 0; background: var(--ground); }
+
+  .tabs, .tabs.focused { display: flex; inset: 0 auto 0 0; width: var(--side); flex-direction: column; gap: 2px; padding: 1.6rem .9rem; overflow-y: auto; border: 0; border-right: 1px solid var(--line); }
+  :root:has(.bench) .tabs { display: none; }
+  .brand { display: block; margin: 0 0 1.2rem; padding: 0 .75rem; font: 700 1.5rem var(--head); }
+  .tabs a { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .75rem; }
+  .tabs a[aria-current='page'] { background: none; }
+  .tabs ul { display: block; margin: 0 0 .5rem .75rem; border-left: 1px solid var(--line); }
+  .tabs li a { min-height: 36px; font: .92rem system-ui, sans-serif; }
+  .tabs li span { font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .tabs li a[aria-current] { background: var(--raised); color: var(--ink); border-radius: 0 4px 4px 0; }
+  .exam-side { display: block; position: fixed; inset: 0 auto 0 0; width: var(--side); padding: 1.2rem .9rem; overflow-y: auto; background: var(--deep); border-right: 1px solid var(--line); }
+  .exam-side .overview button { min-height: 44px; font-size: .9rem; }
+  .exam-side [aria-current] { color: var(--pink); }
+
+  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); column-gap: 3rem; }
+  main:has(.lists) { max-width: 78rem; }
+  .diagram { max-width: 40rem; }
+  .editor .cm-scroller { font-size: .94rem; }
+}
+
+@media (min-width: 80rem) {
+  main:has(.board), main:has(.duo), main:has(.stepper) { max-width: 78rem; }
+  .board { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5rem; align-items: start; }
+  .board > div > section:first-child { margin-top: .5rem; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
+  .duo > * { grid-column: 2; margin-top: 0; position: sticky; top: 2rem; }
+  .exam-bar ~ .duo > * { top: 5rem; }
+  .duo > .left { grid-column: 1; grid-row: 1 / span 2; }
+  .duo figure:first-child, .duo > div > h2:first-child, .duo > div > p:first-child { margin-top: 0; }
+  .stepper { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; column-gap: 2.5rem; height: calc(100dvh - var(--dock) - 3.5rem); }
+  .stepper header { grid-column: 1 / -1; }
+  .stepper .code { align-self: start; max-height: 100%; }
+  .stepper .panel { max-height: 100%; }
+}
+
+/* Task, code and result side by side. Only drawn when useDesk() is true. */
+main:has(.bench) { max-width: none; padding: 0; }
+.bench { display: flex; flex-direction: column; height: calc(100dvh - var(--dock)); }
+.bench > header { margin: 0; padding: .8rem 1.5rem; border-bottom: 1px solid var(--line); }
+.bench .exam-bar { margin: 0; padding: 0 1.5rem; background: var(--deep); }
+.panes { flex: 1; display: grid; min-height: 0; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.pane { min-height: 0; overflow: auto; padding: 1.4rem 1.5rem; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane section:first-child { margin-top: 0; }
+.pane.work { display: flex; flex-direction: column; padding: 0; background: var(--deep); }
+.pane.work > .file-tabs { flex: none; padding: 0 1rem; border-bottom: 1px solid var(--line); }
+.pane.work > .editor { flex: 1; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+.pane.work .cm-editor { height: 100%; }
+.pane.work > .predict { flex: none; margin: 0; padding: .8rem 1rem; border-top: 1px solid var(--line); background: var(--ground); }
+.pane.outcome h2 { margin-bottom: .5rem; }
+.panes.with-task { grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.6fr); }
+.with-task .task { grid-row: 1 / -1; }
+.with-task .outcome { border-top: 1px solid var(--line); }
+@media (min-width: 80rem) {
+  .panes.with-task { grid-template: minmax(0, 1fr) / minmax(17rem, 1fr) minmax(0, 1.7fr) minmax(20rem, 1.15fr); }
+  .with-task .outcome { border-top: 0; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .track span { transition: width .4s ease-out; }

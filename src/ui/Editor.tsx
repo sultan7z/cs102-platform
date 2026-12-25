@@ -6,6 +6,7 @@ import { EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirr
 import { Decoration, drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { classHighlighter } from '@lezer/highlight'
 import { useEffect, useRef, useState } from 'react'
+import { useTouch } from '../lib/media.ts'
 import { plainQuotes } from '../lib/text.ts'
 
 const KEYS = ['{', '}', '(', ')', ';', '"', '<', '>']
@@ -98,33 +99,41 @@ function KeyRow({ view }: { view: EditorView }) {
   )
 }
 
-interface Props { name: string; code: string; suggestions: boolean; errors?: number[]; focusLine?: number; onChange: (code: string) => void }
+interface Props { name: string; code: string; suggestions: boolean; errors: number[]; focus?: { line: number; n: number }; onChange: (code: string) => void }
 
-export default function Editor({ name, code, suggestions, errors, focusLine, onChange }: Props) {
+export default function Editor({ name, code, suggestions, errors, focus, onChange }: Props) {
+  const touch = useTouch()
   const host = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<EditorView>()
   const [focused, setFocused] = useState(false)
   const change = useRef(onChange)
   change.current = onChange
-  const first = useRef({ code, errors, focusLine })
+  const first = useRef(code)
 
   useEffect(() => {
     const listener = EditorView.updateListener.of((u) => {
       if (u.docChanged) change.current(u.state.doc.toString())
       if (u.focusChanged) setFocused(u.view.hasFocus)
     })
-    const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: first.current.code, extensions: [extensions(suggestions, `Code in ${name}`), listener] }) })
-    const { errors: marks = [], focusLine: line } = first.current
-    const target = line && line <= editor.state.doc.lines ? editor.state.doc.line(line).to : undefined
-    editor.dispatch({ effects: [setErrors.of(marks), ...(target === undefined ? [] : [EditorView.scrollIntoView(target, { y: 'center' })])], selection: target === undefined ? undefined : { anchor: target } })
+    const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: first.current, extensions: [extensions(suggestions, `Code in ${name}`), listener] }) })
     setView(editor)
     return () => editor.destroy()
   }, [name, suggestions])
 
+  const lines = errors.join()
+  useEffect(() => { view?.dispatch({ effects: setErrors.of(lines ? lines.split(',').map(Number) : []) }) }, [view, lines])
+
+  useEffect(() => {
+    if (!view || !focus || focus.line > view.state.doc.lines) return
+    const anchor = view.state.doc.line(focus.line).to
+    view.dispatch({ selection: { anchor }, effects: EditorView.scrollIntoView(anchor, { y: 'center' }) })
+    if (!touch) view.focus()
+  }, [view, focus?.n])
+
   return (
     <>
       <div ref={host} className="editor" dir="ltr" />
-      {view && focused && <KeyRow view={view} />}
+      {view && focused && touch && <KeyRow view={view} />}
     </>
   )
 }

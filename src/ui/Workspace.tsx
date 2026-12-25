@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { Files, Problem } from '../../content/types.ts'
 import { MAIN, runMain, runTests, type Outcome } from '../java/check.ts'
 import { preload, useJava } from '../java/service.ts'
+import { useDesk } from '../lib/media.ts'
 import { Dock } from './Layout.tsx'
 import { Loading, ResultView, type Place } from './Result.tsx'
 
@@ -23,24 +24,31 @@ interface Props {
   exam?: boolean
   onBack: () => void
   onOutcome?: (outcome: Outcome, files: Files, tests: boolean) => void
-  /** Shown in the dock instead of "Edit code" after a run. */
+  /** The way forward: after a run, or at any time in an exam. */
   next?: ReactNode
   header?: ReactNode
+  /** Shown beside the code on a computer. On a phone the task has its own screen. */
+  task?: ReactNode
 }
 
-export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, onOutcome, next, header }: Props) {
+/** A phone shows either the code or the result. A computer shows task, code and result together. */
+export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, onOutcome, next, header, task }: Props) {
+  const desk = useDesk()
   const names = Object.keys(files)
   const [file, setFile] = useState(names[0])
   const [doing, setDoing] = useState<string>()
   const [outcome, setOutcome] = useState<Outcome>()
+  const [runs, setRuns] = useState(0)
   const [showResult, setShowResult] = useState(false)
   const [place, setPlace] = useState<Place & { n: number }>()
   const [input, setInput] = useState(problem?.tests[0].stdin ?? '')
   useEffect(() => preload(), [])
+  const running = runs > 0 && !outcome
 
   const start = async (tests: boolean) => {
     setShowResult(true)
     setOutcome(undefined)
+    setRuns(runs + 1)
     window.scrollTo(0, 0)
     const sent = files
     const result = tests && problem && expected ? await runTests(sent, problem, expected, setDoing) : await runMain(sent, input, setDoing)
@@ -56,11 +64,12 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   }
   const back = () => { setPlace(undefined); setShowResult(false) }
 
-  if (showResult) {
+  const result = outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} /> : <Loading doing={doing ?? 'Compiling'} />
+  if (showResult && !desk) {
     return (
       <>
         {header}
-        {outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} /> : <Loading doing={doing ?? 'Compiling'} />}
+        {result}
         <Dock onBack={back} backLabel="Back to the code">
           <button type="button" className={next ? 'secondary' : 'primary'} disabled={!outcome} onClick={back}>Edit code</button>
           {next}
@@ -72,24 +81,47 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   const errors = outcome?.kind === 'compile' ? outcome.errors.filter((e) => e.file === file) : []
   const readsInput = Object.values(files).some((code) => /System\.in\b/.test(code))
   const hasMain = Object.values(files).some((code) => MAIN.test(code))
-  return (
+  const onward = desk && (outcome || exam) && next
+  const code = (
     <>
-      {header}
-      <JavaStatus />
-      {errors[0] && <p className="first-error"><b>Line {errors[0].line}</b> {errors[0].message.split('\n')[0]}</p>}
       {names.length > 1 && (
         <div className="file-tabs" role="tablist">
           {names.map((name) => <button key={name} type="button" role="tab" aria-selected={name === file} onClick={() => { setPlace(undefined); setFile(name) }}>{name}</button>)}
         </div>
       )}
       <Suspense fallback={<p className="fine">Opening the editor</p>}>
-        <Editor key={`${file} ${place?.n ?? 0}`} name={file} code={files[file]} suggestions={suggestions} errors={errors.map((e) => e.line)} focusLine={place?.file === file ? place.line : undefined} onChange={(code) => onFiles({ ...files, [file]: code })} />
+        <Editor key={file} name={file} code={files[file]} suggestions={suggestions} errors={errors.map((e) => e.line)} focus={place?.file === file ? place : undefined} onChange={(text) => onFiles({ ...files, [file]: text })} />
       </Suspense>
       {readsInput && <label className="predict">Keyboard input for main<textarea dir="ltr" rows={3} value={input} onChange={(e) => setInput(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>}
-      <Dock onBack={onBack} backLabel={problem || exam ? 'Back to the task' : 'Back'}>
-        {hasMain && <button type="button" className={problem ? 'secondary' : 'primary'} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
-        {problem && <button type="button" className="primary" onClick={() => void start(true)}>Run tests</button>}
-      </Dock>
+    </>
+  )
+  const dock = (
+    <Dock onBack={onBack} backLabel={exam && desk ? 'Previous question' : (problem || exam) && !desk ? 'Back to the task' : 'Back'}>
+      {hasMain && <button type="button" className={problem || onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
+      {problem && <button type="button" className={onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(true)}>Run tests</button>}
+      {onward}
+    </Dock>
+  )
+  if (desk) {
+    return (
+      <div className="bench">
+        {header}
+        <div className={`panes ${task ? 'with-task' : ''}`}>
+          {task && <div className="pane task">{task}</div>}
+          <div className="pane work">{code}</div>
+          <div className="pane outcome" key={runs}>{runs ? result : <><h2>Result</h2><p className="fine">{problem ? 'Run your code to see its output and the tests here.' : 'Run your code to see its output here.'}</p><JavaStatus /></>}</div>
+        </div>
+        {dock}
+      </div>
+    )
+  }
+  return (
+    <>
+      {header}
+      <JavaStatus />
+      {errors[0] && <p className="first-error"><b>Line {errors[0].line}</b> {errors[0].message.split('\n')[0]}</p>}
+      {code}
+      {dock}
     </>
   )
 }

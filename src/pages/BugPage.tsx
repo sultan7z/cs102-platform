@@ -14,14 +14,16 @@ export function BugPicker({ topic, id, mark, onMark }: { topic: Topic; id: strin
   const { expected, actual } = bugFacts(topic.id, id)
   const files = Object.entries(bug.files)
   return (
-    <>
-      <Prose text={bug.task} />
-      {bug.result === 'wrong output'
-        ? <Comparison expected={expected} given={actual} labels={['It prints', 'It should print']} />
-        : <><Output text={actual} label={bug.result === 'crashes' ? 'It crashes' : 'It does not compile'} /><Output text={expected} label="It should print" /></>}
-      <p><b>{onMark ? 'Tap the line with the bug.' : 'Your choice is marked.'}</b></p>
-      {files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} marked={mark?.file === name ? mark.line : undefined} onPick={onMark && ((line) => onMark({ file: name, line }))} />)}
-    </>
+    <div className="duo">
+      <div className="left">
+        <Prose text={bug.task} />
+        {bug.result === 'wrong output'
+          ? <Comparison expected={expected} given={actual} labels={['It prints', 'It should print']} />
+          : <><Output text={actual} label={bug.result === 'crashes' ? 'It crashes' : 'It does not compile'} /><Output text={expected} label="It should print" /></>}
+        <p><b>{onMark ? 'Choose the line with the bug.' : 'Your choice is marked.'}</b></p>
+      </div>
+      <div>{files.map(([name, code]) => <Code key={name} name={files.length > 1 ? name : undefined} code={code} marked={mark?.file === name ? mark.line : undefined} onPick={onMark && ((line) => onMark({ file: name, line }))} />)}</div>
+    </div>
   )
 }
 
@@ -44,12 +46,16 @@ export function BugPage({ topic, id }: { topic: Topic; id: string }) {
       <header className="small"><h1>{bug.title}</h1><p>{LEVELS[bug.level]}</p></header>
       {checked
         ? (
-          <>
-            <h2 className={correct ? 'good' : 'bad'}>{correct ? 'Found it' : `Not line ${mark!.line}. The bug is on line ${facts.line}`}</h2>
-            <Explain text={bug.why} />
-            <h2>Fixed</h2>
-            <Code name={facts.file} code={fixed} active={facts.line} />
-          </>
+          <div className="duo">
+            <div className="left">
+              <h2 className={correct ? 'good' : 'bad'}>{correct ? 'Found it' : `Not line ${mark!.line}. The bug is on line ${facts.line}`}</h2>
+              <Explain text={bug.why} />
+            </div>
+            <div>
+              <h2>Fixed</h2>
+              <Code name={facts.file} code={fixed} active={facts.line} />
+            </div>
+          </div>
         )
         : <BugPicker topic={topic} id={id} mark={mark} onMark={setMark} />}
       <Dock back={`t/${topic.id}`}>

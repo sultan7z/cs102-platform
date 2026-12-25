@@ -1,4 +1,8 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
+import { topics } from '../../content/index.ts'
+import { topicInfo } from '../lib/content.ts'
+import { topicProgress } from '../lib/progress.ts'
+import { useStore } from '../lib/store.ts'
 
 const TABS = [
   { path: '', label: 'Today' },
@@ -7,11 +11,26 @@ const TABS = [
   { path: 'settings', label: 'Settings' },
 ]
 
-export const Tabs = ({ current }: { current: string }) => (
-  <nav className="dock tabs" aria-label="Main">
-    {TABS.map((t) => <a key={t.path} href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}</a>)}
-  </nav>
-)
+/** Bottom tabs on a phone. On a wide screen the same links become a side bar that also lists the topics. */
+export function Tabs({ route, focused }: { route: string[]; focused: boolean }) {
+  const { attempts } = useStore()
+  const current = route[0] === 't' ? 'topics' : route[0] ?? ''
+  return (
+    <nav className={`dock tabs ${focused ? 'focused' : ''}`} aria-label="Main">
+      <p className="brand">CS102</p>
+      {TABS.map((t) => (
+        <Fragment key={t.path}>
+          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}</a>
+          {t.path === 'topics' && (
+            <ul>
+              {topics.map((topic) => <li key={topic.id}><a href={`#/t/${topic.id}`} aria-current={route[0] === 't' && route[1] === topic.id ? 'true' : undefined}>{topicInfo(topic.id).title}<span>{Math.round(topicProgress(topic, attempts).mastery * 100)}%</span></a></li>)}
+            </ul>
+          )}
+        </Fragment>
+      ))}
+    </nav>
+  )
+}
 
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
 

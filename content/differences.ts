@@ -40,8 +40,8 @@ export const differences: Difference[] = [
     id: 'files',
     when: ({ code }) => /\b(FileWriter|PrintWriter|FileReader|FileOutputStream|FileInputStream|new File)\b/.test(code),
     say: {
-      en: 'Files are written to a temporary space in the browser, not to your phone. Appending with `new FileWriter(name, true)` does not work correctly here, so test that in NetBeans.',
-      ar: 'تُكتب الملفات في مساحة مؤقتة داخل المتصفح وليس في جوالك. والإضافة باستخدام `new FileWriter(name, true)` لا تعمل هنا بشكل صحيح، لذلك جرّبها في NetBeans.',
+      en: 'Files are written to a temporary space in the browser, not to your device. Appending with `new FileWriter(name, true)` does not work correctly here, so test that in NetBeans.',
+      ar: 'تُكتب الملفات في مساحة مؤقتة داخل المتصفح وليس على جهازك. والإضافة باستخدام `new FileWriter(name, true)` لا تعمل هنا بشكل صحيح، لذلك جرّبها في NetBeans.',
     },
   },
 ]
