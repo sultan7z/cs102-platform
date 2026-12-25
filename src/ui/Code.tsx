@@ -1,3 +1,4 @@
+import { useT } from '../lib/i18n.tsx'
 import { classHighlighter, highlightCode } from '@lezer/highlight'
 import { parser } from '@lezer/java'
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
@@ -20,6 +21,7 @@ function highlight(code: string): ReactNode[][] {
 interface Props { code: string; name?: string; active?: number; marked?: number; onPick?: (line: number) => void }
 
 export function Code({ code, name, active, marked, onPick }: Props) {
+  const t = useT()
   const lines = useMemo(() => highlight(code), [code])
   const source = code.split('\n')
   const current = useRef<HTMLDivElement>(null)
@@ -27,7 +29,7 @@ export function Code({ code, name, active, marked, onPick }: Props) {
   return (
     <figure className="code" dir="ltr">
       {name && <figcaption>{name}</figcaption>}
-      <div className="lines" aria-label={name ? `Code in ${name}` : 'Code'} role="group">
+      <div className="lines" aria-label={name ? t('Code in {name}', { name }) : t('Code')} role="group">
           {lines.map((line, i) => {
             const n = i + 1
             const state = `${n === active ? ' active' : ''}${n === marked ? ' marked' : ''}`
@@ -42,9 +44,12 @@ export function Code({ code, name, active, marked, onPick }: Props) {
   )
 }
 
-export const Output = ({ text, label = 'Output' }: { text: string; label?: string }) => (
-  <figure className="output" dir="ltr">
-    <figcaption>{label}</figcaption>
-    <pre tabIndex={0}>{text || ' '}</pre>
-  </figure>
-)
+export function Output({ text, label }: { text: string; label?: string }) {
+  const t = useT()
+  return (
+    <figure className="output" dir="ltr">
+      <figcaption dir="auto">{label ?? t('Output')}</figcaption>
+      <pre tabIndex={0}>{text || ' '}</pre>
+    </figure>
+  )
+}

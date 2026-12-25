@@ -1,3 +1,4 @@
+import { useT } from '../lib/i18n.tsx'
 import type { ClassBox, Member } from '../../content/types.ts'
 
 const base = (type: string) => type.replace(/<.*/, '')
@@ -34,12 +35,13 @@ const parentOf = (box: ClassBox, boxes: ClassBox[]) =>
   [...box.extends, ...box.implements].map(base).find((p) => boxes.some((b) => base(b.name) === p))
 
 export function Diagram({ boxes, plain }: { boxes: ClassBox[]; plain?: boolean }) {
+  const t = useT()
   const missing = new Set(boxes.flatMap((b) => b.extends).filter((t) => !boxes.some((b) => base(b.name) === base(t))))
   const all = [...[...missing].map(library), ...boxes]
   return (
     <figure className="classes" dir="ltr">
       <ol>{all.filter((b) => !parentOf(b, all)).map((b) => <Family key={b.name} box={b} boxes={all} />)}</ol>
-      {!plain && <figcaption><a href="#/diagrams">How to read a class diagram</a></figcaption>}
+      {!plain && <figcaption dir="auto"><a href="#/diagrams">{t('How to read a class diagram')}</a></figcaption>}
     </figure>
   )
 }

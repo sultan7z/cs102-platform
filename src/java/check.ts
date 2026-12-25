@@ -13,13 +13,16 @@ export type Outcome =
 
 export const MAIN = /\bvoid\s+main\s*\(/
 
+/** Text for the student about what happens now. The numbers go into its placeholders. */
+export type OnStage = (text: string, vars?: Record<string, number>) => void
+
 const session = async (work: (java: JavaRunner) => Promise<Outcome>): Promise<Outcome> => {
   try { return await withJava(work) } catch (e) { return { kind: 'broken', message: e instanceof Error ? e.message : String(e) } }
 }
 
 const errorsIn = async (java: JavaRunner, files: Files) => (await java.compile(files)).filter((d) => d.error)
 
-export const runMain = (files: Files, stdin: string, onStage: (text: string) => void) => session(async (java) => {
+export const runMain = (files: Files, stdin: string, onStage: OnStage) => session(async (java) => {
   onStage('Compiling')
   const errors = await errorsIn(java, files)
   if (errors.length) return { kind: 'compile', errors }
@@ -28,14 +31,14 @@ export const runMain = (files: Files, stdin: string, onStage: (text: string) => 
   return { kind: 'main', run: await run(java, file.replace('.java', ''), stdin) }
 })
 
-export const runTests = (files: Files, problem: Problem, expected: string[], onStage: (text: string) => void) => session(async (java) => {
+export const runTests = (files: Files, problem: Problem, expected: string[], onStage: OnStage) => session(async (java) => {
   onStage('Compiling')
   const all = await errorsIn(java, { ...files, 'Tests.java': testsFile(problem.tests) })
   const own = all.filter((d) => d.file !== 'Tests.java')
   if (all.length) return { kind: 'compile', errors: own.length ? own : all }
   const tests: TestResult[] = []
   for (const [i, test] of problem.tests.entries()) {
-    onStage(`Running test ${i + 1} of ${problem.tests.length}`)
+    onStage('Running test {at} of {total}', { at: i + 1, total: problem.tests.length })
     const result = await run(java, `Test${i + 1}`, test.stdin)
     const pass = (result.end === 'ok' || result.end === 'exit') && !result.cut && compareOutput(expected[i], result.stdout).correct
     tests.push({ name: test.name, code: test.code, expected: expected[i], pass, run: result })

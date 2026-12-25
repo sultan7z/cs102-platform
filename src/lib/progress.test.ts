@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { assessments } from '../../content/course.ts'
 import { topics } from '../../content/index.ts'
 import { itemsOf } from './content.ts'
-import { compareOutput, daysUntil, nextAssessment, suggest, topicProgress } from './progress.ts'
+import { compareOutput, daysUntil, nextAssessment, READY, suggest, topicProgress } from './progress.ts'
 import type { Attempt } from './store.ts'
 
 const at = (iso: string) => Date.parse(iso)
@@ -46,4 +46,20 @@ describe('compareOutput', () => {
     expect(compareOutput('a\nb\n', 'a').lines[1]).toEqual({ want: 'b', got: undefined, same: false })
     expect(compareOutput('a\n', 'a\nb').correct).toBe(false)
   })
+})
+
+/**
+ * KNOWN PROBLEM, kept on purpose until Phase 2 (docs/mastery-engine.md).
+ * A topic counts as ready although the student never wrote code. When Phase 2 fixes this,
+ * these numbers must change, and this test must then demand the opposite.
+ */
+describe('progress without writing any code', () => {
+  const noCode = (topic: (typeof topics)[number]) => [done(topic.id, 'lesson'), ...itemsOf(topic).filter((i) => i.kind !== 'problem').map((i) => done(topic.id, i.item.id))]
+  it.each(topics.map((t) => [t.id, t] as const))('%s reaches 62.5% with zero problems solved', (_, topic) => {
+    const { mastery, parts } = topicProgress(topic, noCode(topic))
+    expect(parts.find((p) => p.kind === 'problem')?.done).toBe(0)
+    expect(mastery).toBeCloseTo(0.625)
+    expect(mastery).toBeGreaterThan(READY)
+  })
+  it('makes the app move on to the next topic', () => expect(suggest(topics.slice(0, 2), noCode(topics[0]))?.topic).toBe(topics[1].id))
 })

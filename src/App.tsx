@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { topicContent } from './lib/content.ts'
+import { setFocus, useFocus } from './lib/focus.ts'
+import { LanguageProvider, translator } from './lib/i18n.tsx'
+import { useMedia, useWide } from './lib/media.ts'
 import { useRoute } from './lib/router.ts'
-import { useStore } from './lib/store.ts'
+import { CODE_SIZE, useStore } from './lib/store.ts'
 import { BugPage } from './pages/BugPage.tsx'
 import { DiagramsPage } from './pages/DiagramsPage.tsx'
 import { ExamPage } from './pages/ExamPage.tsx'
@@ -20,7 +23,9 @@ import { TodayPage } from './pages/TodayPage.tsx'
 import { TopicPage } from './pages/TopicPage.tsx'
 import { TopicsPage } from './pages/TopicsPage.tsx'
 import { TracePage } from './pages/TracePage.tsx'
-import { Tabs } from './ui/Layout.tsx'
+import { Icon } from './ui/Icon.tsx'
+import { SideBar, Tabs, TopBar } from './ui/Shell.tsx'
+import { Shortcuts } from './ui/Shortcuts.tsx'
 
 function useUpdate() {
   const [waiting, setWaiting] = useState<ServiceWorker>()
@@ -45,7 +50,7 @@ function Screen({ route }: { route: string[] }) {
   if (section === 't') {
     const topic = topicContent(id)
     if (!topic) return <TopicsPage />
-    if (view === 'lesson') return <LessonPage topic={topic} />
+    if (view === 'lesson') return <LessonPage topic={topic} section={Number(item) || undefined} />
     if (view === 'question') return <QuizPage topic={topic} />
     if (view === 'trace' && topic.traces.some((t) => t.id === item)) return <TracePage key={item} topic={topic} id={item} />
     if (view === 'bug' && topic.bugs.some((b) => b.id === item)) return <BugPage key={item} topic={topic} id={item} />
@@ -67,23 +72,56 @@ function Screen({ route }: { route: string[] }) {
   return <TodayPage />
 }
 
+/** Theme, language and text size sit on the root element, so that dialogs and the page background follow them too. */
+function useAppearance() {
+  const { settings, ready } = useStore()
+  const systemDark = useMedia('(prefers-color-scheme: dark)')
+  const lang = settings.ui ?? 'en'
+  const theme = settings.theme ?? 'system'
+  useEffect(() => {
+    if (!ready) return
+    const root = document.documentElement
+    root.lang = lang
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr'
+    root.dataset.theme = theme
+    root.style.setProperty('--code-size', `${settings.codeSize ?? CODE_SIZE.default}px`)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bar').trim())
+  }, [ready, lang, theme, systemDark, settings.codeSize])
+  return lang
+}
+
 export function App() {
   const route = useRoute()
-  const { ready, storageError, exams } = useStore()
+  const { ready, storageError, exams, settings } = useStore()
   const waiting = useUpdate()
+  const wide = useWide()
+  const focus = useFocus()
+  const lang = useAppearance()
   const path = route.join('/')
-  useEffect(() => { window.scrollTo(0, 0) }, [path])
+  /** A link to one part of a lesson scrolls there by itself. */
+  useEffect(() => { const title = document.querySelector('main h1')?.textContent; document.title = title ? `${title} - JavaLab` : 'JavaLab' })
+  useEffect(() => { if (route[2] !== 'lesson' || !route[3]) window.scrollTo(0, 0) }, [path])
   if (!ready) return null
+  const t = translator(lang)
   const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1)
   const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)
+  const chrome = !inExam && !(focus && focused)
+  const layout = !chrome ? 'bare' : wide ? (settings.rail ? 'with-side rail' : 'with-side') : focused ? 'bare' : 'with-tabs'
   return (
-    <>
-      {!inExam && <Tabs route={route} focused={focused} />}
-      <main className={focused ? 'focused' : ''}>
-        {storageError && <p className="notice" role="alert">Progress can't be saved on this device: {storageError}. Private browsing often causes this.</p>}
-        {waiting && <p className="notice">A new version is ready. <button type="button" className="link" onClick={() => waiting.postMessage('activate')}>Update now</button></p>}
-        <Screen key={path} route={route} />
-      </main>
-    </>
+    <LanguageProvider value={lang}>
+      <div className={`app ${layout}`}>
+        <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('Skip to the content')}</a>
+        {chrome && wide && <SideBar route={route} />}
+        {chrome && (wide || !focused) && <TopBar route={route} />}
+        <main id="main" tabIndex={-1} className={focused ? 'focused' : ''}>
+          {storageError && <p className="notice" role="alert">{t("Progress can't be saved on this device: {error}. Private browsing often causes this.", { error: storageError })}</p>}
+          {waiting && <p className="notice update"><span>{t('A new version is ready. Your progress stays.')}</span><button type="button" className="secondary" onClick={() => waiting.postMessage('activate')}>{t('Update now')}</button></p>}
+          <Screen key={path} route={route} />
+        </main>
+        {chrome && !wide && !focused && <Tabs route={route} />}
+        {wide && focused && !inExam && focus && <button type="button" className="leave-focus" onClick={() => setFocus(false)}><Icon name="cross" />{t('Leave focus mode')}</button>}
+        {!inExam && <Shortcuts />}
+      </div>
+    </LanguageProvider>
   )
 }

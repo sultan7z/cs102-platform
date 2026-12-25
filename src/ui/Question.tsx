@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Question as Q } from '../../content/types.ts'
+import { useT } from '../lib/i18n.tsx'
 import { Code } from './Code.tsx'
 import { Explain, Rich } from './Explain.tsx'
 
@@ -17,20 +18,28 @@ export function shuffled(count: number, seed: number) {
 }
 
 export function Question({ question, seed, chosen, reveal, onChoose }: Props) {
+  const t = useT()
   const [fallback] = useState(() => Math.floor(Math.random() * 1e6))
   const order = useMemo(() => shuffled(question.options.length, seed ?? fallback), [question, seed, fallback])
+  const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled')]
+    all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus()
+    e.preventDefault()
+  }
   const outputs = question.proof === 'output'
   return (
     <section className="question">
-      <h3><Rich text={question.prompt} /></h3>
+      <h3 dir="ltr" lang="en"><Rich text={question.prompt} /></h3>
       {question.code && <Code code={question.code} />}
-      <div className="options" role="radiogroup" aria-label="Answers">
+      <div className="options" role="radiogroup" aria-label={t('Answers')} dir="ltr" lang="en" onKeyDown={move}>
         {order.map((option) => {
           const verdict = !reveal ? '' : option === question.answer ? ' right' : option === chosen ? ' wrong' : ''
           return (
             <button key={option} type="button" role="radio" aria-checked={chosen === option} disabled={reveal} className={`option${verdict}${outputs ? ' mono' : ''}`} onClick={() => onChoose(option)}>
               <span>{question.options[option]}</span>
-              {verdict && <b>{verdict === ' right' ? 'Correct' : 'Your answer'}</b>}
+              {verdict && <b>{verdict === ' right' ? t('Correct') : t('Your answer')}</b>}
             </button>
           )
         })}

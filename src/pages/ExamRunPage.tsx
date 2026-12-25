@@ -3,6 +3,7 @@ import { assessments } from '../../content/course.ts'
 import { preload } from '../java/service.ts'
 import { topicContent } from '../lib/content.ts'
 import { contentOf, endsAt, gradeItem, KINDS } from '../lib/exam.ts'
+import { LanguageProvider } from '../lib/i18n.tsx'
 import { useDesk } from '../lib/media.ts'
 import { addAttempt, getState, saveExam, type Exam, type ExamItem } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
@@ -45,7 +46,10 @@ function Timer({ exam }: { exam: Exam }) {
   return <time className={left < 120_000 ? 'low' : ''} role="timer">{clock(left)}</time>
 }
 
-export function ExamRunPage({ id }: { id: string }) {
+/** The real exam is in English, so everything here is English and left to right, also when the interface is Arabic. */
+export const ExamRunPage = ({ id }: { id: string }) => <LanguageProvider value="en"><div className="exam-run" dir="ltr" lang="en"><Run id={id} /></div></LanguageProvider>
+
+function Run({ id }: { id: string }) {
   const [exam, setExam] = useState(() => getState().exams.find((e) => e.id === id)!)
   const [at, setAt] = useState(0)
   const [overview, setOverview] = useState(false)
@@ -63,6 +67,7 @@ export function ExamRunPage({ id }: { id: string }) {
   const bar = (
     <div className="exam-bar">
       <Timer exam={exam} />
+      <span className="track" aria-hidden="true"><span style={{ width: `${((exam.items.length - open) / exam.items.length) * 100}%` }} /></span>
       <button type="button" onClick={() => { setOverview(!overview); window.scrollTo(0, 0) }}>{overview ? 'Close' : `${at + 1} of ${exam.items.length}`}</button>
     </div>
   )

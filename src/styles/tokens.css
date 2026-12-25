@@ -1,0 +1,95 @@
+/*
+ * Colours have jobs, not names of places:
+ *   act    something you can press
+ *   now    where you are, or what is due today (the line a debugger would run next)
+ *   done   right, finished, progress
+ *   wrong  wrong answers and errors
+ *   stop   an assessment (a breakpoint in the course)
+ *   chart  the two parts of a column; far enough apart for colour-blind readers
+ * Values are light first, then dark. The plain values before them are for browsers without light-dark().
+ */
+:root {
+  color-scheme: light dark;
+  --ground: #0c1119;
+  --surface: #121a26;
+  --raised: #1b2535;
+  --deep: #080c13;
+  --bar: #0a0e15;
+  --line: #263144;
+  --edge: #6b7a92;
+  --ink: #e8edf6;
+  --soft: #a3b0c5;
+  --act: #93b2ff;
+  --act-fill: #5b8cff;
+  --act-ink: #060d20;
+  --act-hover: #7ba2ff;
+  --now: #ffc24b;
+  --now-band: #2a2313;
+  --done: #3ddbb4;
+  --done-band: #0f2b28;
+  --wrong: #ff8f80;
+  --wrong-band: #351c20;
+  --stop: #ff7ba9;
+  --chart-right: #14b58d;
+  --chart-missed: #ea6250;
+  --code-ink: #dbe4f0;
+  --code-dim: #6f7f97;
+  --code-line: #101827;
+  --code-select: #2f4570;
+  --code-match: #264a43;
+  --keyword: #ff9dc0;
+  --type: #7fd0f0;
+  --string: #a9dd8c;
+  --number: #f5c47e;
+  --comment: #8496ad;
+  --definition: #f2e6b8;
+
+  --head: 'Familjen Grotesk Variable', system-ui, 'Segoe UI', sans-serif;
+  --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --code-size: 14px;
+  --control: 8px;
+  --panel: 12px;
+  --dock: calc(64px + env(safe-area-inset-bottom));
+  --side: 0px;
+  --top: 0px;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --ground: light-dark(#f1f4f9, #0c1119);
+    --surface: light-dark(#ffffff, #121a26);
+    --raised: light-dark(#e6ebf4, #1b2535);
+    --deep: light-dark(#fbfcff, #080c13);
+    --bar: light-dark(#f9fafd, #0a0e15);
+    --line: light-dark(#d2dae7, #263144);
+    --edge: light-dark(#75849b, #6b7a92);
+    --ink: light-dark(#111927, #e8edf6);
+    --soft: light-dark(#4d5b72, #a3b0c5);
+    --act: light-dark(#1d4ec2, #93b2ff);
+    --act-fill: light-dark(#2458d8, #5b8cff);
+    --act-ink: light-dark(#ffffff, #060d20);
+    --act-hover: light-dark(#1b47b3, #7ba2ff);
+    --now: light-dark(#9a5b00, #ffc24b);
+    --now-band: light-dark(#fff0cb, #2a2313);
+    --done: light-dark(#066a56, #3ddbb4);
+    --done-band: light-dark(#dcf5ee, #0f2b28);
+    --wrong: light-dark(#b02a1e, #ff8f80);
+    --wrong-band: light-dark(#fde6e2, #351c20);
+    --stop: light-dark(#bb2563, #ff7ba9);
+    --chart-right: light-dark(#009a72, #14b58d);
+    --chart-missed: light-dark(#a8231a, #ea6250);
+    --code-ink: light-dark(#1b2638, #dbe4f0);
+    --code-dim: light-dark(#66758c, #6f7f97);
+    --code-line: light-dark(#eef3fc, #101827);
+    --code-select: light-dark(#bcd0fb, #2f4570);
+    --code-match: light-dark(#c4ecdf, #264a43);
+    --keyword: light-dark(#a51c5b, #ff9dc0);
+    --type: light-dark(#0a6489, #7fd0f0);
+    --string: light-dark(#2c6a1c, #a9dd8c);
+    --number: light-dark(#8f4e00, #f5c47e);
+    --comment: light-dark(#5c6b80, #8496ad);
+    --definition: light-dark(#6a4a00, #f2e6b8);
+  }
+}
+[data-theme='dark'] { color-scheme: dark; }
+[data-theme='light'] { color-scheme: light; }

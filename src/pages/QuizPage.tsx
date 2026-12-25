@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Guide, Question as Q, Topic } from '../../content/types.ts'
 import { allQuestions, topicInfo } from '../lib/content.ts'
+import { useT } from '../lib/i18n.tsx'
 import { latest } from '../lib/progress.ts'
 import { addAttempt, getState } from '../lib/store.ts'
 import { Dock } from '../ui/Layout.tsx'
@@ -15,6 +16,7 @@ function order(topic: Topic, questions: Q[]) {
 
 /** The quiz of a topic, or the one that belongs to its guide. */
 export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
+  const t = useT()
   const all = guide?.quiz ?? allQuestions(topic)
   const back = `t/${topic.id}${guide ? '/guide' : ''}`
   const [questions, setQuestions] = useState(() => order(topic, all))
@@ -26,8 +28,8 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
   if (!question) {
     return (
       <>
-        <header><h1>{right} of {questions.length} correct</h1><p>{right === questions.length ? 'Every answer was right.' : 'The ones you missed come first next time.'}</p></header>
-        <Dock back={back}><button type="button" className="primary" onClick={restart}>Go again</button></Dock>
+        <header className="finish"><h1>{t('{at} of {total} correct', { at: right, total: questions.length })}</h1><p>{right === questions.length ? t('Every answer was right.') : t('The ones you missed come first next time.')}</p></header>
+        <Dock back={back}><button type="button" className="primary" onClick={restart}>{t('Go again')}</button></Dock>
       </>
     )
   }
@@ -39,10 +41,10 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
   }
   return (
     <>
-      <header className="small"><p>{guide?.title ?? `${topicInfo(topic.id).title} quiz,`} {at + 1} of {questions.length}</p></header>
+      <header className="quiz-head"><h1>{guide ? t(guide.title) : <><bdi lang="en">{topicInfo(topic.id).title}</bdi> <span>{t('Quiz')}</span></>}</h1><p>{t('{at} of {total}', { at: at + 1, total: questions.length })}</p><span className="track" aria-hidden="true"><span style={{ width: `${((at + (chosen === undefined ? 0 : 1)) / questions.length) * 100}%` }} /></span></header>
       <Question key={question.id} question={question} chosen={chosen} reveal={chosen !== undefined} onChoose={answer} />
       <Dock back={back}>
-        <button type="button" className="primary" disabled={chosen === undefined} onClick={() => { choose(undefined); setAt(at + 1); window.scrollTo(0, 0) }}>{at + 1 === questions.length ? 'See the result' : 'Next question'}</button>
+        <button type="button" className="primary" disabled={chosen === undefined} onClick={() => { choose(undefined); setAt(at + 1); window.scrollTo(0, 0) }}>{at + 1 === questions.length ? t('See the result') : t('Next question')}</button>
       </Dock>
     </>
   )

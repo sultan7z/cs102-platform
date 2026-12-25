@@ -1,0 +1,86 @@
+.java-status { display: flex; align-items: center; gap: .5rem; color: var(--soft); font-size: .88rem; }
+.java-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--now); }
+.java-status.ready::before { background: var(--done); }
+.java-status:is(.offline, .failed)::before { background: var(--wrong); }
+.task-text p { line-height: 1.6; }
+.hint { margin: .75rem 0; padding: .2rem 1rem .1rem; border-inline-start: 3px solid var(--now); background: var(--surface); }
+
+.editor { margin-inline: -18px; border-block: 1px solid var(--line); background: var(--deep); }
+.editor .cm-editor { min-height: 55dvh; color: var(--code-ink); }
+.editor .cm-focused { outline: none; }
+.editor .cm-scroller { font: var(--code-size)/1.65 var(--mono); }
+.editor .cm-content { padding: .6rem 0 6rem; caret-color: var(--act); }
+.editor .cm-line { padding: 0 10px 0 calc(4px + var(--hang)); text-indent: calc(-1 * var(--hang)); }
+.editor .cm-gutters { border: 0; background: none; color: var(--code-dim); font-size: .9em; }
+.editor .cm-lineNumbers .cm-gutterElement { min-width: 2.2rem; padding: 0 .5rem 0 0; }
+.editor .cm-activeLine { background: var(--code-line); }
+.editor .cm-activeLineGutter { background: none; color: var(--ink); }
+.editor .cm-cursor { border-left: 2px solid var(--act); }
+.editor .cm-editor .cm-selectionLayer .cm-selectionBackground, .editor .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground { background: var(--code-select); }
+.editor .cm-editor .cm-matchingBracket { background: var(--code-match); }
+.editor .cm-error { background: var(--wrong-band); box-shadow: inset 3px 0 var(--wrong); }
+.cm-editor .cm-tooltip { border: 1px solid var(--edge); background: var(--surface); color: var(--ink); }
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 36px; padding: .45rem .8rem; font: .9rem var(--mono); }
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--raised); color: var(--ink); }
+.keys { position: fixed; inset: auto 0 0; z-index: 9; display: flex; border-top: 1px solid var(--line); background: var(--raised); }
+.keys button { flex: 1; height: 48px; padding: 0; border: 0; border-right: 1px solid var(--line); background: none; font: 1.25rem var(--mono); }
+.keys button:active { background: var(--act-fill); color: var(--act-ink); }
+.keys button:last-child { border: 0; color: var(--soft); }
+.keys svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; vertical-align: middle; }
+.file-bar { display: flex; align-items: center; margin-inline: -18px; padding: 0 18px; }
+.file-tabs { flex: 1; display: flex; gap: 1.2rem; overflow-x: auto; }
+.file-tabs button { flex: none; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); font: .9rem var(--mono); }
+.file-tabs [aria-selected='true'] { border-color: var(--now); color: var(--ink); }
+.code-size { display: flex; }
+.first-error { padding: .6rem .9rem; border-radius: var(--control); background: var(--wrong-band); overflow-wrap: anywhere; }
+.first-error b { margin-right: .3rem; color: var(--wrong); }
+
+.loading ol { margin: 1rem 0; }
+.loading li { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); color: var(--soft); font-variant-numeric: tabular-nums; }
+.loading .now { color: var(--now); }
+.loading .done { color: var(--done); }
+.error-card { margin: 1rem 0 1.75rem; }
+.where { display: block; width: 100%; min-height: 50px; margin: .6rem 0; padding: .6rem .9rem; border: 0; border-radius: var(--control); background: var(--wrong-band); text-align: start; }
+.where code { display: block; margin-top: .25rem; color: var(--ink); text-align: left; }
+.raw { margin: .5rem 0; color: var(--wrong); font: .85rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tests > li { padding: .35rem 0; border-top: 1px solid var(--line); }
+.tests > li > p { display: flex; align-items: center; gap: .6rem; }
+.tests > li > p span { flex: 1; }
+.tests p .icon { width: 1.1rem; height: 1.1rem; stroke-width: 2.6; }
+.tests .pass :is(b, .icon) { color: var(--done); }
+.tests .fail :is(b, .icon) { color: var(--wrong); }
+.differences { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+
+@media (min-width: 40rem) {
+  .editor { margin-inline: 0; border: 1px solid var(--line); border-radius: var(--control); overflow: hidden; }
+  .file-bar { margin-inline: 0; padding: 0; }
+}
+
+/* Task, code and result side by side. Only drawn when useDesk() is true. */
+main:has(.bench) { max-width: none; padding: 0; }
+.app.bare main:has(.bench) { padding: 0; }
+.bench { display: flex; flex-direction: column; height: calc(100dvh - var(--dock) - var(--top)); }
+.bench > header { margin: 0; padding: .7rem 1.5rem; border-bottom: 1px solid var(--line); }
+.bench > header h1 { font-size: 1.2rem; }
+.bench > header p { margin: 0; }
+.bench .exam-bar { position: static; margin: 0; padding: 0 1.5rem; background: var(--bar); }
+.panes { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.pane { min-height: 0; margin: 0; overflow: auto; padding: 1.4rem 1.5rem; }
+.pane section { margin: 1.6rem 0; }
+.pane section:first-child { margin-top: 0; }
+.pane h2 { font-size: 1.1rem; }
+.pane .secondary { width: 100%; min-height: 44px; }
+.pane .code { margin-inline: 0; border: 1px solid var(--line); border-radius: var(--control); }
+.pane .line { font-size: .8rem; }
+.pane.work { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--deep); }
+.pane.work > .file-bar { flex: none; padding: 0 .5rem 0 1rem; border-bottom: 1px solid var(--line); }
+.pane.work > .fine { padding: 0 1rem; }
+.pane.work > .editor { flex: 1; min-height: 0; border: 0; border-radius: 0; }
+.pane.work .cm-editor { height: 100%; min-height: 0; }
+.pane.work > .predict { flex: none; margin: 0; padding: .8rem 1rem; border-top: 1px solid var(--line); background: var(--ground); }
+.splitter { position: relative; cursor: col-resize; touch-action: none; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.splitter::after { content: ''; position: absolute; inset: calc(50% - 18px) 2.500px; border-radius: 3px; background: var(--edge); opacity: .55; }
+.splitter:is(:hover, :focus-visible, :active)::after { background: var(--act); opacity: 1; }
+.splitter:focus-visible { outline: none; background: linear-gradient(var(--act), var(--act)) center / 2px 100% no-repeat; }
+/* Room for the button that ends focus mode. */
+.app:has(> .leave-focus) .pane.outcome { padding-top: 3.75rem; }

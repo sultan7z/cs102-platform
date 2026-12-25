@@ -6,6 +6,7 @@
   "scripts": {
     "browser": "vite build && node scripts/verify-browser.mjs",
     "dev": "vite",
+    "ui": "vite build && node scripts/verify-ui.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "record": "node scripts/verify-content.ts --write",

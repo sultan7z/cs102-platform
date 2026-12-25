@@ -1,41 +1,6 @@
-import { Fragment, type ReactNode } from 'react'
-import { topics } from '../../content/index.ts'
-import { topicInfo } from '../lib/content.ts'
-import { topicProgress } from '../lib/progress.ts'
-import { dueNow, notebook } from '../lib/review.ts'
-import { useStore } from '../lib/store.ts'
-
-const TABS = [
-  { path: '', label: 'Today' },
-  { path: 'topics', label: 'Topics' },
-  { path: 'review', label: 'Mistakes' },
-  { path: 'exam', label: 'Exam' },
-  { path: 'settings', label: 'Settings' },
-]
-
-/** Bottom tabs on a phone. On a wide screen the same links become a side bar that also lists the topics. */
-export function Tabs({ route, focused }: { route: string[]; focused: boolean }) {
-  const { attempts } = useStore()
-  const due = dueNow(notebook(attempts), Date.now()).length
-  const current = ['t', 'diagrams'].includes(route[0]) ? 'topics' : route[0] === 'project' ? '' : route[0] ?? ''
-  return (
-    <nav className={`dock tabs ${focused ? 'focused' : ''}`} aria-label="Main">
-      <p className="brand">CS102</p>
-      {TABS.map((t) => (
-        <Fragment key={t.path}>
-          <a href={`#/${t.path}`} aria-current={t.path === current ? 'page' : undefined}>{t.label}{t.path === 'review' && due > 0 && <b className="badge" aria-label={`${due} to review`}>{due}</b>}</a>
-          {t.path === 'topics' && (
-            <ul>
-              {topics.map((topic) => <li key={topic.id}><a href={`#/t/${topic.id}`} aria-current={route[0] === 't' && route[1] === topic.id ? 'true' : undefined}>{topicInfo(topic.id).title}<span>{Math.round(topicProgress(topic, attempts).mastery * 100)}%</span></a></li>)}
-            </ul>
-          )}
-        </Fragment>
-      ))}
-    </nav>
-  )
-}
-
-const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+import type { ReactNode } from 'react'
+import { useT } from '../lib/i18n.tsx'
+import { Icon } from './Icon.tsx'
 
 /** Replaces the way back and the way forward when an item is opened from the mistakes notebook. */
 export interface Flow { back: string; label: string; next: () => void; draft?: string }
@@ -47,14 +12,32 @@ export const Onward = ({ flow, href, label }: { flow?: Flow; href: string; label
 
 interface DockProps { back?: string; onBack?: () => void; backLabel?: string; children?: ReactNode }
 
-/** Bottom bar for focused screens: back on the left, the main action under the thumb. */
-export const Dock = ({ back, onBack, backLabel = 'Back', children }: DockProps) => (
-  <div className="dock actions">
-    {onBack
-      ? <button type="button" className="back" aria-label={backLabel} onClick={onBack}>{ARROW}</button>
-      : <a className="back" href={`#/${back}`} aria-label={backLabel}>{ARROW}</a>}
-    {children}
-  </div>
-)
+/** Bottom bar for focused screens: back first, the main action under the thumb. */
+export function Dock({ back, onBack, backLabel, children }: DockProps) {
+  const t = useT()
+  const name = backLabel ?? t('Back')
+  return (
+    <div className="dock actions">
+      {onBack
+        ? <button type="button" className="back" aria-label={name} title={name} onClick={onBack}><Icon name="back" /></button>
+        : <a className="back" href={`#/${back}`} aria-label={name} title={name}><Icon name="back" /></a>}
+      {children}
+    </div>
+  )
+}
 
-export const LEVELS = { easy: 'Easy', medium: 'Medium', exam: 'Exam level' }
+/** English course material keeps its direction inside the Arabic interface. */
+export const English = ({ children, className }: { children: ReactNode; className?: string }) => <div className={className} dir="ltr" lang="en">{children}</div>
+
+interface HeadProps { title: string; note?: string; at?: number; total?: number }
+
+/** Title of one exercise, with its place among the others of its kind. */
+export const ItemHead = ({ title, note, at, total }: HeadProps) => {
+  const t = useT()
+  return (
+    <header className="small">
+      <h1 dir="ltr" lang="en">{title}</h1>
+      <p>{note}{at !== undefined && total !== undefined && <span className="place">{t('{at} of {total}', { at, total })}</span>}</p>
+    </header>
+  )
+}

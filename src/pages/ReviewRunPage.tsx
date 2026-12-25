@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { topicContent, topicInfo, type Item } from '../lib/content.ts'
+import { useT } from '../lib/i18n.tsx'
 import { go } from '../lib/router.ts'
 import { dueNow, notebook } from '../lib/review.ts'
 import { addAttempt, getState } from '../lib/store.ts'
@@ -18,7 +19,7 @@ function QuestionReview({ content, flow }: { content: Extract<Item, { kind: 'que
   }
   return (
     <>
-      <header className="small"><p>{topicInfo(topic).title}</p></header>
+      <header className="small"><p><bdi lang="en">{topicInfo(topic).title}</bdi></p></header>
       <Question question={question} chosen={chosen} reveal={chosen !== undefined} onChoose={answer} />
       <Dock back={flow.back}><button type="button" className="primary" disabled={chosen === undefined} onClick={flow.next}>{flow.label}</button></Dock>
     </>
@@ -27,6 +28,7 @@ function QuestionReview({ content, flow }: { content: Extract<Item, { kind: 'que
 
 /** Goes through the items that were due when the page opened, or through one item from the list. */
 export function ReviewRunPage({ path }: { path: string }) {
+  const t = useT()
   const [queue] = useState(() => {
     const all = notebook(getState().attempts)
     const solved = new Set(getState().attempts.filter((a) => a.correct).map((a) => `${a.topic}/${a.kind}/${a.item}`))
@@ -39,8 +41,8 @@ export function ReviewRunPage({ path }: { path: string }) {
   if (!review) {
     return (
       <>
-        <header><h1>{queue.length ? 'Review done' : 'Nothing to review'}</h1><p>{queue.length > 0 && 'What you got right comes back later. What you got wrong comes back tomorrow.'}</p></header>
-        <Dock back="review"><a className="primary" href="#/">Back to today</a></Dock>
+        <header><h1>{queue.length ? t('Review done') : t('Nothing to review')}</h1><p>{queue.length > 0 && t('What you got right comes back later. What you got wrong comes back tomorrow.')}</p></header>
+        <Dock back="review"><a className="primary" href="#/">{t('Back to Today')}</a></Dock>
       </>
     )
   }
@@ -48,7 +50,7 @@ export function ReviewRunPage({ path }: { path: string }) {
   const last = at + 1 === queue.length
   const flow: Flow = {
     back: 'review',
-    label: last ? 'Finish' : `Next, ${at + 2} of ${queue.length}`,
+    label: last ? t('Finish') : t('Next, {at} of {total}', { at: at + 2, total: queue.length }),
     next: () => { if (path === 'today') setAt(at + 1); else go('review'); window.scrollTo(0, 0) },
     draft,
   }

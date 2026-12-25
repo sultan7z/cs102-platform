@@ -4,18 +4,21 @@ import { changed, fingerprint, passed, type Outcome } from '../java/check.ts'
 import { preload } from '../java/service.ts'
 import { problemFacts } from '../lib/content.ts'
 import { useDraft } from '../lib/drafts.ts'
+import { useT } from '../lib/i18n.tsx'
+import { LEVELS } from '../lib/links.ts'
 import { useDesk } from '../lib/media.ts'
 import { go } from '../lib/router.ts'
 import { addAttempt, useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
+import { Dock, English, ItemHead, Onward, type Flow } from '../ui/Layout.tsx'
 import { JavaStatus, Workspace } from '../ui/Workspace.tsx'
 
 const VERSIONS_BEFORE_SOLUTION = 2
 
 export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flow?: Flow }) {
+  const t = useT()
   const { attempts, settings } = useStore()
   const index = topic.problems.findIndex((p) => p.id === id)
   const problem = topic.problems[index]
@@ -42,24 +45,24 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
 
   const task = (
     <>
-      <header className="small"><h1>{problem.title}</h1><p>{LEVELS[problem.level]}{solved && ', solved'}</p></header>
-      <Prose text={problem.prompt} />
+      <ItemHead title={problem.title} note={solved ? `${t(LEVELS[problem.level])}${t.comma}${t('solved')}` : t(LEVELS[problem.level])} at={index + 1} total={topic.problems.length} />
+      <English className="task-text"><Prose text={problem.prompt} /></English>
       {!desk && <JavaStatus />}
       <section>
-        <h2>What the tests check</h2>
-        <ul className="plain">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
+        <h2>{t('What the tests check')}</h2>
+        <ul className="plain" dir="ltr" lang="en">{problem.tests.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
       </section>
       <section>
-        <h2>Hints</h2>
-        {problem.hints.slice(0, draft.hints).map((h, i) => <Explain key={i} text={h} />)}
+        <h2>{t('Hints')}</h2>
+        {problem.hints.slice(0, draft.hints).map((h, i) => <div key={i} className="hint"><Explain text={h} /></div>)}
         {draft.hints < problem.hints.length
-          ? <button type="button" className="secondary" onClick={() => update({ hints: draft.hints + 1 })}>Show hint {draft.hints + 1} of {problem.hints.length}</button>
-          : <p className="fine">No more hints.</p>}
+          ? <button type="button" className="secondary" onClick={() => update({ hints: draft.hints + 1 })}>{t('Show hint {at} of {total}', { at: draft.hints + 1, total: problem.hints.length })}</button>
+          : <p className="fine">{t('No more hints.')}</p>}
       </section>
       <section>
-        <h2>Solution</h2>
-        {!open && <p>Locked. Run {VERSIONS_BEFORE_SOLUTION} different versions of your own code first. You have run {draft.tried.length}.</p>}
-        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); if (!draft.seen) update({ seen: Date.now() }) }}>Show the solution</button>}
+        <h2>{t('Solution')}</h2>
+        {!open && <p>{t('Locked. Run {n} different versions of your own code first. You have run {done}.', { n: VERSIONS_BEFORE_SOLUTION, done: draft.tried.length })}</p>}
+        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); if (!draft.seen) update({ seen: Date.now() }) }}>{t('Show the solution')}</button>}
         {open && solution && (
           <>
             {facts.diagram && <Diagram boxes={facts.diagram} />}
@@ -70,8 +73,8 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
       </section>
       <section>
         {resetting
-          ? <div className="notice"><p>Delete your code and start from the original file?</p><button type="button" className="secondary" onClick={() => setResetting(false)}>Keep my code</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false); setResets(resets + 1) }}>Delete it</button></div>
-          : changed(problem.starter, draft.files) && <button type="button" className="link" onClick={() => setResetting(true)}>Start over</button>}
+          ? <div className="notice"><p>{t('Delete your code and start from the original file?')}</p><button type="button" className="secondary" onClick={() => setResetting(false)}>{t('Keep my code')}</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false); setResets(resets + 1) }}>{t('Delete it')}</button></div>
+          : changed(problem.starter, draft.files) && <button type="button" className="link" onClick={() => setResetting(true)}>{t('Start over')}</button>}
       </section>
     </>
   )
@@ -82,8 +85,8 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
         key={resets}
         files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={facts.tests}
         suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} onOutcome={record}
-        header={desk ? undefined : <header className="small"><h1>{problem.title}</h1></header>} task={task}
-        next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? 'Next problem' : 'Finish'} /> : undefined}
+        header={desk ? undefined : <header className="small"><h1 dir="ltr" lang="en">{problem.title}</h1></header>} task={task}
+        next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? t('Next problem') : t('Finish')} /> : undefined}
       />
     )
   }
@@ -92,7 +95,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
     <>
       {task}
       <Dock back={back}>
-        <button type="button" className="primary" onClick={() => turn(true)}>{changed(problem.starter, draft.files) ? 'Continue your code' : 'Write code'}</button>
+        <button type="button" className="primary" onClick={() => turn(true)}>{changed(problem.starter, draft.files) ? t('Continue your code') : t('Write code')}</button>
       </Dock>
     </>
   )

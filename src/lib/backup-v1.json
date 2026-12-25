@@ -1,0 +1,852 @@
+{
+ "format": "cs102-progress",
+ "version": 1,
+ "savedAt": "2026-12-28T07:00:00.223Z",
+ "attempts": [
+  {
+   "at": 1797318180016,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "c1",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797318446788,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "c2",
+   "correct": false,
+   "given": "3"
+  },
+  {
+   "at": 1797318686788,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "c2",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1797319026602,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "c3",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797319026602,
+   "kind": "lesson",
+   "topic": "cs101-review",
+   "item": "lesson",
+   "correct": true
+  },
+  {
+   "at": 1797319432218,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q1",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797319775073,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q2",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1797320145847,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q3",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797320398449,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q4",
+   "correct": true,
+   "given": "0"
+  },
+  {
+   "at": 1797407190819,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q5",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797407386985,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q6",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797407707354,
+   "kind": "question",
+   "topic": "cs101-review",
+   "item": "q7",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1797408129577,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t1",
+   "correct": false,
+   "given": "0"
+  },
+  {
+   "at": 1797408369577,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t1",
+   "correct": true,
+   "given": "3.0\n3.5\n1\n"
+  },
+  {
+   "at": 1797408826527,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t2",
+   "correct": true,
+   "given": "1 1\n3 4\n5 9\nend 9\n"
+  },
+  {
+   "at": 1797409199653,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t3",
+   "correct": true,
+   "given": "5\n10\n10 6\n"
+  },
+  {
+   "at": 1797409653252,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t4",
+   "correct": true,
+   "given": "true\nfalse\ntrue\ncs102! cs102\n7\n"
+  },
+  {
+   "at": 1797496344926,
+   "kind": "trace",
+   "topic": "cs101-review",
+   "item": "t5",
+   "correct": true,
+   "given": "f4\ng3\nf2\ng1\nf0\n12\n"
+  },
+  {
+   "at": 1797496776077,
+   "kind": "bug",
+   "topic": "cs101-review",
+   "item": "b1",
+   "correct": true,
+   "given": "Main.java:7"
+  },
+  {
+   "at": 1797497001849,
+   "kind": "bug",
+   "topic": "cs101-review",
+   "item": "b2",
+   "correct": true,
+   "given": "Main.java:4"
+  },
+  {
+   "at": 1797497310390,
+   "kind": "bug",
+   "topic": "cs101-review",
+   "item": "b3",
+   "correct": true,
+   "given": "Main.java:4"
+  },
+  {
+   "at": 1797497771569,
+   "kind": "bug",
+   "topic": "cs101-review",
+   "item": "b4",
+   "correct": true,
+   "given": "Main.java:5"
+  },
+  {
+   "at": 1797498170350,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p1",
+   "correct": true
+  },
+  {
+   "at": 1797498518539,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p2",
+   "correct": true
+  },
+  {
+   "at": 1797585371230,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p3",
+   "correct": false
+  },
+  {
+   "at": 1797585828535,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p4",
+   "correct": true
+  },
+  {
+   "at": 1797586093613,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p5",
+   "correct": true
+  },
+  {
+   "at": 1797586433111,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p6",
+   "correct": true
+  },
+  {
+   "at": 1797586750462,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p7",
+   "correct": true
+  },
+  {
+   "at": 1797587085335,
+   "kind": "problem",
+   "topic": "cs101-review",
+   "item": "p8",
+   "correct": true
+  },
+  {
+   "at": 1797663899017,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "c1",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797664154353,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "c2",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1797664439529,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "c3",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797664439529,
+   "kind": "lesson",
+   "topic": "arrays-2d",
+   "item": "lesson",
+   "correct": true
+  },
+  {
+   "at": 1797664736959,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q1",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797665180226,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q2",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1797665420226,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q2",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797665623545,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q3",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1797665849617,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q4",
+   "correct": false,
+   "given": "1"
+  },
+  {
+   "at": 1797666089617,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q4",
+   "correct": true,
+   "given": "0"
+  },
+  {
+   "at": 1797752735618,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q5",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797752958894,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q6",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797753316769,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q7",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1797753556769,
+   "kind": "question",
+   "topic": "arrays-2d",
+   "item": "q7",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1797754002138,
+   "kind": "trace",
+   "topic": "arrays-2d",
+   "item": "t1",
+   "correct": true,
+   "given": "0:4\n1:6\n3\n"
+  },
+  {
+   "at": 1797754447705,
+   "kind": "trace",
+   "topic": "arrays-2d",
+   "item": "t2",
+   "correct": true,
+   "given": "1| 0 \n2| 0 10 \n3| 0 0 20 \n"
+  },
+  {
+   "at": 1797754856043,
+   "kind": "trace",
+   "topic": "arrays-2d",
+   "item": "t3",
+   "correct": true,
+   "given": "3x2\n3 4\n1\n"
+  },
+  {
+   "at": 1797755039189,
+   "kind": "trace",
+   "topic": "arrays-2d",
+   "item": "t4",
+   "correct": false,
+   "given": "0"
+  },
+  {
+   "at": 1797841619664,
+   "kind": "trace",
+   "topic": "arrays-2d",
+   "item": "t5",
+   "correct": true,
+   "given": "2,1\n5\nnone\n8\n"
+  },
+  {
+   "at": 1797841869077,
+   "kind": "bug",
+   "topic": "arrays-2d",
+   "item": "b1",
+   "correct": true,
+   "given": "Main.java:4"
+  },
+  {
+   "at": 1797842195885,
+   "kind": "bug",
+   "topic": "arrays-2d",
+   "item": "b2",
+   "correct": true,
+   "given": "Main.java:5"
+  },
+  {
+   "at": 1797842447300,
+   "kind": "bug",
+   "topic": "arrays-2d",
+   "item": "b3",
+   "correct": true,
+   "given": "Main.java:3"
+  },
+  {
+   "at": 1797842697849,
+   "kind": "bug",
+   "topic": "arrays-2d",
+   "item": "b4",
+   "correct": true,
+   "given": "Main.java:3"
+  },
+  {
+   "at": 1797843146132,
+   "kind": "problem",
+   "topic": "arrays-2d",
+   "item": "p1",
+   "correct": false
+  },
+  {
+   "at": 1797843386132,
+   "kind": "problem",
+   "topic": "arrays-2d",
+   "item": "p1",
+   "correct": true
+  },
+  {
+   "at": 1797843757211,
+   "kind": "problem",
+   "topic": "arrays-2d",
+   "item": "p2",
+   "correct": true
+  },
+  {
+   "at": 1797930393652,
+   "kind": "problem",
+   "topic": "arrays-2d",
+   "item": "p3",
+   "correct": true
+  },
+  {
+   "at": 1798095859881,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "c1",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1798096209205,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "c2",
+   "correct": false,
+   "given": "3"
+  },
+  {
+   "at": 1798096449205,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "c2",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1798096839416,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "c3",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1798096839416,
+   "kind": "lesson",
+   "topic": "class-design-1",
+   "item": "lesson",
+   "correct": true
+  },
+  {
+   "at": 1798097168872,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q1",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1798097624581,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q2",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1798097864581,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q2",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798098312487,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q3",
+   "correct": false,
+   "given": "2"
+  },
+  {
+   "at": 1798098552487,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q3",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798098990898,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q4",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798185857185,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q5",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798186163065,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q6",
+   "correct": false,
+   "given": "3"
+  },
+  {
+   "at": 1798186403065,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q6",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1798186847730,
+   "kind": "question",
+   "topic": "class-design-1",
+   "item": "q7",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798187098154,
+   "kind": "trace",
+   "topic": "class-design-1",
+   "item": "t1",
+   "correct": true,
+   "given": "small water\nwas water\nwater tea\n550\n"
+  },
+  {
+   "at": 1798187544250,
+   "kind": "trace",
+   "topic": "class-design-1",
+   "item": "t2",
+   "correct": true,
+   "given": "70 50\n40 80\n80\n"
+  },
+  {
+   "at": 1798187829681,
+   "kind": "trace",
+   "topic": "class-design-1",
+   "item": "t3",
+   "correct": true,
+   "given": "now code\n10\nnull\n"
+  },
+  {
+   "at": 1798188230149,
+   "kind": "trace",
+   "topic": "class-design-1",
+   "item": "t4",
+   "correct": true,
+   "given": "5 11\n16 11\n32 11\n"
+  },
+  {
+   "at": 1798355197560,
+   "kind": "question",
+   "topic": "class-design-2",
+   "item": "c1",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798355437148,
+   "kind": "question",
+   "topic": "class-design-2",
+   "item": "c2",
+   "correct": true,
+   "given": "2"
+  },
+  {
+   "at": 1798355912792,
+   "kind": "question",
+   "topic": "class-design-2",
+   "item": "c3",
+   "correct": true,
+   "given": "1"
+  },
+  {
+   "at": 1798355912792,
+   "kind": "lesson",
+   "topic": "class-design-2",
+   "item": "lesson",
+   "correct": true
+  },
+  {
+   "at": 1798356282514,
+   "kind": "question",
+   "topic": "class-design-2",
+   "item": "q1",
+   "correct": true,
+   "given": "1"
+  }
+ ],
+ "drafts": [
+  {
+   "id": "cs101-review/p1",
+   "files": {
+    "Main.java": "public class Main {\n    static double average(int a, int b) {\n        return (a + b) / 2.0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(average(7, 8));\n    }\n}\n"
+   },
+   "hints": 0,
+   "tried": [
+    "a1"
+   ]
+  },
+  {
+   "id": "cs101-review/p2",
+   "files": {
+    "Main.java": "public class Main {\n    static int count(String text, char c) {\n        int found = 0;\n        for (int i = 0; i < text.length(); i++) {\n            if (text.charAt(i) == c) {\n                found++;\n            }\n        }\n        return found;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(count(\"banana\", 'a'));\n    }\n}\n"
+   },
+   "hints": 1,
+   "tried": [
+    "a1"
+   ]
+  },
+  {
+   "id": "cs101-review/p3",
+   "files": {
+    "Main.java": "public class Main {\n    static int largest(int[] data) {\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(largest(new int[] {4, 9, 2}));\n    }\n}\n"
+   },
+   "hints": 1,
+   "tried": [
+    "a1",
+    "b2"
+   ]
+  },
+  {
+   "id": "cs101-review/p4",
+   "files": {
+    "Main.java": "public class Main {\n    static int digitSum(int n) {\n        int rest = Math.abs(n);\n        int sum = 0;\n        while (rest > 0) {\n            sum += rest % 10;\n            rest /= 10;\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(digitSum(472));\n    }\n}\n"
+   },
+   "hints": 0,
+   "tried": [
+    "a1"
+   ]
+  },
+  {
+   "id": "cs101-review/p5",
+   "files": {
+    "Main.java": "public class Main {\n    static boolean isPalindrome(String text) {\n        String clean = text.replace(\" \", \"\").toLowerCase();\n        int left = 0;\n        int right = clean.length() - 1;\n        while (left < right) {\n            if (clean.charAt(left) != clean.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(isPalindrome(\"Never odd or even\"));\n    }\n}\n"
+   },
+   "hints": 1,
+   "tried": [
+    "a1"
+   ]
+  },
+  {
+   "id": "cs101-review/p6",
+   "files": {
+    "Main.java": "import java.util.Arrays;\n\npublic class Main {\n    static void shift(int[] data) {\n        if (data.length == 0) {\n            return;\n        }\n        int last = data[data.length - 1];\n        for (int i = data.length - 1; i > 0; i--) {\n            data[i] = data[i - 1];\n        }\n        data[0] = last;\n    }\n\n    public static void main(String[] args) {\n        int[] data = {1, 2, 3, 4};\n        shift(data);\n        System.out.println(Arrays.toString(data));\n    }\n}\n"
+   },
+   "hints": 0,
+   "tried": [
+    "a1"
+   ],
+   "seen": 1797586434111
+  },
+  {
+   "id": "cs101-review/p7",
+   "files": {
+    "Main.java": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int count = 0;\n        int sum = 0;\n        int highest = 0;\n        int mark = in.nextInt();\n        while (mark != -1) {\n            if (count == 0 || mark > highest) {\n                highest = mark;\n            }\n            count++;\n            sum += mark;\n            mark = in.nextInt();\n        }\n        if (count == 0) {\n            System.out.println(\"No marks\");\n            return;\n        }\n        double average = (double) sum / count;\n        System.out.println(\"Count: \" + count);\n        System.out.println(String.format(\"Average: %.2f\", average));\n        System.out.println(\"Highest: \" + highest);\n    }\n}\n"
+   },
+   "hints": 1,
+   "tried": [
+    "a1"
+   ]
+  },
+  {
+   "id": "cs101-review/p8",
+   "files": {
+    "Main.java": "public class Main {\n    static String compress(String text) {\n        String result = \"\";\n        int i = 0;\n        while (i < text.length()) {\n            char c = text.charAt(i);\n            int size = 0;\n            while (i < text.length() && text.charAt(i) == c) {\n                size++;\n                i++;\n            }\n            result += c + \"\" + size;\n        }\n        return result;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(compress(\"aaabcc\"));\n    }\n}\n"
+   },
+   "hints": 2,
+   "tried": [
+    "a1"
+   ],
+   "seen": 1797587086335
+  },
+  {
+   "id": "arrays-2d/p1",
+   "files": {
+    "Main.java": "public class Main {\n    static int total(int[][] t) {\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        int[][] t = {{1, 2, 3}, {4, 5, 6}};\n        System.out.println(total(t));\n    }\n}\n"
+   },
+   "hints": 0,
+   "tried": [
+    "a1",
+    "b2"
+   ],
+   "seen": 1797843387132
+  },
+  {
+   "id": "arrays-2d/p2",
+   "files": {
+    "Main.java": "import java.util.Arrays;\n\npublic class Main {\n    static int[] column(int[][] t, int c) {\n        int[] result = new int[t.length];\n        for (int r = 0; r < t.length; r++) {\n            result[r] = t[r][c];\n        }\n        return result;\n    }\n\n    public static void main(String[] args) {\n        int[][] t = {{1, 2, 3}, {4, 5, 6}};\n        System.out.println(Arrays.toString(column(t, 1)));\n    }\n}\n"
+   },
+   "hints": 0,
+   "tried": [
+    "a1"
+   ],
+   "seen": 1797843758211
+  },
+  {
+   "id": "arrays-2d/p3",
+   "files": {
+    "Main.java": "import java.util.Arrays;\n\npublic class Main {\n    static int[][] table(int n) {\n        int[][] result = new int[n][n];\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                result[r][c] = (r + 1) * (c + 1);\n            }\n        }\n        return result;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(Arrays.deepToString(table(3)));\n    }\n}\n"
+   },
+   "hints": 1,
+   "tried": [
+    "a1"
+   ]
+  }
+ ],
+ "exams": [
+  {
+   "id": "quiz-1-1798268400000",
+   "preset": "quiz-1",
+   "startedAt": 1798268400000,
+   "minutes": 20,
+   "finishedAt": 1798269420000,
+   "items": [
+    {
+     "kind": "question",
+     "topic": "cs101-review",
+     "item": "q2",
+     "points": 1,
+     "score": 1,
+     "answer": "2"
+    },
+    {
+     "kind": "question",
+     "topic": "arrays-2d",
+     "item": "q3",
+     "points": 1,
+     "score": 1,
+     "answer": "2"
+    },
+    {
+     "kind": "question",
+     "topic": "class-design-1",
+     "item": "q4",
+     "points": 1,
+     "score": 0,
+     "answer": "2"
+    },
+    {
+     "kind": "question",
+     "topic": "class-design-2",
+     "item": "q1",
+     "points": 1,
+     "score": 0,
+     "answer": "2"
+    },
+    {
+     "kind": "trace",
+     "topic": "arrays-2d",
+     "item": "t2",
+     "points": 2,
+     "score": 2,
+     "answer": "1| 0 \n2| 0 10 \n3| 0 0 20 \n"
+    },
+    {
+     "kind": "trace",
+     "topic": "class-design-1",
+     "item": "t3",
+     "points": 2,
+     "score": 0,
+     "answer": "1\n2"
+    },
+    {
+     "kind": "bug",
+     "topic": "class-design-2",
+     "item": "b2",
+     "points": 1,
+     "score": 0,
+     "answer": "Ticket.java:1"
+    },
+    {
+     "kind": "problem",
+     "topic": "cs101-review",
+     "item": "p3",
+     "points": 4,
+     "score": 4,
+     "files": {
+      "Main.java": "public class Main {\n    static int largest(int[] data) {\n        int best = data[0];\n        for (int value : data) {\n            if (value > best) {\n                best = value;\n            }\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(largest(new int[] {4, 9, 2}));\n    }\n}\n"
+     },
+     "detail": "4 of 4 tests passed"
+    }
+   ]
+  }
+ ],
+ "settings": {
+  "language": "ar",
+  "suggestions": true,
+  "presets": {},
+  "grades": {
+   "labs": 4.5
+  },
+  "goal": 90,
+  "plan": {
+   "done": [
+    "one-job"
+   ],
+   "notes": {
+    "idea": "A small library app for our club"
+   }
+  }
+ }
+}

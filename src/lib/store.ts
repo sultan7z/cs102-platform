@@ -45,12 +45,43 @@ export interface Settings {
   grades: Record<string, number>
   goal: number
   plan: Plan
+  /** Language of the interface. `language` above is for explanations. */
+  ui?: 'en' | 'ar'
+  theme?: 'system' | 'dark' | 'light'
+  /** Exercises the student wants to do each day. */
+  daily?: number
+  /** Text size of the code editor in pixels. */
+  codeSize?: number
+  /** The side bar shows only icons. */
+  rail?: boolean
+  /** Width of the task and of the result in the code workspace, in percent. */
+  panes?: { task: number; result: number }
 }
 
 export interface State { ready: boolean; attempts: Attempt[]; drafts: Record<string, Draft>; exams: Exam[]; settings: Settings; storageError?: string }
 
 const DEFAULTS: Settings = { language: 'en', suggestions: true, presets: {}, grades: {}, goal: 90, plan: { done: [], notes: {} } }
+export const DAILY = { default: 10, min: 1, max: 60 }
+export const CODE_SIZE = { default: 14, min: 12, max: 22 }
 const BACKUP_FORMAT = 'cs102-progress'
+
+const within = (value: unknown, min: number, max: number) => (typeof value === 'number' && value >= min && value <= max ? value : undefined)
+const oneOf = <V>(value: unknown, all: readonly V[]) => (all.includes(value as V) ? value as V : undefined)
+
+/** Fills in defaults and drops display settings that are not possible, so a strange backup cannot break the screen. */
+export function readSettings(stored?: Partial<Settings>): Settings {
+  const { panes } = stored ?? {}
+  return {
+    ...DEFAULTS,
+    ...stored,
+    ui: oneOf(stored?.ui, ['en', 'ar'] as const),
+    theme: oneOf(stored?.theme, ['system', 'dark', 'light'] as const),
+    daily: within(stored?.daily, DAILY.min, DAILY.max),
+    codeSize: within(stored?.codeSize, CODE_SIZE.min, CODE_SIZE.max),
+    rail: stored?.rail === true || undefined,
+    panes: panes && within(panes.task, 10, 60) && within(panes.result, 10, 60) ? panes : undefined,
+  }
+}
 
 let state: State = { ready: false, attempts: [], drafts: {}, exams: [], settings: DEFAULTS }
 let db: IDBPDatabase | undefined
@@ -69,6 +100,9 @@ const subscribe = (notify: () => void) => {
 export const useStore = () => useSyncExternalStore(subscribe, () => state)
 export const getState = () => state
 
+/** Someone whose browser is in Arabic starts in Arabic. Later the saved settings decide. */
+const firstVisit = (): Partial<Settings> => (navigator.language.startsWith('ar') ? { ui: 'ar', language: 'ar' } : {})
+
 export async function openStore() {
   try {
     db = await openDB('cs102', 1, {
@@ -80,7 +114,7 @@ export async function openStore() {
       },
     })
     const [attempts, drafts, exams, settings] = await Promise.all([db.getAll('attempts'), db.getAll('drafts'), db.getAll('exams'), db.get('settings', 'main')])
-    set({ ready: true, attempts, drafts: Object.fromEntries(drafts.map((d: Draft) => [d.id, d])), exams, settings: { ...DEFAULTS, ...settings } })
+    set({ ready: true, attempts, drafts: Object.fromEntries(drafts.map((d: Draft) => [d.id, d])), exams, settings: readSettings(settings ?? firstVisit()) })
     void navigator.storage?.persist?.()
   } catch (e) {
     set({ ready: true, storageError: e instanceof Error ? e.message : String(e) })
@@ -135,7 +169,7 @@ function readBackup(text: string) {
   if (!Array.isArray(attempts) || !attempts.every(goodAttempt) || !Array.isArray(drafts) || !drafts.every(goodDraft) || !Array.isArray(exams) || !exams.every(goodExam) || !goodSettings(settings)) {
     throw new Error('This progress file is damaged, so nothing was changed.')
   }
-  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as Exam[], settings: { ...DEFAULTS, ...(settings as Partial<Settings>) } }
+  return { attempts: attempts as Attempt[], drafts: drafts as Draft[], exams: exams as Exam[], settings: readSettings(settings as Partial<Settings>) }
 }
 
 /** Replaces all progress with the backup, or changes nothing if the file is not valid. */

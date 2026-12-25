@@ -6,6 +6,7 @@ import { EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirr
 import { Decoration, drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { classHighlighter } from '@lezer/highlight'
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../lib/i18n.tsx'
 import { useTouch } from '../lib/media.ts'
 import { plainQuotes } from '../lib/text.ts'
 
@@ -76,6 +77,7 @@ function insert(view: EditorView, key: string) {
 
 /** Sits directly above the phone keyboard, using the part of the page that is still visible. */
 function KeyRow({ view }: { view: EditorView }) {
+  const t = useT()
   const [bottom, setBottom] = useState(0)
   useEffect(() => {
     const viewport = window.visualViewport
@@ -90,9 +92,9 @@ function KeyRow({ view }: { view: EditorView }) {
     }
   }, [])
   return (
-    <div className="keys" style={{ bottom }} role="toolbar" aria-label="Java symbols" onMouseDown={(e) => e.preventDefault()}>
+    <div className="keys" dir="ltr" style={{ bottom }} role="toolbar" aria-label={t('Java symbols')} onMouseDown={(e) => e.preventDefault()}>
       {KEYS.map((key) => <button key={key} type="button" tabIndex={-1} onClick={() => insert(view, key)}>{key}</button>)}
-      <button type="button" tabIndex={-1} aria-label="Hide keyboard" onClick={() => view.contentDOM.blur()}>
+      <button type="button" tabIndex={-1} aria-label={t('Hide keyboard')} onClick={() => view.contentDOM.blur()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
       </button>
     </div>
@@ -102,6 +104,7 @@ function KeyRow({ view }: { view: EditorView }) {
 interface Props { name: string; code: string; suggestions: boolean; errors: number[]; focus?: { line: number; n: number }; onChange: (code: string) => void }
 
 export default function Editor({ name, code, suggestions, errors, focus, onChange }: Props) {
+  const t = useT()
   const touch = useTouch()
   const host = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<EditorView>()
@@ -115,7 +118,7 @@ export default function Editor({ name, code, suggestions, errors, focus, onChang
       if (u.docChanged) change.current(u.state.doc.toString())
       if (u.focusChanged) setFocused(u.view.hasFocus)
     })
-    const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: first.current, extensions: [extensions(suggestions, `Code in ${name}`), listener] }) })
+    const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: first.current, extensions: [extensions(suggestions, t('Code in {name}', { name })), listener] }) })
     setView(editor)
     return () => editor.destroy()
   }, [name, suggestions])
