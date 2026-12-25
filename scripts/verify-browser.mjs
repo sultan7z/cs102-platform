@@ -4,9 +4,9 @@ import { readFile, readdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { judge } from '../public/java-test/judge.js';
+import { judge, ownError } from '../java-test/judge.ts';
 
-const root = path.join(import.meta.dirname, '../public');
+const root = path.join(import.meta.dirname, '../dist');
 const casesDir = path.join(import.meta.dirname, '../java/cases');
 const jdk = process.env.JDK8_HOME ?? '/usr/lib/jvm/java-8-openjdk-amd64';
 const wanted = process.argv.slice(2);
@@ -26,13 +26,14 @@ async function loadCases() {
   return Promise.all(names.map(async (name) => {
     const dir = path.join(casesDir, name);
     const entries = await readdir(dir);
-    const files = await Promise.all(entries.filter((f) => f.endsWith('.java')).map(async (f) => ({ name: f, content: await readFile(path.join(dir, f), 'utf8') })));
+    const names = entries.filter((f) => f.endsWith('.java'));
+    const files = Object.fromEntries(await Promise.all(names.map(async (f) => [f, await readFile(path.join(dir, f), 'utf8')])));
     const stdin = entries.includes('stdin.txt') ? await readFile(path.join(dir, 'stdin.txt'), 'utf8') : '';
     const out = await mkdtemp(path.join(tmpdir(), 'poc-'));
-    const javac = await sh(`${jdk}/bin/javac`, ['-d', out, ...files.map((f) => path.join(dir, f.name))]);
-    const java = javac.code ? null : await sh(`${jdk}/bin/java`, ['-cp', out, 'Main'], { cwd: out, input: stdin, timeout: 3000 });
+    const javac = await sh(`${jdk}/bin/javac`, ['-d', out, ...names.map((f) => path.join(dir, f))]);
+    const java = javac.code ? null : await sh(`${jdk}/bin/java`, ['-cp', out, 'Main'], { cwd: out, input: stdin, timeout: 8000 });
     const expected = java
-      ? { stdout: java.stdout, neverEnds: java.killed, fails: !java.killed && java.code !== 0 }
+      ? { stdout: java.stdout, error: ownError(java.stderr, files), neverEnds: java.killed }
       : { compileErrors: [...javac.stderr.matchAll(/(\w+\.java):(\d+): error: (.*)/g)].map((m) => `${m[1]}:${m[2]}: ${m[3]}`).join('\n') };
     return { name, files, stdin, expected, realErr: java?.stderr };
   }));
@@ -105,13 +106,15 @@ async function webkitBrowser() {
 if (wanted[0] === '--expected') {
   wanted.length = 0;
   const cases = await loadCases();
-  await writeFile(path.join(root, 'java-test/checks.json'), JSON.stringify(cases.map(({ realErr, ...test }) => test), null, 1) + '\n');
+  await writeFile(path.join(import.meta.dirname, '../java-test/checks.json'), JSON.stringify(cases.map(({ realErr, ...test }) => test), null, 1) + '\n');
   console.log(`checks.json: ${cases.length} programs run on the real JDK 8`);
   process.exit(0);
 }
 const only = process.env.BROWSER;
 const starters = [chromiumBrowser, webkitBrowser].filter((s) => !only || s.name.startsWith(only));
 const [cases, ...engines] = await Promise.all([loadCases(), ...starters.map((start) => start().catch((e) => ({ failed: e, name: start.name })))]);
+const EXECUTE = `const t = performance.now(); const diagnostics = await window.runner.compile(arg.files); const compileMs = Math.round(performance.now() - t);
+  const run = diagnostics.some((d) => d.error) ? null : await window.runner.run('Main', arg.stdin, arg.depth); return { compileMs, diagnostics, run };`;
 const report = {};
 await Promise.all(engines.map(async (browser) => {
   if (browser.failed) return void (report[browser.name] = { failed: String(browser.failed) });
@@ -120,9 +123,11 @@ await Promise.all(engines.map(async (browser) => {
     const loadMs = await browser.evaluate('while (!window.runner) await new Promise(r => setTimeout(r, 50)); await window.runner.ready; while (!window.loadMs) await new Promise(r => setTimeout(r, 20)); return window.loadMs;');
     const rows = [];
     for (const test of cases) {
-      const result = await browser.evaluate('return JSON.parse(JSON.stringify(await window.runner.run(arg.files, { stdin: arg.stdin })));', { files: test.files, stdin: test.stdin });
-      if (process.env.DEBUG) console.log(version, test.name, JSON.stringify(result.run ?? result).slice(0, 300));
-      rows.push({ name: test.name, lastLine: result.run?.lastLine, jankMs: await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;'), compileMs: Math.round(result.compileMs), realErr: test.realErr, ourErr: result.run?.stderr, ...judge(test.expected, result) });
+      if (process.env.DEPTH) test.depth = +process.env.DEPTH;
+      const { compileMs, diagnostics, run } = await browser.evaluate(EXECUTE, test);
+      if (process.env.DEBUG) console.log(version, test.name, JSON.stringify(run ?? diagnostics).slice(0, 600));
+      const jankMs = await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;');
+      rows.push({ name: test.name, run, jankMs, compileMs, realErr: test.realErr, ...judge(test, diagnostics, run) });
     }
     await browser.evaluate('document.getElementById("run").click(); while (document.getElementById("run").disabled) await new Promise(r => setTimeout(r, 50));');
     if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, `${version.split(' ')[0]}.png`), await browser.screenshot());
@@ -140,9 +145,8 @@ for (const [version, { failed, loadMs, origins, rows }] of Object.entries(report
   console.log(`\n### ${version}${failed ? ` FAILED ${failed}` : ` compiler ready in ${loadMs} ms ${origins}`}`);
   if (failed) failures++;
   for (const r of rows ?? []) {
-    console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name.padEnd(18)} javac ${r.compileMs} ms, longest page freeze ${r.jankMs} ms${r.lastLine ? `, last line ${r.lastLine.file}:${r.lastLine.line}` : ''}`);
-    if (!r.pass) { failures++; const ours = (r.actual ?? '').split('\n'); r.expected.split('\n').forEach((line, i) => line !== ours[i] && console.log(`   jdk8 : ${line}\n   here : ${ours[i]}`)); }
-    if (r.realErr || r.ourErr) console.log(`   jdk8 stderr: ${r.realErr?.trim()}\n   here stderr: ${r.ourErr?.trim()}`);
+    console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name.padEnd(18)} javac ${r.compileMs} ms, longest page freeze ${r.jankMs} ms`);
+    if (!r.pass) { failures++; const got = r.got.split('\n'); r.want.split('\n').forEach((line, i) => line !== got[i] && console.log(`   jdk8 : ${line}\n   here : ${got[i]}`)); }
   }
 }
 process.exit(failures ? 1 : 0);

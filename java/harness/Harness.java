@@ -1,4 +1,6 @@
 import com.sun.tools.javac.api.JavacTool;
+import cs102run.Guard;
+import cs102run.Instrumenter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -28,6 +30,8 @@ import javax.tools.SimpleJavaFileObject;
 
 /** Compiles and runs batches of small programs on a real JDK 8. Reads jobs from stdin, writes results to stdout. */
 public class Harness {
+    private static final int RECORD = 1;
+    private static final int GUARD = 2;
     private static final long LIMIT_MS = 3000;
     private static final PrintStream REAL_OUT = System.out;
 
@@ -42,7 +46,7 @@ public class Harness {
             } catch (EOFException e) {
                 break;
             }
-            boolean record = in.readInt() == 1;
+            int mode = in.readInt();
             Map<String, String> files = new HashMap<>();
             int fileCount = in.readInt();
             for (int i = 0; i < fileCount; i++) {
@@ -58,7 +62,7 @@ public class Harness {
             out.writeInt(classes == null ? 0 : runCount);
             if (classes != null) {
                 for (String[] run : runs) {
-                    execute(classes, run[0], run[1], record, out);
+                    execute(classes, run[0], run[1], mode, out);
                 }
             }
         }
@@ -117,7 +121,7 @@ public class Harness {
         return classes;
     }
 
-    private static void execute(final Map<String, byte[]> classes, final String mainClass, String stdin, final boolean record, DataOutputStream out) throws Exception {
+    private static void execute(final Map<String, byte[]> classes, final String mainClass, String stdin, final int mode, DataOutputStream out) throws Exception {
         final ByteArrayOutputStream stdout = new ByteArrayOutputStream();
         final Throwable[] failure = new Throwable[1];
         InputStream realIn = System.in;
@@ -125,7 +129,8 @@ public class Harness {
         System.setOut(new PrintStream(stdout, true, "UTF-8"));
         PrintStream realErr = System.err;
         System.setErr(new PrintStream(new ByteArrayOutputStream()));
-        LineRecorder.start(record ? stdout : null);
+        LineRecorder.start(mode == RECORD ? stdout : null);
+        Guard.start(LIMIT_MS, 5000, classes.keySet());
         Thread thread = new Thread(null, new Runnable() {
             @Override
             public void run() {
@@ -137,7 +142,7 @@ public class Harness {
                             if (bytes == null) {
                                 throw new ClassNotFoundException(name);
                             }
-                            byte[] ready = record ? LineRecorder.instrument(bytes) : bytes;
+                            byte[] ready = mode == RECORD ? LineRecorder.instrument(bytes) : mode == GUARD ? Instrumenter.instrument(bytes) : bytes;
                             return defineClass(name, ready, 0, ready.length);
                         }
                     };
@@ -159,9 +164,25 @@ public class Harness {
         write(out, new String(stdout.toByteArray(), StandardCharsets.UTF_8));
         write(out, timedOut ? "timeout" : failure[0] == null ? "" : failure[0].toString());
         write(out, LineRecorder.stop());
+        write(out, trace(failure[0], mode, classes));
         if (timedOut) {
             thread.stop();
         }
+    }
+
+    private static String trace(Throwable failure, int mode, Map<String, byte[]> classes) {
+        StringBuilder text = new StringBuilder();
+        if (failure != null) {
+            if (mode == GUARD) {
+                Guard.record(failure);
+            }
+            for (StackTraceElement frame : failure.getStackTrace()) {
+                if (classes.containsKey(frame.getClassName())) {
+                    text.append(frame).append('\n');
+                }
+            }
+        }
+        return text.toString();
     }
 
     private static String read(DataInputStream in) throws IOException {

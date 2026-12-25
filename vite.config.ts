@@ -11,7 +11,7 @@ function offline(): Plugin {
     name: 'offline',
     apply: 'build',
     generateBundle(_, bundle) {
-      const files = [...SHELL, ...Object.keys(bundle).filter((f) => !f.endsWith('.html') && !f.endsWith('.map'))]
+      const files = [...SHELL, ...Object.keys(bundle).filter((f) => !/\.html$|\.map$|java-test/.test(f))]
       const version = createHash('sha256').update(JSON.stringify(files)).update(readFileSync('index.html')).digest('hex').slice(0, 10)
       const source = readFileSync('src/sw.js', 'utf8').replace('__VERSION__', JSON.stringify(version)).replace('__FILES__', JSON.stringify(files))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
@@ -19,4 +19,4 @@ function offline(): Plugin {
   }
 }
 
-export default defineConfig({ base: './', plugins: [react(), offline()], build: { target: 'es2022' } })
+export default defineConfig({ base: './', plugins: [react(), offline()], build: { target: 'es2022', rollupOptions: { input: ['index.html', 'java-test/index.html'] } } })

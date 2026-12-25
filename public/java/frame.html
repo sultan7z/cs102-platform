@@ -9,10 +9,10 @@
     await cheerpjInit({
       version: 8,
       status: 'none',
-      natives: { async Java_Launcher_emit(lib, stream, text) { send({ type: 'output', stream, text }); } },
+      natives: { async Java_cs102run_Launcher_emit(lib, stream, text) { send({ type: 'output', stream, text }); } },
     });
     const lib = await cheerpjRunLibrary(`${base}launcher.jar:${base}javac8.jar`);
-    const launcher = await lib.Launcher;
+    const launcher = await lib.cs102run.Launcher;
     onmessage = async ({ data: { id, method, args } }) => {
       try {
         send({ id, value: await launcher[method](...args) });

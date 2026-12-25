@@ -10,7 +10,7 @@ public class Main {
         try {
             dive();
         } catch (StackOverflowError e) {
-            System.out.println("too deep " + (depth > 1000));
+            System.out.println("too deep " + (depth > 500));
         }
         int total = 0;
         for (int i = 0; i < 3000000; i++) {

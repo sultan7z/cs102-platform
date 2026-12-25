@@ -1,3 +1,5 @@
+package cs102run;
+
 import com.sun.tools.javac.api.ClientCodeWrapper;
 import com.sun.tools.javac.api.JavacTaskImpl;
 import com.sun.tools.javac.api.JavacTool;
@@ -29,6 +31,9 @@ import javax.tools.SimpleJavaFileObject;
 public class Launcher {
     private static final String FIELD = "\u0001";
     private static final String RECORD = "\u0002";
+    private static final int PRINTED_CALLS = 10;
+    /** CheerpJ reports its own stack overflow as an ArithmeticException without a message. */
+    private static final int NATIVE_OVERFLOW_DEPTH = 200;
     private static Map<String, ByteArrayOutputStream> classes = new HashMap<>();
 
     public static String compile(String packed) throws IOException {
@@ -58,20 +63,20 @@ public class Launcher {
 
     public static native void emit(int stream, String text);
 
-    public static String run(String mainClass, String stdin, int limitMillis) throws Exception {
+    public static String run(String mainClass, String stdin, int limitMillis, int depthLimit) throws Exception {
         PrintStream out = System.out;
         PrintStream err = System.err;
         InputStream in = System.in;
         System.setIn(new ByteArrayInputStream(stdin.getBytes(StandardCharsets.UTF_8)));
         System.setOut(new PrintStream(new Pipe(1), true, "UTF-8"));
         System.setErr(new PrintStream(new Pipe(2), true, "UTF-8"));
-        Guard.start(limitMillis);
+        Guard.start(limitMillis, depthLimit, classes.keySet());
         try {
             Class.forName(mainClass, true, new Loader(classes)).getMethod("main", String[].class).invoke(null, (Object) new String[0]);
-            return "ok";
+            return "ok" + FIELD + FIELD + FIELD + Guard.deepest();
         } catch (InvocationTargetException e) {
             return report(e.getCause());
-        } catch (ExceptionInInitializerError | Guard.TimeLimit e) {
+        } catch (ExceptionInInitializerError | Guard.TimeLimit | Guard.Exit e) {
             return report(e);
         } finally {
             System.out.flush();
@@ -84,23 +89,30 @@ public class Launcher {
 
     private static String report(Throwable error) {
         System.out.flush();
+        String where = FIELD + Guard.file() + FIELD + Guard.line() + FIELD + Guard.deepest();
         if (error instanceof Guard.TimeLimit) {
-            return "timeout" + FIELD + Guard.file + FIELD + Guard.line;
+            return "timeout" + where;
         }
-        String where = Guard.file + FIELD + Guard.line;
-        for (Throwable t = error; t != null; t = t.getCause()) {
-            List<StackTraceElement> kept = new ArrayList<>();
-            for (StackTraceElement frame : t.getStackTrace()) {
-                if (frame.getClassName().startsWith("sun.reflect.") || frame.getClassName().equals("Launcher")) {
-                    break;
-                }
-                kept.add(frame);
-            }
-            t.setStackTrace(kept.toArray(new StackTraceElement[0]));
+        if (error instanceof Guard.Exit) {
+            return "exit" + where;
+        }
+        Guard.record(error);
+        if (error instanceof ArithmeticException && error.getMessage() == null && Guard.depth > NATIVE_OVERFLOW_DEPTH) {
+            StackOverflowError overflow = new StackOverflowError();
+            overflow.setStackTrace(error.getStackTrace());
+            error = overflow;
+        }
+        StackTraceElement[] trace = error.getStackTrace();
+        int more = trace.length - PRINTED_CALLS;
+        if (more > PRINTED_CALLS) {
+            error.setStackTrace(Arrays.copyOf(trace, PRINTED_CALLS));
         }
         System.err.print("Exception in thread \"main\" ");
         error.printStackTrace();
-        return "exception" + FIELD + where;
+        if (more > PRINTED_CALLS) {
+            System.err.println("\t... " + more + " more calls");
+        }
+        return "exception" + where;
     }
 
     private static class Pipe extends OutputStream {
@@ -175,7 +187,7 @@ public class Launcher {
             if (bytes == null) {
                 throw new ClassNotFoundException(name);
             }
-            byte[] guarded = Guard.instrument(bytes.toByteArray());
+            byte[] guarded = Instrumenter.instrument(bytes.toByteArray());
             return defineClass(name, guarded, 0, guarded.length);
         }
     }

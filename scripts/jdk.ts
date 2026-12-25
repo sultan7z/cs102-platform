@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Files } from '../content/types.ts'
 
-export interface Job { id: string; files: Files; record?: boolean; runs?: { main: string; stdin?: string }[] }
+export interface Job { id: string; files: Files; mode?: 'record' | 'guard'; runs?: { main: string; stdin?: string }[] }
 export interface CompileError { file: string; line: number; code: string; message: string }
-export interface Run { output: string; failure: string; events: { file: string; line: number; printed: number }[] }
+export interface Run { output: string; failure: string; events: { file: string; line: number; printed: number }[]; trace: string }
 export interface Result { errors: CompileError[]; runs: Run[] }
 
 const jdk = process.env.JDK8_HOME || '/usr/lib/jvm/java-8-openjdk-amd64'
@@ -16,10 +16,11 @@ delete env._JAVA_OPTIONS
 
 if (!existsSync(`${jdk}/lib/tools.jar`)) throw new Error(`No JDK 8 in ${jdk}. Install openjdk-8-jdk-headless or set JDK8_HOME.`)
 
+const java = path.join(import.meta.dirname, '../java')
+
 function buildHarness() {
-  const dir = path.join(import.meta.dirname, '../java/harness')
   const out = mkdtempSync(path.join(tmpdir(), 'harness-'))
-  const sources = readdirSync(dir).map((f) => path.join(dir, f))
+  const sources = ['harness', 'launcher/cs102run'].flatMap((d) => readdirSync(path.join(java, d)).map((f) => path.join(java, d, f)))
   execFileSync(`${jdk}/bin/javac`, ['-XDignore.symbol.file', '-cp', `${jdk}/lib/tools.jar`, '-d', out, ...sources], { env })
   return out
 }
@@ -28,9 +29,9 @@ function encode(jobs: Job[]) {
   const parts: Buffer[] = []
   const int = (n: number) => { const b = Buffer.alloc(4); b.writeInt32BE(n); parts.push(b) }
   const text = (s: string) => { const b = Buffer.from(s); int(b.length); parts.push(b) }
-  for (const { id, files, record, runs = [{ main: 'Main' }] } of jobs) {
+  for (const { id, files, mode, runs = [{ main: 'Main' }] } of jobs) {
     text(id)
-    int(record ? 1 : 0)
+    int(mode === 'record' ? 1 : mode === 'guard' ? 2 : 0)
     int(Object.keys(files).length)
     for (const [name, content] of Object.entries(files)) { text(name); text(content) }
     int(runs.length)
@@ -52,6 +53,7 @@ function decode(data: Buffer) {
       output: text(),
       failure: text(),
       events: text().split(';').filter(Boolean).map((e) => { const [file, line, printed] = e.split(':'); return { file, line: +line, printed: +printed } }),
+      trace: text(),
     }))
     results.set(id, { errors, runs })
   }
@@ -60,7 +62,7 @@ function decode(data: Buffer) {
 
 function runBatch(classes: string, jobs: Job[]) {
   return new Promise<Map<string, Result>>((resolve, reject) => {
-    const child = spawn(`${jdk}/bin/java`, ['-cp', `${classes}:${jdk}/lib/tools.jar`, 'Harness'], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+    const child = spawn(`${jdk}/bin/java`, ['-Xverify:all', '-cp', `${classes}:${jdk}/lib/tools.jar`, 'Harness'], { env, stdio: ['pipe', 'pipe', 'inherit'] })
     const chunks: Buffer[] = []
     child.stdout.on('data', (c) => chunks.push(c))
     child.on('error', reject)

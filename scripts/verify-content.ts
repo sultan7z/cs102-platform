@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { topics } from '../content/index.ts'
 import { lineNumber, snippetFiles, testsFile } from '../content/snippets.ts'
 import type { Files, Mistake, Problem, Question, Text, Topic } from '../content/types.ts'
 import { compileErrors } from '../content/compile-errors.ts'
-import { runOnJdk8, type Job, type Result } from './jdk.ts'
+import { runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
 
 const write = process.argv.includes('--write')
 const recordedDir = path.join(import.meta.dirname, '../content/recorded')
@@ -137,7 +137,7 @@ for (const topic of topics) {
       const bytes = Buffer.from(output)
       const steps = hits.map(({ file, line }, i) => ({ file, line, output: bytes.toString('utf8', 0, hits[i + 1]?.before ?? bytes.length) }))
       save(topic, trace.id, { files: trace.files, lines: trace.steps.map((s) => [s.line, s.nth]) }, { output, steps })
-    }, { record: true })
+    }, { mode: 'record' })
   }
 
   for (const bug of topic.bugs) {
@@ -171,7 +171,24 @@ for (const [code, entry] of Object.entries(compileErrors)) {
   })
 }
 
-const results = await runOnJdk8(jobs)
+const casesDir = path.join(import.meta.dirname, '../java/cases')
+for (const name of readdirSync(casesDir)) {
+  const names = readdirSync(path.join(casesDir, name))
+  const read = (f: string) => readFileSync(path.join(casesDir, name, f), 'utf8')
+  jobs.push({ id: `case ${name}`, files: Object.fromEntries(names.filter((f) => f.endsWith('.java')).map((f) => [f, read(f)])), runs: [{ main: 'Main', stdin: names.includes('stdin.txt') ? read('stdin.txt') : '' }] })
+}
+
+/** The browser changes compiled classes before running them. On a real JDK that must never change what a program does. */
+const guarded = jobs.filter((j) => j.mode !== 'record').map((j) => ({ ...j, id: `guard ${j.id}`, mode: 'guard' as const }))
+
+const results = await runOnJdk8([...jobs, ...guarded])
+for (const { id } of guarded) {
+  const plain = results.get(id.slice(6))!.runs
+  results.get(id)!.runs.forEach((run, i) => {
+    const facts = (r: Run) => (r.failure === 'timeout' ? 'timeout' : r.failure.includes('StackOverflow') ? r.failure : JSON.stringify([r.output, r.failure, r.trace], null, 1)).replace(/@[0-9a-f]{5,8}\b/g, '@')
+    if (facts(run) !== facts(plain[i])) fail(id, `differs from plain Java:\n${facts(plain[i])}\n${facts(run)}`)
+  })
+}
 for (const check of checks) check(results)
 
 for (const [id, values] of Object.entries(recorded)) {
@@ -185,5 +202,5 @@ for (const [id, values] of Object.entries(recorded)) {
 
 for (const line of problems) console.error(`FAIL ${line}`)
 const count = topics.map((t) => `${t.id}: ${t.lesson.check.length + t.quiz.length} questions, ${t.traces.length} traces, ${t.bugs.length} bugs, ${t.problems.length} problems`)
-console.log(`${jobs.length} programs run on JDK 8, ${problems.length} failures\n${count.join('\n')}`)
+console.log(`${jobs.length + guarded.length} programs run on JDK 8, ${problems.length} failures\n${count.join('\n')}`)
 process.exit(problems.length ? 1 : 0)

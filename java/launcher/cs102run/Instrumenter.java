@@ -1,0 +1,151 @@
+package cs102run;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import jdk.internal.org.objectweb.asm.ClassReader;
+import jdk.internal.org.objectweb.asm.ClassWriter;
+import jdk.internal.org.objectweb.asm.Opcodes;
+import jdk.internal.org.objectweb.asm.Type;
+import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
+import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FrameNode;
+import jdk.internal.org.objectweb.asm.tree.InsnList;
+import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
+import jdk.internal.org.objectweb.asm.tree.JumpInsnNode;
+import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
+import jdk.internal.org.objectweb.asm.tree.LineNumberNode;
+import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
+import jdk.internal.org.objectweb.asm.tree.MethodNode;
+import jdk.internal.org.objectweb.asm.tree.MultiANewArrayInsnNode;
+import jdk.internal.org.objectweb.asm.tree.TryCatchBlockNode;
+import jdk.internal.org.objectweb.asm.tree.TypeInsnNode;
+import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
+
+/** Adds calls to {@link Guard} to compiled student classes. */
+public class Instrumenter implements Opcodes {
+    private static final String[] ARRAYS = {"[I", "[J", "[F", "[D", "[Ljava/lang/Object;", "Ljava/lang/Object;", "[C", "[S"};
+    private static final String[] VALUES = {"I", "J", "F", "D", "Ljava/lang/Object;", "I", "I", "I"};
+
+    private final MethodNode method;
+    private final InsnList code;
+    private final int levelSlot;
+
+    private Instrumenter(MethodNode method) {
+        this.method = method;
+        this.code = method.instructions;
+        this.levelSlot = method.maxLocals;
+    }
+
+    public static byte[] instrument(byte[] bytes) {
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, ClassReader.EXPAND_FRAMES);
+        for (MethodNode method : type.methods) {
+            if (method.instructions.size() > 0) {
+                new Instrumenter(method).rewrite(type);
+            }
+        }
+        ClassWriter out = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        type.accept(out);
+        return out.toByteArray();
+    }
+
+    private void rewrite(ClassNode type) {
+        Set<AbstractInsnNode> handlers = new HashSet<>();
+        for (TryCatchBlockNode block : method.tryCatchBlocks) {
+            handlers.add(block.handler);
+        }
+        Set<AbstractInsnNode> passed = new HashSet<>();
+        for (AbstractInsnNode node : code.toArray()) {
+            if (node.getType() == AbstractInsnNode.LABEL) {
+                passed.add(node);
+                if (handlers.contains(node)) {
+                    before(nextInstruction(node), new InsnNode(DUP), new VarInsnNode(ILOAD, levelSlot), call("caught", "(Ljava/lang/Throwable;I)V"));
+                }
+            } else if (node instanceof FrameNode) {
+                addLevel((FrameNode) node);
+            } else if (node instanceof LineNumberNode) {
+                AbstractInsnNode target = nextInstruction(node);
+                if (target != null) {
+                    before(target, new IntInsnNode(SIPUSH, ((LineNumberNode) node).line), call("at", "(I)V"));
+                }
+            } else if (node instanceof JumpInsnNode) {
+                if (passed.contains(((JumpInsnNode) node).label)) {
+                    before(node, call("tick", "()V"));
+                }
+            } else if (node.getOpcode() >= 0) {
+                check(node);
+            }
+        }
+        InsnList start = new InsnList();
+        start.add(new LdcInsnNode(type.name.replace('/', '.')));
+        start.add(new LdcInsnNode(method.name));
+        start.add(new LdcInsnNode(type.sourceFile));
+        start.add(call("enter", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I"));
+        start.add(new VarInsnNode(ISTORE, levelSlot));
+        code.insert(start);
+    }
+
+    private void check(AbstractInsnNode node) {
+        int op = node.getOpcode();
+        if (op >= IRETURN && op <= RETURN) {
+            before(node, new VarInsnNode(ILOAD, levelSlot), call("leave", "(I)V"));
+        } else if (op == ATHROW) {
+            before(node, new InsnNode(DUP), call("thrown", "(Ljava/lang/Throwable;)V"));
+        } else if (op == IDIV || op == IREM) {
+            before(node, call("divisor", "(I)I"));
+        } else if (op == LDIV || op == LREM) {
+            before(node, call("divisor", "(J)J"));
+        } else if (op >= IALOAD && op <= SALOAD) {
+            before(node, new InsnNode(DUP2), call("index", "(" + ARRAYS[op - IALOAD] + "I)V"));
+        } else if (op >= IASTORE && op <= SASTORE) {
+            int kind = op - IASTORE;
+            code.set(node, call("store", "(" + ARRAYS[kind] + "I" + VALUES[kind] + ")V"));
+        } else if (op == NEWARRAY || op == ANEWARRAY) {
+            before(node, call("size", "(I)I"));
+        } else if (op == MULTIANEWARRAY && ((MultiANewArrayInsnNode) node).dims == 2) {
+            before(node, new InsnNode(DUP2), call("sizes", "(II)V"));
+        } else if (op == CHECKCAST) {
+            before(node, new InsnNode(DUP), new LdcInsnNode(Type.getObjectType(((TypeInsnNode) node).desc)), call("cast", "(Ljava/lang/Object;Ljava/lang/Class;)V"));
+        } else if (op == INVOKESTATIC) {
+            MethodInsnNode target = (MethodInsnNode) node;
+            if (target.owner.equals("java/lang/System") && target.name.equals("exit")) {
+                target.owner = "cs102run/Guard";
+            }
+        }
+    }
+
+    private void addLevel(FrameNode frame) {
+        List<Object> locals = new ArrayList<>(frame.local);
+        int size = 0;
+        for (Object local : locals) {
+            size += local == LONG || local == DOUBLE ? 2 : 1;
+        }
+        for (; size < levelSlot; size++) {
+            locals.add(TOP);
+        }
+        locals.add(INTEGER);
+        frame.local = locals;
+    }
+
+    private static AbstractInsnNode nextInstruction(AbstractInsnNode node) {
+        AbstractInsnNode next = node.getNext();
+        while (next != null && next.getOpcode() < 0) {
+            next = next.getNext();
+        }
+        return next;
+    }
+
+    private void before(AbstractInsnNode node, AbstractInsnNode... added) {
+        for (AbstractInsnNode insn : added) {
+            code.insertBefore(node, insn);
+        }
+    }
+
+    private static MethodInsnNode call(String name, String descriptor) {
+        return new MethodInsnNode(INVOKESTATIC, "cs102run/Guard", name, descriptor, false);
+    }
+}
