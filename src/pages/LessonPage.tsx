@@ -4,7 +4,7 @@ import { exampleDiagram, exampleOutput, topicInfo } from '../lib/content.ts'
 import { addAttempt } from '../lib/store.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
-import { Explain } from '../ui/Explain.tsx'
+import { Explain, LanguageChoice } from '../ui/Explain.tsx'
 import { Dock } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
 
@@ -24,19 +24,23 @@ export function LessonPage({ topic }: { topic: Topic }) {
   }
   return (
     <>
-      <header><h1>{topicInfo(topic.id).title}</h1><Explain text={lesson.intro} /></header>
+      <header className="lesson-head">
+        <div><h1>{topicInfo(topic.id).title}</h1><Explain text={lesson.intro} /></div>
+        <LanguageChoice />
+      </header>
       {lesson.sections.map((s) => (
-        <section key={s.title}>
-          <h2>{s.title}</h2>
-          <Explain text={s.body} />
+        <section key={s.title} className="pair">
+          <div><h2>{s.title}</h2><Explain text={s.body} /></div>
           {s.code && <Code code={s.code} />}
         </section>
       ))}
       <section>
         <h2>{lesson.example.title}</h2>
-        {diagram && <Diagram boxes={diagram} />}
         <p>Read it and decide what it prints before you look.</p>
-        {Object.entries(lesson.example.files).map(([name, code]) => <Code key={name} name={name} code={code} />)}
+        <div className="pair">
+          {diagram && <Diagram boxes={diagram} />}
+          <div>{Object.entries(lesson.example.files).map(([name, code]) => <Code key={name} name={name} code={code} />)}</div>
+        </div>
         {shown
           ? <><Output text={exampleOutput(topic.id)} label="Output, recorded on JDK 8" /><Explain text={lesson.example.notes} /></>
           : <button type="button" className="secondary" onClick={() => setShown(true)}>Show the output</button>}
@@ -46,10 +50,8 @@ export function LessonPage({ topic }: { topic: Topic }) {
         <h2>Common mistakes</h2>
         {lesson.mistakes.map((m, i) => (
           <article key={i} className="mistake">
-            <p className="bad">{RESULT[m.result]}</p>
-            <Code code={m.wrong} />
-            <p className="good">Fixed</p>
-            <Code code={m.right} />
+            <div><p className="bad">{RESULT[m.result]}</p><Code code={m.wrong} /></div>
+            <div><p className="good">Fixed</p><Code code={m.right} /></div>
             <Explain text={m.why} />
           </article>
         ))}

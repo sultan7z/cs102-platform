@@ -4,10 +4,11 @@ import { traceFacts } from '../lib/content.ts'
 import { compareOutput } from '../lib/progress.ts'
 import { plainQuotes } from '../lib/text.ts'
 import { addAttempt } from '../lib/store.ts'
+import { LevelMark } from '../ui/Cells.tsx'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain } from '../ui/Explain.tsx'
-import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
+import { Dock, Onward, type Flow } from '../ui/Layout.tsx'
 
 export const PredictBox = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <label className="predict">
@@ -54,7 +55,7 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
 
   return (
     <>
-      <header className="small"><h1>{trace.title}</h1><p>{LEVELS[trace.level]}</p></header>
+      <header className="small"><h1>{trace.title}</h1><p><LevelMark level={trace.level} /></p></header>
       <div className="duo">
         {checked && (
           <section>

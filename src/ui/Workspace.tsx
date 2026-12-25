@@ -23,6 +23,7 @@ interface Props {
   suggestions: boolean
   exam?: boolean
   onBack: () => void
+  backLabel?: string
   onOutcome?: (outcome: Outcome, files: Files, tests: boolean) => void
   /** The way forward: after a run, or at any time in an exam. */
   next?: ReactNode
@@ -32,7 +33,7 @@ interface Props {
 }
 
 /** A phone shows either the code or the result. A computer shows task, code and result together. */
-export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, onOutcome, next, header, task }: Props) {
+export function Workspace({ files, onFiles, problem, expected, suggestions, exam, onBack, backLabel = 'Back', onOutcome, next, header, task }: Props) {
   const desk = useDesk()
   const names = Object.keys(files)
   const [file, setFile] = useState(names[0])
@@ -96,7 +97,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     </>
   )
   const dock = (
-    <Dock onBack={onBack} backLabel={exam && desk ? 'Previous question' : (problem || exam) && !desk ? 'Back to the task' : 'Back'}>
+    <Dock onBack={onBack} backLabel={exam && desk ? 'Previous question' : (problem || exam) && !desk ? 'Back to the task' : backLabel}>
       {hasMain && <button type="button" className={problem || onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(false)}>{problem ? 'Run main' : 'Run'}</button>}
       {problem && <button type="button" className={onward ? 'secondary' : 'primary'} disabled={running} onClick={() => void start(true)}>Run tests</button>}
       {onward}

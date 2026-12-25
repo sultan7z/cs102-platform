@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LanguageChoice } from '../ui/Explain.tsx'
 import { exportProgress, importProgress, saveSettings, useStore } from '../lib/store.ts'
 
 function download(text: string) {
@@ -26,11 +27,7 @@ export function SettingsPage() {
       <header><h1>Settings</h1></header>
       <section>
         <h2>Explanations open in</h2>
-        <div className="choice" role="radiogroup" aria-label="Explanation language">
-          {([['en', 'English'], ['ar', 'العربية']] as const).map(([value, label]) => (
-            <button key={value} type="button" role="radio" lang={value} aria-checked={settings.language === value} onClick={() => saveSettings({ language: value })}>{label}</button>
-          ))}
-        </div>
+        <LanguageChoice />
         <p className="fine">Every explanation also has its own switch. Code and exam questions stay in English.</p>
       </section>
       <section>

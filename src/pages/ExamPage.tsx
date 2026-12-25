@@ -38,12 +38,13 @@ function Preset({ exam }: { exam: Assessment }) {
     go(`exam/${id}`)
   }
   return (
-    <section className="preset">
-      <h2>{exam.title}</h2>
-      <p>{choice.minutes} minutes, {count} questions, {points} points</p>
-      <ul className="plain">{KINDS.filter(([key]) => choice.mix[key]).map(([key, kind, label]) => <li key={key} className="split"><span>{label}</span><span>{choice.mix[key]} × {POINTS[kind]} {POINTS[kind] === 1 ? 'point' : 'points'}</span></li>)}</ul>
+    <div className="preset">
+      <ul className="figures">
+        <li><b>{choice.minutes}</b> minutes</li><li><b>{count}</b> questions</li><li><b>{points}</b> points</li>
+      </ul>
+      <ul className="mix">{KINDS.filter(([key]) => choice.mix[key]).map(([key, kind, label]) => <li key={key} className={kind} style={{ flexGrow: choice.mix[key] * POINTS[kind] }}><b>{choice.mix[key]}</b><span>{label}<small>{choice.mix[key] * POINTS[kind]} {choice.mix[key] * POINTS[kind] === 1 ? 'point' : 'points'}</small></span></li>)}</ul>
       <p>Covers {topics.map((t) => topicInfo(t).title).join(', ') || 'nothing yet'}.</p>
-      <p className="notice">{custom ? 'You changed this format.' : exam.timed ? `The ${exam.minutes} minutes come from the syllabus. The rest of this format is an assumption.` : 'This format is an assumption. The syllabus gives only the date and weight.'} Ask your instructor about the {exam.timed ? '' : 'length, '}topics and question types, then change them here.</p>
+      <p className="fine">{custom ? 'You changed this format.' : exam.timed ? `The ${exam.minutes} minutes come from the syllabus. The rest of this format is an assumption.` : 'This format is an assumption. The syllabus gives only the date and weight.'} Ask your instructor about the {exam.timed ? '' : 'length, '}topics and question types, then change them here.</p>
       {editing && (
         <div className="format">
           <Stepper label="Minutes" value={choice.minutes} step={5} min={5} max={180} onChange={(minutes) => change({ minutes })} />
@@ -57,20 +58,24 @@ function Preset({ exam }: { exam: Assessment }) {
           {custom && <button type="button" className="link" onClick={reset}>Use the default format</button>}
         </div>
       )}
-      <button type="button" className="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Change the format'}</button>
-      <button type="button" className="primary" disabled={!count || !topics.length} onClick={start}>Start {exam.title}</button>
-    </section>
+      <div className="buttons">
+        <button type="button" className="primary" disabled={!count || !topics.length} onClick={start}>Start {exam.title}</button>
+        <button type="button" className="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Change the format'}</button>
+      </div>
+    </div>
   )
 }
 
 const when = (t: number) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t)
+
+const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso))
 
 export function ExamPage() {
   const { exams } = useStore()
   const running = exams.find((e) => !e.finishedAt && endsAt(e) > Date.now())
   const over = (a: Assessment) => +(daysUntil(a.start, Date.now()) < 0)
   const ready = assessments.filter((a) => a.covers.every(available)).sort((a, b) => over(a) - over(b))
-  const later = assessments.filter((a) => !ready.includes(a))
+  const [chosen, choose] = useState(ready[0]?.id)
   const past = exams.filter((e) => e !== running).reverse()
   const title = (id: string) => assessments.find((a) => a.id === id)?.title ?? 'Exam'
   return (
@@ -82,7 +87,14 @@ export function ExamPage() {
           <a className="primary" href={`#/exam/${running.id}`}>Continue</a>
         </section>
       )}
-      {ready.map((a) => <Preset key={a.id} exam={a} />)}
+      <ol className="presets">
+        {ready.map((a) => (
+          <li key={a.id} className={a.id === chosen ? 'open' : ''}>
+            <button type="button" aria-expanded={a.id === chosen} onClick={() => choose(a.id)}><b>{a.title}</b><span>{day(a.start)}</span><i>{a.weight}%</i></button>
+            {a.id === chosen && <Preset exam={a} />}
+          </li>
+        ))}
+      </ol>
       {past.length > 0 && (
         <section>
           <h2>Results</h2>
@@ -94,10 +106,6 @@ export function ExamPage() {
           </ul>
         </section>
       )}
-      <section>
-        <h2>Later</h2>
-        <p>{later.map((a) => a.title).join(', ')} open here once their topics are in the app.</p>
-      </section>
     </>
   )
 }

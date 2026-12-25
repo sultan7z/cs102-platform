@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { Topic } from '../../content/types.ts'
 import { bugFacts } from '../lib/content.ts'
 import { addAttempt } from '../lib/store.ts'
+import { LevelMark } from '../ui/Cells.tsx'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
-import { Dock, LEVELS, Onward, type Flow } from '../ui/Layout.tsx'
+import { Dock, Onward, type Flow } from '../ui/Layout.tsx'
 
 export interface Mark { file: string; line: number }
 
@@ -43,7 +44,7 @@ export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: 
   const fixed = bug.files[facts.file].split('\n').map((l, i) => (i + 1 === facts.line ? l.replace(/\S.*/, () => bug.fix) : l)).join('\n')
   return (
     <>
-      <header className="small"><h1>{bug.title}</h1><p>{LEVELS[bug.level]}</p></header>
+      <header className="small"><h1>{bug.title}</h1><p><LevelMark level={bug.level} /></p></header>
       {checked
         ? (
           <div className="duo">

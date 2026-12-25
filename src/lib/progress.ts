@@ -1,12 +1,23 @@
 import type { Assessment } from '../../content/course.ts'
 import type { Topic } from '../../content/types.ts'
-import { itemsOf } from './content.ts'
-import type { Attempt, Kind } from './store.ts'
+import { itemsOf, topicContent } from './content.ts'
+import type { Attempt, Kind, Settings } from './store.ts'
 
 const WEIGHTS: Record<Kind, number> = { lesson: 1, question: 3, trace: 4, bug: 2, problem: 6 }
 export const READY = 0.6
 
 export const latest = (attempts: Attempt[]) => new Map(attempts.map((a) => [`${a.topic}/${a.item}`, a]))
+
+export type Status = 'right' | 'wrong' | 'open'
+export interface Group { kind: Kind; cells: Status[] }
+
+/** The latest result of every item, grouped by kind. */
+export function statuses(topic: Topic, attempts: Attempt[]): Group[] {
+  const last = latest(attempts)
+  const status = (id: string): Status => { const a = last.get(`${topic.id}/${id}`); return !a ? 'open' : a.correct ? 'right' : 'wrong' }
+  const items = itemsOf(topic)
+  return [{ kind: 'lesson', cells: [status('lesson')] }, ...(['question', 'trace', 'bug', 'problem'] as const).map((kind) => ({ kind, cells: items.filter((i) => i.kind === kind).map((i) => status(i.item.id)) }))]
+}
 
 export interface Part { kind: Kind; done: number; total: number; next?: string }
 
@@ -43,6 +54,15 @@ export function suggest(covered: Topic[], attempts: Attempt[]): Suggestion | und
   const reason = focus.mastery === 0 ? 'start' : focus.mastery < READY ? 'continue' : 'weakest'
   return { topic: focus.topic.id, kind: part.kind, item: part.next, mastery: focus.mastery, reason }
 }
+
+/** Topics of the next assessment, and what to do next in them. */
+export function planFor(next: Assessment | undefined, presets: Settings['presets'], attempts: Attempt[]) {
+  const covers = next ? presets[next.id]?.covers ?? next.covers : []
+  const covered = covers.map(topicContent).filter((t): t is Topic => !!t)
+  return { covered, suggestion: suggest(covered, attempts) }
+}
+
+export const pathOf = (s: Suggestion) => `t/${s.topic}/${s.kind}${s.item && ['trace', 'bug', 'problem'].includes(s.kind) ? `/${s.item}` : ''}`
 
 export function compareOutput(expected: string, given: string) {
   const clean = (s: string) => s.replace(/\r/g, '').trimEnd().split('\n').map((l) => l.trimEnd())
