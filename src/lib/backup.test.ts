@@ -24,6 +24,10 @@ describe('valid backups', () => {
     ['an exam format without topics chosen yet', preset({ covers: [] })],
     ['fields from a later version', (b) => { b.settings.later = 1; b.attempts[0].later = 1 }],
     ['the time of a hint', (b) => { b.drafts[0].hinted = 1.8e12; Object.assign(b.attempts.find((a: Json) => a.kind === 'problem'), { hints: 2, hinted: 1.8e12 }) }],
+    ['help that was noted at the end of an exam, and an answer that was saved later', (b) => {
+      b.exams[0].items.find((i: Json) => i.kind === 'problem').help = { hints: 2, hinted: 1.7e12, shown: 1.7e12 }
+      b.attempts[0].graded = 1.8e12
+    }],
   ])('may have %s', (_, change) => expect(read(change)).not.toThrow())
   it('accept the format of every assessment', () => {
     for (const { id, minutes, covers, mix } of assessments) expect(read((b) => { b.settings.presets = { [id]: { minutes, covers, mix } } })).not.toThrow()
@@ -41,6 +45,8 @@ describe('damaged backups', () => {
     ['attempts[0]', (b) => { b.attempts[0] = null }],
     ['attempts[0].hinted', (b) => { b.attempts[0].hinted = 'today' }],
     ['drafts[0].hinted', (b) => { b.drafts[0].hinted = -1 }],
+    ['attempts[0].graded', (b) => { b.attempts[0].graded = 'later' }],
+    ['exams[0].items[0].help.shown', (b) => { b.exams[0].items[0].help = { shown: 'yes' } }],
     ['attempts[0].at', (b) => { b.attempts[0].at = '2026' }],
     ['attempts[0].kind', (b) => { b.attempts[0].kind = 'game' }],
     ['attempts[3].correct', (b) => { b.attempts[3].correct = 1 }],

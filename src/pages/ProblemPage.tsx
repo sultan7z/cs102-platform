@@ -11,6 +11,7 @@ import { go } from '../lib/router.ts'
 import { errorOf } from '../lib/errors.ts'
 import { record, startExercise } from '../lib/record.ts'
 import { useStore } from '../lib/store.ts'
+import { keepExamHelp } from '../lib/submit.ts'
 import { Code } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
@@ -60,13 +61,13 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
         <h2>{t('Hints')}</h2>
         {problem.hints.slice(0, draft.hints).map((h, i) => <div key={i} className="hint"><Explain text={h} /></div>)}
         {draft.hints < problem.hints.length
-          ? <button type="button" className="secondary" onClick={() => update({ hints: draft.hints + 1, hinted: Date.now() })}>{t('Show hint {at} of {total}', { at: draft.hints + 1, total: problem.hints.length })}</button>
+          ? <button type="button" className="secondary" onClick={() => { keepExamHelp(); update({ hints: draft.hints + 1, hinted: Date.now() }) }}>{t('Show hint {at} of {total}', { at: draft.hints + 1, total: problem.hints.length })}</button>
           : <p className="fine">{t('No more hints.')}</p>}
       </section>
       <section>
         <h2>{t('Solution')}</h2>
         {!open && <p>{t('Locked. Run {n} different versions of your own code first. You have run {done}.', { n: VERSIONS_BEFORE_SOLUTION, done: draft.tried.length })}</p>}
-        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); update({ seen: draft.seen ?? Date.now(), looked: Date.now() }) }}>{t('Show the solution')}</button>}
+        {open && !solution && <button type="button" className="secondary" onClick={() => { keepExamHelp(); setSolution(true); update({ seen: draft.seen ?? Date.now(), looked: Date.now() }) }}>{t('Show the solution')}</button>}
         {open && solution && (
           <>
             {facts.diagram && <Diagram boxes={facts.diagram} />}

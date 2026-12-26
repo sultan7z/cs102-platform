@@ -57,7 +57,7 @@ const files: Check = (v, at) => {
 const HINTS = whole(0, 50)
 const DAY_SECONDS = 86_400
 /** What an answer can say about how it came about. The kind of mistake is any text, so that a newer version can add kinds. */
-const facts = { id: optional(text), hints: optional(HINTS), hinted: optional(time), shown: optional(time), again: optional(flag), seconds: optional(number(0, DAY_SECONDS)), error: optional(text), review: optional(flag), session: optional(text) }
+const facts = { id: optional(text), hints: optional(HINTS), hinted: optional(time), shown: optional(time), again: optional(flag), seconds: optional(number(0, DAY_SECONDS)), graded: optional(time), error: optional(text), review: optional(flag), session: optional(text) }
 const attemptShape = shape({ at: time, kind: oneOf('lesson', 'question', 'trace', 'bug', 'problem'), topic: text, item: text, correct: flag, given: optional(text), exam: optional(text), ...facts })
 export const attempt: Check = (v, at) => {
   attemptShape(v, at)
@@ -83,7 +83,7 @@ const answerFits = ({ kind, topic, item, answer }: ExamItem) => {
 }
 
 const examItem: Check = (v, at) => {
-  shape({ kind: oneOf('question', 'trace', 'bug', 'problem'), topic: text, item: text, points: number(0.5, 100), answer: optional(text), files: optional(files), score: optional(number(0, 100)), detail: optional(text) })(v, at)
+  shape({ kind: oneOf('question', 'trace', 'bug', 'problem'), topic: text, item: text, points: number(0.5, 100), answer: optional(text), files: optional(files), help: optional(shape({ hints: optional(HINTS), hinted: optional(time), shown: optional(time) })), score: optional(number(0, 100)), detail: optional(text) })(v, at)
   const entry = v as ExamItem
   if (!byTopic.has(entry.topic) || !itemsOf(byTopic.get(entry.topic)!).some((i) => i.kind === entry.kind && i.item.id === entry.item)) unknown(at)
   if (entry.score !== undefined && entry.score > entry.points) damaged(`${at}.score`)

@@ -8,6 +8,7 @@ export type Kind = 'lesson' | 'question' | 'trace' | 'bug' | 'problem'
 
 export interface Attempt {
   key?: number
+  /** When it was answered. For an exam this is its end, however late the code was graded. */
   at: number
   kind: Kind
   topic: string
@@ -27,6 +28,8 @@ export interface Attempt {
   again?: boolean
   /** Active time on this exercise since the last answer to it, an estimate. */
   seconds?: number
+  /** When it was saved, if that was later than `at`. */
+  graded?: number
   /** Kind of mistake, one of `ERRORS` in errors.ts. */
   error?: string
   /** Answered as a repeat that was due. */
@@ -49,6 +52,8 @@ export interface ExamItem {
   /** Option number, typed output, or "File.java:line". */
   answer?: string
   files?: Record<string, string>
+  /** Help for a problem that was known when the exam ended, so that nothing later can change it. Missing in exams of older versions. */
+  help?: Pick<Attempt, 'hints' | 'hinted' | 'shown'>
   /** Missing until the item is graded. */
   score?: number
   detail?: string
@@ -189,10 +194,13 @@ const readLearning = (stored: Learning = EMPTY): Learning => (stored.version > L
 
 let epoch = 0
 
+/** Oldest first. The code of an exam may be graded after newer answers were saved. */
+const inOrder = (all: Attempt[]) => (all.every((a, i) => !i || all[i - 1].at <= a.at) ? all : [...all].sort((a, b) => a.at - b.at))
+
 /** Shows what the database holds. An entry that would break a page is left out, but not deleted. */
 async function load(from: IDBPDatabase) {
   const [attempts, drafts, exams, settings, copies = [], learning, now = 0] = await Promise.all([from.getAll('attempts'), from.getAll('drafts'), from.getAll('exams'), from.get('settings', 'main'), from.get('settings', RECOVERY), from.get('settings', LEARNING), from.get('settings', EPOCH)])
-  const good = { attempts: attempts.filter((a) => passes(attemptCheck, a)), drafts: drafts.filter((d) => passes(draftCheck, d)), exams: exams.filter((e) => passes(examCheck, e)) }
+  const good = { attempts: inOrder(attempts.filter((a) => passes(attemptCheck, a))), drafts: drafts.filter((d) => passes(draftCheck, d)), exams: exams.filter((e) => passes(examCheck, e)) }
   epoch = now
   set({
     ...good,
@@ -262,21 +270,25 @@ function listen(to: IDBPDatabase) {
   }
 }
 
+interface Store { put: (value: unknown, key?: string) => Promise<unknown>; get: (key: string) => Promise<unknown> }
+
 /**
- * Saves one thing. The same transaction checks that nobody replaced all progress in the meantime.
+ * Saves one change, completely or not at all. The same transaction checks that nobody replaced all progress in the meantime.
  * This also protects against a tab that slept and never got the message of the other one.
+ * `write` returns false when another tab was faster. Then this one shows what is saved.
  */
-async function save(name: (typeof STORES)[number], write: (store: { put: (value: unknown, key?: string) => Promise<unknown>; get: (key: string) => Promise<unknown> }) => Promise<unknown>) {
+async function save(names: (typeof STORES)[number][], write: (...stores: Store[]) => Promise<unknown>) {
   if (!db || state.stale) return
   try {
-    const tx = db.transaction([...new Set([name, 'settings'])], 'readwrite')
+    const tx = db.transaction([...new Set([...names, 'settings'])], 'readwrite')
     tx.done.catch(() => {})
     if ((await tx.objectStore('settings').get(EPOCH) ?? 0) !== epoch) {
       tx.abort()
       return set({ stale: true })
     }
-    await write(tx.objectStore(name))
+    const behind = await write(...names.map((name) => tx.objectStore(name))) === false
     await tx.done
+    if (behind) return await load(db)
     channel?.postMessage('changed')
   } catch (e) {
     set({ storageError: e instanceof Error ? e.message : String(e) })
@@ -285,34 +297,66 @@ async function save(name: (typeof STORES)[number], write: (store: { put: (value:
 
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-export function addAttempt(attempt: Omit<Attempt, 'at' | 'id' | 'key'>) {
-  const full: Attempt = { ...attempt, at: Date.now(), id: newId() }
-  set({ attempts: [...state.attempts, full] })
-  void save('attempts', (store) => store.put(full))
+export type NewAttempt = Omit<Attempt, 'at' | 'graded' | 'id' | 'key'>
+function complete(attempt: NewAttempt, at?: number): Attempt {
+  const now = Date.now()
+  const known = Object.fromEntries(Object.entries(attempt).filter(([, v]) => v !== undefined)) as NewAttempt
+  return { ...known, at: at ?? now, ...(at !== undefined && at < now && { graded: now }), id: newId() }
+}
+
+export function addAttempt(attempt: NewAttempt) {
+  const full = complete(attempt)
+  set({ attempts: inOrder([...state.attempts, full]) })
+  void save(['attempts'], (store) => store.put(full))
 }
 
 export function saveDraft(draft: Draft) {
   set({ drafts: { ...state.drafts, [draft.id]: draft } })
-  void save('drafts', (store) => store.put(draft))
+  void save(['drafts'], (store) => store.put(draft))
 }
 
+const withExam = (exam: Exam) => [...state.exams.filter((e) => e.id !== exam.id), exam].sort((a, b) => a.startedAt - b.startedAt)
+
+/** Saves an exam that is being written. A page that was left open can not open a closed exam again. */
 export function saveExam(exam: Exam) {
-  const others = state.exams.filter((e) => e.id !== exam.id)
-  set({ exams: [...others, exam].sort((a, b) => a.startedAt - b.startedAt) })
-  void save('exams', (store) => store.put(exam))
+  set({ exams: withExam(exam) })
+  void save(['exams'], async (store) => {
+    const saved = await store.get(exam.id) as Exam | undefined
+    return !(saved?.finishedAt && !exam.finishedAt) && store.put(exam)
+  })
+}
+
+/**
+ * Changes an exam and saves the answers that belong to the change, both or neither. The answers get the time when the exam ended.
+ * `change` runs on what this page knows and again on what is saved. It returns nothing when somebody has already done it.
+ */
+export function updateExam(id: string, change: (saved: Exam) => Exam | undefined, answers: NewAttempt[] = []) {
+  const known = state.exams.find((e) => e.id === id)
+  const next = known && change(known)
+  if (!next) return
+  // An older version saved an answer before its grade, so it can be there alone.
+  const there = new Set(state.attempts.filter((a) => a.exam === id).map((a) => `${a.topic}/${a.item}`))
+  const added = answers.filter((a) => !there.has(`${a.topic}/${a.item}`)).map((a) => complete({ ...a, exam: id }, next.finishedAt))
+  set({ exams: withExam(next), attempts: inOrder([...state.attempts, ...added]) })
+  void save(['exams', 'attempts'], async (exams, attempts) => {
+    const now = change(await exams.get(id) as Exam | undefined ?? known)
+    if (!now) return false
+    await exams.put(now)
+    for (const a of added) await attempts.put(a)
+  })
 }
 
 export function saveSettings(patch: Partial<Settings>) {
   const settings = { ...state.settings, ...patch }
   set({ settings })
-  void save('settings', (store) => store.put(settings, 'main'))
+  void save(['settings'], (store) => store.put(settings, 'main'))
 }
 
 export function saveLearning(patch: Partial<Pick<Learning, 'sessions' | 'skipped'>>) {
   const learning = { ...state.learning, ...patch }
   learning.sessions = learning.sessions.slice(-KEEP_SESSIONS)
   set({ learning })
-  if (learning.version <= LEARNING_VERSION) void save('settings', (store) => store.put(learning, LEARNING))
+  if (learning.version <= LEARNING_VERSION) void save(['settings'], (store) => store.put(learning, LEARNING))
 }
 
 export function exportProgress() {

@@ -23,9 +23,12 @@ export function knownHelp(all: Draft[], open: Draft | undefined, since?: number)
   return hinted.hinted === undefined ? shown : { hints: hinted.hints, hinted: hinted.hinted, ...shown }
 }
 
-type Answer = Pick<Attempt, 'kind' | 'topic' | 'item' | 'correct' | 'given' | 'exam' | 'error' | 'review' | 'session'>
+/** When the first answer with details was saved. The answers of an exam may be older than that. */
+export const detailedSince = (attempts: Attempt[]) => attempts.reduce<number | undefined>((first, a) => (a.id === undefined ? first : Math.min(first ?? Infinity, a.graded ?? a.at)), undefined)
 
-/** Saves an answer with what is known about it. `draft` is the code of a problem that was just tested. */
+type Answer = Pick<Attempt, 'kind' | 'topic' | 'item' | 'correct' | 'given' | 'error' | 'review' | 'session'>
+
+/** Saves an answer that was given now with what is known about it. Exams are in submit.ts. `draft` is the code of a problem that was just tested. */
 export function record(answer: Answer, draft?: Draft) {
   const now = clock.seconds()
   const seconds = Math.min(Math.round(now - from), DAY_SECONDS)
@@ -33,12 +36,10 @@ export function record(answer: Answer, draft?: Draft) {
   let help: Partial<Attempt> = {}
   if (answer.kind === 'problem') {
     const { drafts, attempts } = getState()
-    help = knownHelp(draftsOf(drafts, answer.topic, answer.item), draft, attempts.find((a) => a.id !== undefined)?.at)
+    help = knownHelp(draftsOf(drafts, answer.topic, answer.item), draft, detailedSince(attempts))
     // Drafts from before Phase 2 do not say whether they passed. Then a solved problem counts as passed.
     const old = draft && draft.passed === undefined && !draft.id.startsWith('review/') && attempts.some((a) => a.kind === 'problem' && a.topic === answer.topic && a.item === answer.item && a.correct && a.id === undefined && a.exam === undefined)
-    if (answer.exam === undefined && (draft?.passed || old)) help.again = true
+    if (draft?.passed || old) help.again = true
   }
-  const known = Object.fromEntries(Object.entries({ ...answer, ...help }).filter(([, v]) => v !== undefined)) as Answer
-  // An exam is graded all at once, so the time of a single answer is not known.
-  addAttempt({ ...known, ...(answer.exam === undefined && { seconds }) })
+  addAttempt({ ...answer, ...help, seconds })
 }
