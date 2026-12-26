@@ -40,6 +40,15 @@ describe('one concept, step by step', () => {
   })
 })
 
+it('gives the numbers of the examples in docs/mastery-engine.md and in the skill', () => {
+  const topic = 'inheritance-1'
+  const main = exercisesOf('method-overriding').main.filter((e) => e.topic === topic)
+  const [question, trace, problem] = [main.find((e) => e.kind === 'question')!, main.find((e) => e.kind === 'trace')!, main.find((e) => e.kind === 'problem' && e.level === 'easy')!]
+  const mastery = (s: Student) => readMastery(s.now.attempts, readWork(s.now.attempts, NOW)).concepts.get('method-overriding')!.mastery
+  expect(mastery(new Student().day(1).answer(topic, 'question', question.id).answer(topic, 'trace', trace.id).answer(topic, 'problem', problem.id))).toBeCloseTo(0.475)
+  expect(mastery(new Student().day(10).answer(topic, 'question', question.id, { correct: false }).day(6).answer(topic, 'question', question.id).answer(topic, 'trace', trace.id).answer(topic, 'problem', problem.id, { hints: 1 }))).toBeCloseTo(0.385)
+})
+
 describe('a topic', () => {
   const theory = (s: Student, t = T) => s.lesson(t).do(t, ['question', 'trace', 'bug'])
   it.each(topics.map((t) => [t.id]))('%s is never mastered without code', (id) => {
