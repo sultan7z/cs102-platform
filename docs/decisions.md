@@ -36,3 +36,4 @@
 | 32 | No mastery number under three different exercises | One question does not show a concept | 15 concepts stay without a number until there is more content |
 | 33 | The help for an exam is noted at its end, in the exam | The drafts know only the first and the newest look, so later looks would hide it | One more optional field |
 | 34 | Exams that older versions left without a grade get "unknown" where the drafts prove nothing | Guessing would invent evidence | Some of these answers never count as solved alone |
+| 35 | A result of Java for progress that was replaced is dropped | It belongs to answers that are no longer there | Somebody who imports during a run must run it again |

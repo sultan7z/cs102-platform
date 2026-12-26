@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: Phase 2.1.2, imports while Java works
+
+**Fixed**
+- An import or a restore while Java was still grading an exam or testing a problem: the late result no longer changes the new progress. Before, it could put a grade, an answer and old code into it.
+- An exam that is not finished can not get a grade.
+
+**Data**
+- Nothing new is stored.
+
 ## Unreleased: Phase 2.1.1, exams that are graded later
 
 **Fixed**

@@ -97,4 +97,4 @@ When instructions conflict, this order counts: the user's current request, this 
 
 ## Phases
 
-Phases 0, 1 and 1.1 are done and reviewed. Phase 2, the learning engine, was reviewed, and its corrections (Phase 2.1 and 2.1.1) are done and wait for the owner's review. Do not start Phase 3, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
+Phases 0, 1 and 1.1 are done and reviewed. Phase 2, the learning engine, was reviewed, and its corrections (Phase 2.1 to 2.1.2) are done and wait for the owner's review. Do not start Phase 3, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.

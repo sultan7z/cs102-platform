@@ -106,10 +106,10 @@ const fakeJava = (run) => async (page) => {
  * One problem in an exam that runs from 50 to 70 minutes after NOW, with a right program in it.
  * Java stops answering in the first frame of a page, and from the second one on it works. `java(0)` works at once.
  */
-async function openExam(lang) {
+async function openExam(lang, before) {
   const tests = JSON.parse(await readFile(path.join(import.meta.dirname, '../content/recorded/arrays-2d.json'), 'utf8')).p1.tests
   const java = (lost) => fakeJava(`(frame, name) => { if (frame <= ${lost}) return; send({ type: 'output', stream: 1, text: (${JSON.stringify(tests)})[+name.slice(4) - 1] }); return 'ok\\u0001\\u0001\\u0001' }`)
-  const opened = await open({ width: 1440, height: 900, lang, before: java(1) })
+  const opened = await open({ width: 1440, height: 900, lang, before: before ?? java(1) })
   const problem = topics.find((t) => t.id === 'arrays-2d').problems[0]
   await older(opened.page, (d) => {
     d.settings = { ui: lang }
@@ -119,6 +119,43 @@ async function openExam(lang) {
   })
   return { ...opened, java }
 }
+/** A Java that gives the right output of arrays-2d/p1, but keeps the first program until the test lets it go. */
+const P1 = JSON.parse(await readFile(path.join(import.meta.dirname, '../content/recorded/arrays-2d.json'), 'utf8')).p1.tests
+const heldJava = () => fakeJava(`(frame, name) => {
+  const answer = () => { window.answered = (window.answered ?? 0) + 1; send({ type: 'output', stream: 1, text: (${JSON.stringify(P1)})[+name.slice(4) - 1] }); send({ id, value: 'ok\\u0001\\u0001\\u0001' }) }
+  if (window.free) answer(); else window.held = answer
+}`)
+const isHeld = (page) => page.waitForFunction(() => document.querySelector('iframe[title=Java]')?.contentWindow.held)
+/** Every test program answers, and the app has handled the last answer. `database` then waits for everything that it saves. */
+const letGo = async (page) => {
+  await page.evaluate(() => { const java = document.querySelector('iframe[title=Java]').contentWindow; java.free = true; java.held() })
+  await page.waitForFunction((n) => document.querySelector('iframe[title=Java]').contentWindow.answered === n, P1.length)
+  await page.evaluate(() => new Promise((resolve) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = resolve; port2.postMessage(0) }))
+}
+const exported = async (page) => {
+  await visit(page, 'settings')
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /^(Export progress|تصدير التقدم)$/ }).click()])
+  return readFile(await file.path())
+}
+const importFile = async (page, buffer) => {
+  await visit(page, 'settings')
+  await page.setInputFiles('input[type=file]', { name: 'progress.json', mimeType: 'application/json', buffer })
+  await page.click('.preview .primary')
+  await page.waitForSelector('.backup [role=status]')
+}
+const finishExam = async (page) => {
+  await visit(page, 'exam/quiz-1-7')
+  await page.click('text=Review and finish')
+  await page.click('text=Finish the exam')
+}
+/** What can go wrong here, short enough for a message. */
+const brief = ({ attempts, drafts, exams }) => JSON.stringify({ finished: exams.map((e) => e.finishedAt !== undefined), scores: exams.map((e) => e.items[0].score ?? null), answers: attempts.length, mine: [...exams.map((e) => e.items[0]), ...drafts].map((x) => Object.values(x.files).join().includes('my own code')) })
+const expectSame = async (page, wanted, what) => {
+  const now = await database(page)
+  if (brief(now) !== brief(wanted)) throw new Error(`${what}: ${brief(now)} instead of ${brief(wanted)}`)
+  expectEqual(now, wanted, what)
+}
+
 const showSolution = async (page) => {
   await visit(page, 't/arrays-2d/problem/p1')
   await page.getByRole('button', { name: /^(Show the solution|اعرض الحل)$/ }).click()
@@ -758,6 +795,88 @@ const uses = {
     const { attempts, exams } = await database(page)
     const found = JSON.stringify([attempts.length, Math.round((attempts[0].at - NOW.getTime()) / 60_000), exams[0].items[0].score])
     if (found !== '[1,60,4]') throw new Error(`answers, minutes and grade: ${found}`)
+    await context.close()
+  },
+  async 'restore: a grade that comes after an import does not touch what was imported'() {
+    for (const lang of ['en', 'ar']) {
+      const { page, context, errors } = await openExam(lang, heldJava())
+      await page.clock.fastForward(3600_000)
+      const file = await exported(page)
+      await visit(page, 'exam/quiz-1-7')
+      await page.click('.cm-content')
+      await page.keyboard.press('Control+Home')
+      await page.keyboard.type('// my own code\n')
+      await finishExam(page)
+      await isHeld(page)
+      const submitted = await database(page)
+      if (brief(submitted) !== '{"finished":[true],"scores":[null],"answers":0,"mine":[true,false]}') throw new Error(`submitted: ${brief(submitted)}`)
+      await importFile(page, file)
+      const restored = await database(page)
+      if (brief(restored) !== '{"finished":[false],"scores":[null],"answers":0,"mine":[false,false]}') throw new Error(`restored: ${brief(restored)}`)
+      await letGo(page)
+      await expectSame(page, restored, 'after the old grade')
+      await page.reload()
+      await page.waitForSelector('main h1')
+      await expectSame(page, restored, 'after a reload')
+      // The way back: the recovery copy has the submitted exam, and a new grading works.
+      await visit(page, 'settings')
+      await page.click('.copies button')
+      await page.click('.preview .primary')
+      await page.waitForSelector('.backup [role=status]')
+      await visit(page, 'exam/quiz-1-7')
+      await isHeld(page)
+      await letGo(page)
+      await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('100%'))
+      const graded = await database(page)
+      if (brief(graded) !== '{"finished":[true],"scores":[4],"answers":1,"mine":[true,false]}') throw new Error(`graded again: ${brief(graded)}`)
+      expectEqual([graded.attempts[0].at, errors], [submitted.exams[0].finishedAt, []], 'time and errors')
+      await context.close()
+    }
+  },
+  async 'restore: two tabs that grade while one of them imports'() {
+    const { page, context } = await openExam('en', heldJava())
+    await page.clock.fastForward(3600_000)
+    const file = await exported(page)
+    await finishExam(page)
+    await isHeld(page)
+    // This tab never hears from the first one.
+    const other = await context.newPage()
+    other.setDefaultTimeout(8000)
+    await other.addInitScript(() => { delete window.BroadcastChannel })
+    await other.clock.install({ time: NOW.getTime() + 3700_000 })
+    await heldJava()(other)
+    await other.goto(`${origin}#/exam/quiz-1-7`)
+    await isHeld(other)
+    await importFile(page, file)
+    const restored = await database(page)
+    const reloaded = other.waitForEvent('load')
+    await letGo(other).catch(() => { /* The page may load again before the last question. */ })
+    await reloaded
+    await letGo(page)
+    await expectSame(page, restored, 'after both grades')
+    await other.waitForSelector('.exam-bar')
+    await expectSame(other, restored, 'after the other tab loaded again')
+    await context.close()
+  },
+  async 'restore: a practice run that ends after an import is not an answer of the imported progress'() {
+    const { page, context } = await openExam('en', heldJava())
+    const file = await exported(page)
+    await visit(page, 't/arrays-2d/problem/p1')
+    await page.waitForSelector('.cm-content')
+    await page.click('.actions .primary')
+    await isHeld(page)
+    await importFile(page, file)
+    const restored = await database(page)
+    await letGo(page)
+    await expectSame(page, restored, 'after the old run')
+    // The same run without an import still counts when the student has left the page.
+    await visit(page, 't/arrays-2d/problem/p1')
+    await page.evaluate(() => { const java = document.querySelector('iframe[title=Java]').contentWindow; java.free = false; java.held = undefined; java.answered = 0 })
+    await page.click('.actions .primary')
+    await isHeld(page)
+    await visit(page, 'settings')
+    await letGo(page)
+    expectEqual((await database(page)).attempts.map((a) => a.item), ['p1'], 'a run without an import')
     await context.close()
   },
   async 'exam: when the time ends while the app is closed, only help from before that end counts'() {

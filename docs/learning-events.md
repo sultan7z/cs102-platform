@@ -48,6 +48,8 @@ Java can come days after the end of an exam. Three times are kept apart:
 - If the time ends while no page of the exam is open, `keepExamHelp` writes the note before the next hint or solution opens.
 - The grade and its answer are saved in one transaction, which first looks at the saved exam. So another tab or a second try adds nothing.
 - Answers are always in the order of `at`, also when one is added late.
+- An import or a restore ends every run of Java that has not answered yet. `progressId` in `src/lib/store.ts` changes with each of them. Grading and practice remember it when they start, and a result for another progress is dropped. It is no answer, no mistake and no failure of Java. If the new progress has an exam that waits, its report grades it again.
+- A grade also needs the exam it was made for: ended at the same moment, with the same problem and the same code in that place, and without a grade. This is checked on the page and again in the transaction.
 
 An exam that an older version closed has no note. Then the drafts decide:
 
