@@ -102,6 +102,59 @@ const fakeJava = (run) => async (page) => {
   </script>` }))
 }
 
+/**
+ * One problem in an exam that runs from 50 to 70 minutes after NOW, with a right program in it.
+ * Java stops answering in the first frame of a page, and from the second one on it works. `java(0)` works at once.
+ */
+async function openExam(lang) {
+  const tests = JSON.parse(await readFile(path.join(import.meta.dirname, '../content/recorded/arrays-2d.json'), 'utf8')).p1.tests
+  const java = (lost) => fakeJava(`(frame, name) => { if (frame <= ${lost}) return; send({ type: 'output', stream: 1, text: (${JSON.stringify(tests)})[+name.slice(4) - 1] }); return 'ok\\u0001\\u0001\\u0001' }`)
+  const opened = await open({ width: 1440, height: 900, lang, before: java(1) })
+  const problem = topics.find((t) => t.id === 'arrays-2d').problems[0]
+  await older(opened.page, (d) => {
+    d.settings = { ui: lang }
+    d.attempts = []
+    d.drafts = [{ id: 'arrays-2d/p1', files: problem.starter, hints: 0, tried: ['a', 'b'] }]
+    d.exams = [{ id: 'quiz-1-7', preset: 'quiz-1', startedAt: NOW.getTime() + 3000_000, minutes: 20, items: [{ kind: 'problem', topic: 'arrays-2d', item: 'p1', points: 4, files: problem.solution }] }]
+  })
+  return { ...opened, java }
+}
+const showSolution = async (page) => {
+  await visit(page, 't/arrays-2d/problem/p1')
+  await page.getByRole('button', { name: /^(Show the solution|اعرض الحل)$/ }).click()
+  await visit(page, '')
+}
+const loseJava = async (page) => {
+  await page.waitForSelector('main [role=status]')
+  await page.waitForTimeout(500)
+  await page.clock.fastForward(16_000)
+  await page.waitForSelector('[role=alert]')
+  const { attempts, exams } = await database(page)
+  expectEqual([attempts, exams[0].items[0].score], [[], undefined], 'an answer or a grade without Java')
+}
+const submitWithoutJava = async (page) => {
+  await visit(page, 'exam/quiz-1-7')
+  await page.click('text=Review and finish')
+  await page.click('text=Finish the exam')
+  await loseJava(page)
+}
+/** Opens the report, where Java now works, and compares what is saved and what the topic shows. */
+async function expectGraded(page, { lang, at, independent, note }) {
+  await visit(page, 'exam/quiz-1-7')
+  await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('100%'), undefined, { timeout: 20_000 })
+  const { attempts, exams } = await database(page)
+  const noted = await page.locator('main', { hasText: lang === 'ar' ? 'درجتك تبقى كما هي' : 'Your points stay' }).count() > 0
+  await picture(page, `exam-late-${lang}-${independent.slice(0, -1)}`)
+  await visit(page, 't/arrays-2d')
+  await page.click('.topic-mastery > summary')
+  const shown = (await page.locator('.numbers > div').nth(2).innerText()).match(/\d+%/)?.[0]
+  const [now, wanted] = [
+    { score: exams[0].items[0].score, right: attempts.map((a) => a.correct), minutesLate: attempts.map((a) => Math.round((a.at - at) / 60_000)), independent: shown, note: noted },
+    { score: 4, right: [true], minutesLate: [0], independent, note },
+  ].map((x) => JSON.stringify(x))
+  if (now !== wanted) throw new Error(`${now} instead of ${wanted}`)
+}
+
 const visit = async (page, route) => { await page.evaluate((r) => { location.hash = `#/${r}` }, route); await page.waitForTimeout(120) }
 
 const SIZES = [[375, 812], [390, 844], [430, 932], [768, 1024], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]]
@@ -664,6 +717,60 @@ const uses = {
       if (!alone.includes(help ? '0%' : '20%')) throw new Error(`${name}: ${alone}`)
       await context.close()
     }
+  },
+  async 'exam: a solution opened an hour before the end counts, also when Java comes back 4 days later'() {
+    const { page, context } = await openExam('en')
+    await showSolution(page)
+    await page.clock.fastForward(3600_000)
+    await submitWithoutJava(page)
+    await visit(page, '')
+    await page.reload()
+    await page.clock.fastForward(4 * 86_400_000)
+    await expectGraded(page, { lang: 'en', at: NOW.getTime() + 3600_000, independent: '0%', note: true })
+    await context.close()
+  },
+  async 'exam: a solution opened after the end changes nothing, also when Java comes back later'() {
+    const { page, context } = await openExam('ar')
+    await page.clock.fastForward(3600_000)
+    await submitWithoutJava(page)
+    await page.clock.fastForward(600_000)
+    await showSolution(page)
+    await page.reload()
+    await expectGraded(page, { lang: 'ar', at: NOW.getTime() + 3600_000, independent: '20%', note: false })
+    await context.close()
+  },
+  async 'exam: two tabs that grade at the same time save one answer'() {
+    const { page, context, java } = await openExam('en')
+    await page.clock.fastForward(3600_000)
+    await submitWithoutJava(page)
+    const other = await context.newPage()
+    other.setDefaultTimeout(8000)
+    await java(0)(other)
+    await other.goto(origin)
+    await other.waitForSelector('main h1')
+    await visit(page, '')
+    await page.reload()
+    await page.waitForSelector('main h1')
+    const both = [page, other]
+    await Promise.all(both.map((p) => p.evaluate(() => { location.hash = '#/exam/quiz-1-7' })))
+    await Promise.all(both.map((p) => p.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('100%'), undefined, { timeout: 20_000 })))
+    await page.waitForTimeout(500)
+    const { attempts, exams } = await database(page)
+    const found = JSON.stringify([attempts.length, Math.round((attempts[0].at - NOW.getTime()) / 60_000), exams[0].items[0].score])
+    if (found !== '[1,60,4]') throw new Error(`answers, minutes and grade: ${found}`)
+    await context.close()
+  },
+  async 'exam: when the time ends while the app is closed, only help from before that end counts'() {
+    const { page, context } = await openExam('en')
+    await page.clock.fastForward(3 * 3600_000)
+    await showSolution(page)
+    await page.clock.fastForward(4 * 86_400_000)
+    await visit(page, 'exam/quiz-1-7')
+    await page.clock.fastForward(1000)
+    await loseJava(page)
+    await page.reload()
+    await expectGraded(page, { lang: 'en', at: NOW.getTime() + 4200_000, independent: '20%', note: false })
+    await context.close()
   },
   async 'topic: everything right twice is mastered without any later topic, and nothing contradicts it'() {
     for (const [lang, id] of [['en', 'class-design-2'], ['ar', 'inheritance-2']]) {

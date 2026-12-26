@@ -34,3 +34,5 @@
 | 30 | One rule for help in practice and exams, 12 hours or the same day for a fresh solution, 3 days until it is forgotten | A solution read before an exam is not own work, and midnight is no pause | Somebody who read a solution in the evening and knows it the next morning waits until later |
 | 31 | A topic asks only for its own exercises | Nobody should need chapter 6 to finish chapter 4 | A concept can be mastered in its topic and still get better later |
 | 32 | No mastery number under three different exercises | One question does not show a concept | 15 concepts stay without a number until there is more content |
+| 33 | The help for an exam is noted at its end, in the exam | The drafts know only the first and the newest look, so later looks would hide it | One more optional field |
+| 34 | Exams that older versions left without a grade get "unknown" where the drafts prove nothing | Guessing would invent evidence | Some of these answers never count as solved alone |

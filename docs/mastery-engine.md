@@ -41,6 +41,7 @@ Finished work no longer decides anything about mastery. A student who does every
 - Hints that are on the screen count. Hints that were opened elsewhere, for example before an exam, count for 3 calendar days.
 - Midnight changes nothing: a solution read at 23:50 is still fresh at 00:10.
 - An exam keeps its marks and its right answers. Only "code alone" and the credit change, and the report says so. The way back is the same problem or another one, 3 days later or without help.
+- What counts for an exam is its end, also when Java grades the code days later. See [learning-events.md](learning-events.md).
 - If nobody recorded the help, it is unknown. Hints that were opened before Phase 2.1 have no time. They are older than the first detailed answer, and without one they are unknown.
 - Several answers to one problem on a day, in whatever places, are one observation: the first success. A failed exam adds its own.
 

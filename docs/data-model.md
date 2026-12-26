@@ -39,6 +39,10 @@ Mastery, repeats, advice and readiness are calculated and never saved.
 
 `hinted` in answers and drafts: when a hint was opened last. Optional, no migration. Older versions of the app ignore it.
 
+## New in Phase 2.1.1
+
+`help` in the problems of an exam: the help that was known at its end. `graded` in an answer: when it was saved, if that was later. Both are optional, without a migration. Older versions accept them and ignore them.
+
 ## Backup file
 
 JSON with `format: "cs102-progress"`, `version: 1`, `savedAt`, `attempts`, `drafts`, `exams`, `settings` and, when used, `learning`. It never contains the recovery copies.

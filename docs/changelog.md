@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: Phase 2.1.1, exams that are graded later
+
+**Fixed**
+- When Java was not available at the end of an exam, the later grade used the help and the day of the grading. Now the help and the time of the end of the exam count. A solution opened after the end changes nothing, and one opened before it is not forgotten.
+- Two tabs, or a crash between two steps, can no longer save an answer of an exam twice. A page that was left open can no longer open a closed exam again.
+
+**Data**
+- Two new optional fields: `help` in the problems of an exam, `graded` in answers. No migration.
+
 ## Unreleased: Phase 2.1, corrections after the independent review
 
 **Fixed**

@@ -12,6 +12,7 @@ Every answer is saved once, in the store `attempts` of IndexedDB on the student'
 | `id` | Phase 2 | Marks an answer with full details |
 | `hints` | Phase 2 | How many hints of a problem were open |
 | `hinted` | Phase 2.1 | The hints were not open during the answer, for example in an exam. This is when one was opened last |
+| `graded` | Phase 2.1.1 | When the answer was saved, if that was after `at`. Only in exams |
 | `shown` | Phase 2 | When the solution was last open before the answer |
 | `again` | Phase 2 | The same code had already passed |
 | `seconds` | Phase 2 | Active time on this exercise, an estimate |
@@ -32,6 +33,31 @@ Old answers have none of the new fields. The app never fills them with guesses:
 
 - Unknown help is "unknown". It counts 0.8 and is left out of the part "code alone".
 - The update adds two things that the saved code proves, also to old answers in exams. A draft without opened hints proves 0 hints. A draft whose solution was opened before the answer proves when.
+
+## Exams that wait for Java
+
+Java can come days after the end of an exam. Three times are kept apart:
+
+| Time | Field | Used for |
+|---|---|---|
+| End of the exam, at most start plus minutes | `finishedAt` of the exam, `at` of its answers | Help, days, mastery, repeats, history |
+| Grading | `graded` of the answer | Only to know how old the first detailed answer is |
+| Opening help | `seen`, `looked`, `hinted` of the draft | Compared with the end of the exam |
+
+- `submitExam` in `src/lib/submit.ts` closes the exam and notes for each problem what was known about help (`help`, with `hints`, `hinted`, `shown`). Reloads, failures of Java and backups keep it, and nothing changes it later.
+- If the time ends while no page of the exam is open, `keepExamHelp` writes the note before the next hint or solution opens.
+- The grade and its answer are saved in one transaction, which first looks at the saved exam. So another tab or a second try adds nothing.
+- Answers are always in the order of `at`, also when one is added late.
+
+An exam that an older version closed has no note. Then the drafts decide:
+
+| Known | Help |
+|---|---|
+| Solution or hint opened before the end, with a time | Counts as always |
+| First look after the end | None |
+| First look long before, newest look after the end | Unknown |
+| Several hints, the newest after the end | Unknown |
+| No saved code, or a look without a second time from before the first detailed answer | Unknown |
 - Time, kind of help and sessions of old answers stay unknown.
 
 ## Active time
