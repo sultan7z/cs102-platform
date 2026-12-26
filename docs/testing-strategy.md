@@ -18,11 +18,12 @@ These checks do not see whether a page is *good*. After a visible change, look a
 
 `src/lib/profiles.fixture.ts` builds twelve invented students (A to L), from a new one to one whose Java always fails. For each one `src/lib/learn.test.ts` checks finished work, mastery, confidence, code alone, repeats, advice, sessions and readiness. It also checks rules that must hold for everybody: every value from 0 to 1 and a real number, the same result twice, no gain from repeating one exercise, no loss from a broken Java, and missing work that is never shown as wrong. The results are in [mastery-engine.md](mastery-engine.md).
 
-Five more files came from the independent reviews of Phase 2:
+Six more files came from the independent reviews of Phase 2:
 
 - `exposure.test.ts`: solutions and hints before practice, sessions, repeats and exams, midnight, the way back, marks that stay, unknown help.
 - `submit.test.ts`: exams that wait for Java, with controlled times and a small database in memory (`idb.fixture.ts`): help before and after the end, midnight, time over, restarts, failures, two tabs, backups, exams of older versions, practice in between. `npm run ui` repeats the most important ones in a browser.
 - `restore.test.ts`: imports and restores while Java grades, at every moment of the import, with a Java that answers only when the test says so. `npm run ui` repeats it with the real IndexedDB, two tabs and a practice run.
+- `tabs.test.ts`: several tabs with one database. Imports, recovery copies and failed imports at every moment while another tab starts, refreshes, updates old data or imports too. It compares every id and value. `npm run ui` repeats it with two real tabs and the real IndexedDB, where the order of the transactions is fixed.
 - `coverage.test.ts`: every topic alone, with and without code, a weak prerequisite and later topics, every concept with one or two exercises, a next step for every open condition, and words that never contradict numbers.
 - `routes.test.ts`: the address of all 289 exercises, and addresses that do not exist. `npm run ui` opens all 113 questions in the browser.
 

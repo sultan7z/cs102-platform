@@ -143,6 +143,75 @@ const importFile = async (page, buffer) => {
   await page.click('.preview .primary')
   await page.waitForSelector('.backup [role=status]')
 }
+/** The content of a backup file or of the database, with every id and value, without what is different by nature. */
+const plain = ({ savedAt: _, format: _f, version: _v, attempts, learning, ...rest }) => ({ ...rest, attempts: attempts.map(({ key: _, ...a }) => a), learning: learning ?? { version: 2, sessions: [], skipped: {} } })
+const expectFile = (text, wanted, what) => {
+  const now = JSON.parse(text)
+  if (`${sizes(now)}` !== `${sizes(wanted)}`) throw new Error(`${what}: the file has ${sizes(now)}, saved are ${sizes(wanted)}`)
+  expectEqual(JSON.parse(JSON.stringify(plain(now))), JSON.parse(JSON.stringify(plain(wanted))), what)
+}
+/**
+ * A second tab that stops right after it has asked for the answers of its first load, before it asks for anything else.
+ * It goes on when `replace` has asked for its own transaction in the first tab. So the order is always the same and nothing waits for a time.
+ * With `channel` it gets the exams only after the message about the replacement has gone past.
+ */
+async function openDuring(page, replace, { channel }) {
+  const other = await page.context().newPage()
+  other.setDefaultTimeout(8000)
+  let reached, go
+  const stopped = new Promise((r) => { reached = r })
+  const released = new Promise((r) => { go = r })
+  await other.route('**/hold', async (route) => { reached(); await released; await route.fulfill({ body: 'go' }) })
+  await other.addInitScript((listens) => {
+    if (!listens) delete window.BroadcastChannel
+    if (listens) {
+      const heard = new Promise((resolve) => {
+        const task = (next) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = next; port2.postMessage(0) }
+        new BroadcastChannel('cs102').addEventListener('message', ({ data }) => { if (data === 'replaced') task(() => task(resolve)) })
+      })
+      const getAll = IDBObjectStore.prototype.getAll
+      let first = !sessionStorage.opened
+      sessionStorage.opened = 1
+      IDBObjectStore.prototype.getAll = function (...args) {
+        const request = getAll.apply(this, args)
+        if (!first || this.name !== 'exams' || this.transaction.mode !== 'readonly') return request
+        first = false
+        const add = request.addEventListener.bind(request)
+        request.addEventListener = (type, listener, ...more) => add(type, type === 'success' ? (e) => heard.then(() => listener(e)) : listener, ...more)
+        return request
+      }
+    }
+    const real = IDBDatabase.prototype.transaction
+    let held = false
+    IDBDatabase.prototype.transaction = function (names, mode, ...rest) {
+      const tx = real.call(this, names, mode, ...rest)
+      if (held || mode === 'readwrite' || ![names].flat().includes('attempts')) return tx
+      held = true
+      const wait = new XMLHttpRequest()
+      wait.open('GET', 'hold', false)
+      wait.send()
+      return tx
+    }
+  }, channel)
+  await other.clock.install({ time: NOW })
+  await page.evaluate(() => {
+    const real = IDBDatabase.prototype.transaction
+    IDBDatabase.prototype.transaction = function (names, mode, ...rest) {
+      const tx = real.call(this, names, mode, ...rest)
+      if (mode === 'readwrite' && [names].flat().length === 4) window.replacing = true
+      return tx
+    }
+  })
+  let loads = 0
+  const again = new Promise((r) => { other.on('load', () => { if (++loads === 2) r(true) }) })
+  const opening = other.goto(`${origin}#/settings`)
+  await stopped
+  await replace()
+  await page.waitForFunction(() => window.replacing)
+  go()
+  await opening
+  return { other, again: () => Promise.race([again, new Promise((r) => { setTimeout(r, 3000, false) })]) }
+}
 const finishExam = async (page) => {
   await visit(page, 'exam/quiz-1-7')
   await page.click('text=Review and finish')
@@ -795,6 +864,48 @@ const uses = {
     const { attempts, exams } = await database(page)
     const found = JSON.stringify([attempts.length, Math.round((attempts[0].at - NOW.getTime()) / 60_000), exams[0].items[0].score])
     if (found !== '[1,60,4]') throw new Error(`answers, minutes and grade: ${found}`)
+    await context.close()
+  },
+  async 'two tabs: one that opens while the other imports shows and exports only the imported progress'() {
+    const { page, context } = await open({ width: 1440, height: 900, full: true })
+    expectEqual(sizes(await database(page)), [81, 11, 1], 'before')
+    await choose(page, fewer)
+    const { other, again } = await openDuring(page, () => page.click('.preview .primary'), { channel: true })
+    await page.waitForSelector('.backup [role=status]')
+    const loaded = await again()
+    const imported = await database(page)
+    expectEqual(sizes(imported), [5, 2, 0], 'imported')
+    expectFile(await exported(other), imported, 'export of the tab that was opening')
+    expectEqual(loaded, true, 'it loads again')
+    // Back to the first progress with the recovery copy, while a third tab opens.
+    await other.close()
+    await page.click('.copies button')
+    const third = await openDuring(page, () => page.click('.preview .primary'), { channel: true })
+    await page.waitForSelector('.backup [role=status]')
+    await third.again()
+    const restored = await database(page)
+    expectEqual(sizes(restored), [81, 11, 1], 'restored')
+    expectFile(await exported(third.other), restored, 'export after the recovery')
+    await third.other.reload()
+    expectFile(await exported(third.other), restored, 'export after a reload')
+    expectFile(await exported(page), restored, 'export of the first tab')
+    await context.close()
+  },
+  async 'two tabs: without messages between them, the old one still exports nothing old'() {
+    const { page, context } = await open({ width: 1440, height: 900, full: true })
+    await choose(page, fewer)
+    const { other, again } = await openDuring(page, () => page.click('.preview .primary'), { channel: false })
+    await page.waitForSelector('.backup [role=status]')
+    const imported = await database(page)
+    const files = []
+    other.on('download', (d) => files.push(d))
+    await other.getByRole('button', { name: 'Export progress' }).click()
+    const loaded = await again()
+    for (const f of files) expectFile(await readFile(await f.path()), imported, 'export of the tab that heard nothing')
+    expectEqual([loaded, files.length], [true, 0], 'it loads again and gives no file')
+    await other.waitForSelector('.backup')
+    expectFile(await exported(other), imported, 'export after it loaded again')
+    expectEqual(await database(page), imported, 'saved')
     await context.close()
   },
   async 'restore: a grade that comes after an import does not touch what was imported'() {

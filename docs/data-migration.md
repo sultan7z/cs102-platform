@@ -35,7 +35,11 @@ Three ways, from simple to complete: publish the old build again, "Restore previ
 
 Every import and every restore writes a new `epoch`. Each save checks it in the same transaction. A tab with old progress can therefore not write over restored progress, not even when it slept and heard nothing. It loads again instead. The one answer that was just given in the old tab is lost then, on purpose.
 
-Tabs tell each other about new answers with `BroadcastChannel`, which stays inside the browser.
+Tabs tell each other about new answers and about replacements with `BroadcastChannel`, which stays inside the browser. A tab listens before it reads anything, and once it knows that its progress is old, only loading the page again ends that.
+
+`load` in `src/lib/store.ts` reads all stores and the `epoch` in one transaction, so a page always shows one progress and its number. It shows nothing that is older than what the page already has. A page that is open and finds another `epoch` loads again, because its screen can still hold old code.
+
+An export reads everything again first. Without `BroadcastChannel` an old tab therefore notices a replacement when it saves, exports or is loaded again. Until then it shows the complete old progress. There is no polling.
 
 ## Rules for the next migration
 

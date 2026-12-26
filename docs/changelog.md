@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased: Phase 2.1.3, tabs that open during an import
+
+**Fixed**
+- A tab that was opening or refreshing while another tab imported or restored something could show and export a mix of the old and the new progress. It now reads everything in one transaction.
+- A tab can no longer miss the message about an import while it starts, and a slow load no longer forgets it.
+- A backup file always has what is saved now. A tab with old progress gives no file and loads again, also in a browser without messages between tabs.
+- A slow refresh can no longer hide an answer or code that came after it had started. They were saved, but not shown.
+- Two tabs that open together after an update prepare the old data once and make one recovery copy.
+
+**Data**
+- Nothing new is stored.
+
 ## Unreleased: Phase 2.1.2, imports while Java works
 
 **Fixed**

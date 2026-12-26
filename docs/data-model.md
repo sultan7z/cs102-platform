@@ -52,7 +52,7 @@ JSON with `format: "cs102-progress"`, `version: 1`, `savedAt`, `attempts`, `draf
 1. `readBackup` in `src/lib/backup.ts` checks the whole file as soon as it is chosen: types, ranges, dates, unique ids, links between answers, drafts and exams, and that every topic, item, assessment and grade part exists. It names the first wrong place, such as `settings.presets.quiz-1.covers`.
 2. A preview compares answers, saved code and exams on the device with the file, and shows its date.
 3. After the confirmation, `replaceWith` in `src/lib/store.ts` reads the current data, saves it as a recovery copy and writes the new data, **all in one transaction**. If the copy or anything else can't be saved, the browser keeps the old data. Without IndexedDB nothing is replaced.
-4. Each replacement gets a new number (`epoch`). Other tabs load again, and results of Java that were still on their way are dropped, see [learning-events.md](learning-events.md).
+4. Each replacement gets a new number (`epoch`). Other tabs load again, see [data-migration.md](data-migration.md#two-tabs), and results of Java that were still on their way are dropped, see [learning-events.md](learning-events.md).
 5. "Restore previous progress" uses the same function, so the way back also makes a copy and can be undone.
 
 What older backups may lack (`savedAt`, `grades`, `goal`, `plan`, display settings) and unknown extra fields are accepted. Unknown parts of the file are kept and are in the next export again. An unknown topic or item is refused, because the file would lose data without a word.
