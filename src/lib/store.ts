@@ -192,7 +192,16 @@ export function exportProgress() {
 }
 
 interface Copy extends Stored { savedAt: number }
-const worthKeeping = ({ attempts, drafts, exams, settings }: Stored) => !!(attempts.length || drafts.length || exams.length || Object.keys(settings?.grades ?? {}).length || settings?.plan?.done.length || Object.keys(settings?.plan?.notes ?? {}).length)
+/** The settings without everything that only says the default, so that two of them can be compared. */
+function customised(stored: Partial<Settings>) {
+  const { ui = 'en', theme = 'system', daily = DAILY.default, codeSize = CODE_SIZE.default, ...rest } = readSettings(stored)
+  return Object.fromEntries(Object.entries({ ui, theme, daily, codeSize, ...rest }).filter(([, v]) => v !== undefined))
+}
+const sorted = (v: unknown): unknown => (typeof v === 'object' && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, x]) => [key, sorted(x)])) : v)
+const sameSettings = (a: Partial<Settings>, b: Partial<Settings>) => JSON.stringify(sorted(customised(a))) === JSON.stringify(sorted(customised(b)))
+
+/** Any answer, any code, and any setting that somebody changed. Only a device nobody has used yet has nothing to lose. */
+const worthKeeping = ({ attempts, drafts, exams, settings }: Stored) => !!(attempts.length || drafts.length || exams.length || (settings && !sameSettings(settings, firstVisit())))
 
 /**
  * Puts other progress in place of the current one. The current one is first saved as a recovery copy.

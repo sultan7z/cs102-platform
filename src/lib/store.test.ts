@@ -116,6 +116,44 @@ describe('recovery copies', () => {
     await restoreProgress(getState().recovery[0].savedAt)
     expect(getState().attempts).toHaveLength(5)
   })
+  /** Found by the independent review of Phase 1.1: a changed goal was replaced and no copy was left. */
+  it('keep changed settings when there are no answers yet', async () => {
+    saveSettings({ daily: 11 })
+    const other = text((b) => { b.attempts = []; b.drafts = []; b.exams = []; b.settings.daily = 25 })
+    await importProgress(other)
+    expect(getState().settings.daily).toBe(25)
+    expect(getState().recovery).toMatchObject([{ attempts: 0, drafts: 0, exams: 0 }])
+    await restoreProgress(getState().recovery[0].savedAt)
+    expect(getState().settings).toMatchObject({ daily: 11, presets: {}, grades: {}, goal: 90 })
+    await restoreProgress(getState().recovery[0].savedAt)
+    expect(getState().settings.daily).toBe(25)
+  })
+  it.each<[string, Parameters<typeof saveSettings>[0]]>([
+    ['an exam format', { presets: { 'quiz-1': { minutes: 20, covers: ['arrays-2d'], mix: { questions: 5, traces: 1, bugs: 1, problems: 0 } } } }],
+    ['points', { grades: { [Object.keys(backup.settings.grades)[0]]: 1 } }],
+    ['the grade goal', { goal: 80 }],
+    ['the project plan', { plan: { done: ['x'], notes: {} } }],
+    ['the language', { ui: 'ar', language: 'ar' }],
+    ['the theme', { theme: 'light' }],
+    ['word suggestions', { suggestions: false }],
+    ['a setting of a newer version', { learning: { minutes: 45 } } as object],
+  ])('keep %s', async (_, patch) => {
+    saveSettings(patch)
+    await importProgress(JSON.stringify(backup))
+    expect(getState().recovery).toHaveLength(1)
+    await restoreProgress(getState().recovery[0].savedAt)
+    expect(getState().settings).toMatchObject(patch)
+  })
+  it('are not made for a device that nobody has used', async () => {
+    await importProgress(JSON.stringify(backup))
+    expect(getState().recovery).toEqual([])
+    fake.wipe()
+    await openStore()
+    saveSettings({ daily: 11 })
+    saveSettings({ daily: 10, theme: 'system', codeSize: 14, ui: 'en' })
+    await importProgress(JSON.stringify(backup))
+    expect(getState().recovery).toEqual([])
+  })
   it('are at most three', async () => {
     for (let i = 0; i < 6; i++) await importProgress(JSON.stringify(backup))
     const { recovery } = getState()

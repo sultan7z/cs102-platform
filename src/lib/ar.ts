@@ -384,6 +384,7 @@ export const ar: Record<string, string> = {
   'Done. This device now has {answers}.': 'تم. على هذا الجهاز الآن {answers}.',
   'Place in the file:': 'المكان في الملف:',
   'Recovery copies': 'نسخ الاستعادة',
+  'Only settings': 'إعدادات فقط',
   'Your progress from before the last replacements. Going back to one also keeps a copy of what you have now.': 'تقدمك قبل آخر عمليات الاستبدال. والرجوع إلى نسخة يحفظ أيضًا نسخة مما لديك الآن.',
   'Restore previous progress': 'استعد التقدم السابق',
   '{n} saved entries can not be read and are not shown. They were not deleted.': 'سجلات محفوظة لا يمكن قراءتها وغير معروضة: {n}. لم تُحذف.',
