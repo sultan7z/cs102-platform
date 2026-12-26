@@ -1,6 +1,6 @@
 /**
  * Opens the built app in Chromium and checks every screen: 8 sizes, both languages, both themes, empty and with progress.
- * Then it uses the app: keyboard, exam after a reload, study sessions, the update from the data of Phase 1.1, two tabs, backups and recovery copies, themes, offline, failures of Java, and real Java in the code workspace.
+ * Then it uses the app: keyboard, exam after a reload, study sessions, the update from the data of Phase 1.1, two tabs, backups and recovery copies, themes, offline, the visualizer, failures of Java, and real Java in the code workspace.
  * Needs Playwright (npm root -g). ONLY=<text> runs only the uses with this text in their name. PART=1/3 runs the first third, so that parts can run at the same time. JAVA=0 skips the part that downloads CheerpJ. SHOTS=<dir> saves pictures.
  */
 import { createServer } from 'node:http'
@@ -9,6 +9,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { topics } from '../content/index.ts'
+import { visualizerUses } from './ui-visualizer.mjs'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.join(import.meta.dirname, '../dist')
@@ -284,7 +285,7 @@ const inspect = () => {
     if (!inText && box.height < 24 && !el.matches('input')) problems.push(`only ${Math.round(box.height)}px high: ${label}`)
     if (el.matches('.primary, .secondary') && el.scrollWidth > el.clientWidth + 1) problems.push(`text cut off: ${label}`)
     if (el.matches('.side-topics a') && [...el.children].some((c) => c.scrollWidth > c.clientWidth + 1)) problems.push(`title cut off: ${label}`)
-    if (box.right > innerWidth + 1 || box.left < -1) { if (!el.closest('.lines, .editor, .file-tabs, .skip') && !el.matches('.skip')) problems.push(`outside the screen: ${label}`) }
+    if (box.right > innerWidth + 1 || box.left < -1) { if (!el.closest('.lines, .editor, .file-tabs, .skip, .picture') && !el.matches('.skip')) problems.push(`outside the screen: ${label}`) }
   }
   return problems
 }
@@ -1145,6 +1146,8 @@ if (process.env.JAVA !== '0') {
     await context.close()
   }
 }
+
+Object.assign(uses, visualizerUses({ open, visit, inspect, database, expectEqual, picture, origin }))
 
 const { ONLY } = process.env
 const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number)
