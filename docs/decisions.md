@@ -38,3 +38,9 @@
 | 34 | Exams that older versions left without a grade get "unknown" where the drafts prove nothing | Guessing would invent evidence | Some of these answers never count as solved alone |
 | 35 | A result of Java for progress that was replaced is dropped | It belongs to answers that are no longer there | Somebody who imports during a run must run it again |
 | 36 | A tab that finds other progress loads the page again and never changes over by itself | Its screen can still hold old code, which it would then save into the new progress | Unsaved text in that tab is lost |
+| 37 | Traces of the visualizer are recorded on JDK 8 under the debugger interface, not written by hand | A wrong arrow teaches something wrong, and the right output does not prove the steps | A recorder of its own to maintain, development only |
+| 38 | Events, and a pure function that applies them, with a kept state every 32 events | Going back is exact, and small files stay readable in a diff | The engine must know every kind of event |
+| 39 | The recorder refuses what it does not know | A gap is better than a guess | Some useful programs need another form |
+| 40 | Strings are drawn in their variable | They never change, and arrows to them hide what matters | The page cannot teach `==` between strings |
+| 41 | Below 1024 px one view at a time, no arrows | A small copy of the desktop is not readable. Labels connect instead | The student sees less at once |
+| 42 | Predictions in the visualizer are not saved | Owner's rule for Phase 3.1. They are for thinking, not for marks | The advice does not learn from them |

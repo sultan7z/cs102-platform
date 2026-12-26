@@ -6,7 +6,7 @@ The app in this repository is the starting point. JavaLab grows from it, because
 
 ## Requirements and current state
 
-Checked in the code on 25 December 2026, after Phase 2.
+Checked in the code on 25 December 2026, after Phase 2. The row about the visualizer was updated after Phase 3.1.
 
 | Requirement | State | Now | Gap |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Checked in the code on 25 December 2026, after Phase 2.
 | Isolated execution | Have | Runs in the student's own browser, with a time limit | - |
 | Automated grading | Have | Output tests, part marks | No score for design or readability |
 | Hidden test cases | Missing | All tests are visible | On a static site they can be unshown, not secret |
-| Java visualizer | Partly | Line by line with output, generated class diagrams | Variables, stack, heap, Run, Restart, speed |
+| Java visualizer | Partly | 16 recorded programs with stack, heap, references, console, explanations and predictions. Line by line with output in the exercises, generated class diagrams | Programs of the student |
 | Practice problems | Have | 8 to 10 for each topic | - |
 | Exam simulator | Have | Five timed presets with reports | Formats are assumptions |
 | Revision system, mistake notebook | Have | Waits that follow the student, kinds of mistakes, grouping by concept | - |

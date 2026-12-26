@@ -78,6 +78,17 @@ The coverage test found two gaps in the topics before Quiz 1. They are not fixed
 | The worked example gives the same number as the app | PASS, 0.385 |
 | Scenarios of `evals.md` in a new session | NOT TESTED |
 
+## After Phase 3.1
+
+26 December 2026. `java2-visualizer` now points to the visualizer of the app and its recorder.
+
+| Check | Status |
+|---|---|
+| `quick_validate.py` for `java2-visualizer`, `claude plugin validate .claude` | PASS |
+| Only Markdown, no `allowed-tools`, no hooks | PASS |
+| 107 links in documents and skills | PASS |
+| Scenarios of `evals.md` in a new session | NOT TESTED |
+
 ## Repeating the checks
 
 1. `claude plugin validate .claude`

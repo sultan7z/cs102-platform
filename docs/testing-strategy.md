@@ -4,8 +4,9 @@
 |---|---|---|
 | `npm test` | Pure functions, the learning engine with twelve invented students, the update of old data and its failure, two tabs, backups and recovery copies, failures of Java with a stand-in for its iframe, search, every Arabic text, contrast of both themes | Nothing |
 | `npm run build` | Types and build | Nothing |
-| `npm run verify` | 1501 programs of the course against their recorded output | JDK 8 |
-| `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, links to exercises, an exam after an open solution, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, and real Java | Playwright, network for Java |
+| `npm run verify` | 1501 programs of the course against their recorded output, then `npm run traces` | JDK 8 |
+| `npm run traces` | 16 programs of the visualizer: every state against the memory of JDK 8, and mistakes planted into every trace | JDK 8 |
+| `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, links to exercises, an exam after an open solution, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, the visualizer in 11 sizes, and real Java | Playwright, network for Java |
 | `npm run browser` | `javac` and Java in the browser against JDK 8 | JDK 8, Playwright, network |
 
 `npm run ui` looks for sideways scrolling, controls outside the screen, cut button text and topic titles, controls without a name, targets below 24 px, wrong direction and errors in the console. `ONLY=panes npm run ui` runs one part, `PART=1/3` a third of all checks, so that three can run at the same time, `JAVA=0` skips the CheerpJ download, `SHOTS=<folder>` saves a picture of every screen.
@@ -26,6 +27,16 @@ Six more files came from the independent reviews of Phase 2:
 - `tabs.test.ts`: several tabs with one database. Imports, recovery copies and failed imports at every moment while another tab starts, refreshes, updates old data or imports too. It compares every id and value. `npm run ui` repeats it with two real tabs and the real IndexedDB, where the order of the transactions is fixed.
 - `coverage.test.ts`: every topic alone, with and without code, a weak prerequisite and later topics, every concept with one or two exercises, a next step for every open condition, and words that never contradict numbers.
 - `routes.test.ts`: the address of all 289 exercises, and addresses that do not exist. `npm run ui` opens all 113 questions in the browser.
+
+## The visualizer
+
+- `engine.test.ts`: every kind of event, events that cannot be true, states that never change, the same state from every direction, objects that can still be reached, a trace with thousands of events.
+- `playback.test.ts`: one timer at most, stop at the end, by hand and on leaving, questions, speed.
+- `layout.test.ts`: arrows start and end at the right place and go around cards.
+- `traces.test.ts`: the rules above for every step of every example, texts in both languages, and typed values that a teacher would expect: copies, constructor order, dispatch, static fields, lists, recursion, exceptions, and the right answer of every question.
+- `scripts/ui-visualizer.mjs`, part of `npm run ui`: every program in 11 sizes from 320 to 2560 px (overlaps, cut text, arrows that miss), every step forward, backward and by jump, playback, keyboard, details, questions, saved progress unchanged, no other server, offline, broken files, reduced motion. `ONLY=visualizer` runs only these.
+
+How a trace is proved, and what only a person can check: [java-visualizer.md](java-visualizer.md).
 
 ## Rules
 

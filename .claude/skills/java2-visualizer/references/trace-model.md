@@ -2,11 +2,15 @@
 
 ## What the app records today
 
-`Trace.steps` names a line and explains it. `java/harness/LineRecorder.java` records which lines ran and how much was printed. `content/recorded/<topic>.json` stores `{ file, line, output }` for each step. Variables, stack and heap are **not** recorded.
+There are two kinds.
+
+**Visualizer** (`content/visualizer/`): typed events with variables, frames, objects, references and output, recorded from a real run and compared with the memory of JDK 8. Format in `content/visualizer/types.ts`, meaning of each event in `docs/java-visualizer.md`. Use it for everything about memory and calls.
+
+**Trace exercises** of the topics: `Trace.steps` names a line and explains it. `java/harness/LineRecorder.java` records which lines ran and how much was printed. `content/recorded/<topic>.json` stores `{ file, line, output }` for each step. Variables, stack and heap are **not** recorded there.
 
 ## Snapshot format for prototypes
 
-A proposal for later phases, not an existing type.
+Only for a standalone page outside the app. The app has its own types, see above.
 
 ```ts
 type Value = { is: 'primitive'; text: string } | { is: 'ref'; to: string } | { is: 'null' }

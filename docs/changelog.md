@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased: Phase 3.1, the visualizer
+
+**New**
+- A page "Visualizer" with 16 small programs: copies and references, arguments, constructors, static fields, overriding and overloading, arrays, lists, recursion, exceptions.
+- It shows the code, the open calls, the objects, the references between them, the output and why each step happens. Play, pause, forward, back, jump and five speeds. Every variable and object can be opened.
+- Before important steps it asks what will happen. Answers are not saved and count for nothing.
+- An own layout for phones, both languages, both themes, keyboard, offline.
+
+**Behind it**
+- Every step is recorded on a real JDK 8 and compared with its memory: `npm run traces`, also part of `npm run verify`.
+
+**Data**
+- Nothing new is stored. Exercises, mastery, readiness and exams are unchanged.
+
 ## Unreleased: Phase 2.1.3, tabs that open during an import
 
 **Fixed**

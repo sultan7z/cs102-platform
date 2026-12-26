@@ -29,16 +29,17 @@ You show what a Java program does, one state at a time. A student will trust the
 
 | Target | Form |
 |---|---|
-| App trace (default) | A `Trace` in `content/<topic>/practice.ts`. The recorder adds the real lines and output |
+| Program in the visualizer (default for memory, references, calls) | `content/visualizer/examples/<id>.ts` with code, notes and questions. `npm run traces -- --write <id>` records the events. Steps in `docs/java-visualizer.md` |
+| Trace exercise of a topic | A `Trace` in `content/<topic>/practice.ts`. The recorder adds the real lines and output |
 | Class diagram | Never drawn by hand. `scripts/diagram.ts` builds it from the compiled classes |
 | Standalone page or prototype | One HTML file without external requests, in the scratchpad, with a snapshot list as described in [references/trace-model.md](references/trace-model.md) |
 
-New player features in `src/` are platform work and need the user's approval first.
+New examples and new player features need the user's approval first.
 
 ## Steps
 
 1. **Choose the program.** At most about 25 lines, deterministic, no input. It should contain one surprise that the picture explains.
-2. **Get the facts from Java.** Run it on JDK 8. For values between the lines, add temporary prints to a scratch copy and run that. Never make up a state from memory.
+2. **Get the facts from Java.** For the app, the recorder does this. If it refuses the program, change the program and never the recorded file. For a page of your own, run it on JDK 8. For values between the lines, add temporary prints to a scratch copy and run that. Never make up a state from memory.
 3. **Build the snapshots** as complete states, one per step. A complete state makes Previous exact and simple: show the snapshot before.
 4. **Check the snapshots against the run**: same order of lines, same final output, same values at every print.
 5. **Draw** with the rules in [references/concepts.md](references/concepts.md).
@@ -75,8 +76,8 @@ Every memory picture shows this note, or an equivalent: "This is a model. A real
 
 ## Known limitations
 
-- The app records the line and the output of each step. Variables, stack and heap are planned for Phase 3.
-- Programs written by the student cannot be visualised yet.
+- The recorder supports only a part of Java and stops with an error for the rest. The list is in `docs/java-visualizer.md`.
+- Programs written by the student cannot be visualised in the app yet.
 - Garbage collection can only be shown as "no longer reachable".
 
 ## When something goes wrong
@@ -87,7 +88,7 @@ Every memory picture shows this note, or an equivalent: "This is a model. A real
 | The program has more than about 40 steps | Shrink the input. In a loop, show the first two rounds and the last one, and say what was skipped |
 | Output depends on hash order, time or random values | Change the program |
 | The picture does not fit on a phone | Put code and memory one below the other, keep the current line visible, and show only the last lines of output inside the step panel |
-| A feature needs data that the recorder does not have | Say so. The recorder saves line and output only. Propose an extension instead of typing values by hand into the app |
+| A feature needs data that the recorder does not have | Say so. Propose an extension instead of typing values by hand into the app |
 
 ## Quality check
 

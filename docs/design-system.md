@@ -55,6 +55,14 @@ Three numbers with three looks, so that nobody mixes them up.
 
 The next step is the only place in `now` colour on Today. In a study session the bar at the top shows the place, and Skip, Pause and End stay visible.
 
+## The picture of the memory
+
+- `now` colour means "changed in this step", as everywhere. It comes with an arrow sign and hidden words, never alone.
+- Blue is a reference: the dot, the arrow, the label of the object. Selecting one makes its arrows thick.
+- Stack on the left, heap on the right, in Arabic too, because the names and values in it are code.
+- A dashed border means that nothing leads to the object. A dotted line means that a class of Java made it inside.
+- A card is never narrower than the name of its object. When the space is too small, the picture scrolls inside its own panel and never the page.
+
 ## Words
 
 - A button says what happens: "Read the lesson", "Run tests".
@@ -64,4 +72,4 @@ The next step is the only place in `now` colour on Today. In a study session the
 
 ## Files
 
-`tokens` colours and sizes, `base` elements and buttons, `shell` navigation and dialogs, `program` the listing, `pages`, `exercise`, `workspace`.
+`tokens` colours and sizes, `base` elements and buttons, `shell` navigation and dialogs, `program` the listing, `pages`, `exercise`, `workspace`. `visualizer` is loaded only with its page.

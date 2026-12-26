@@ -1,5 +1,29 @@
 # Performance
 
+## Phase 3.1, visualizer
+
+26 December 2026, Chromium in a container. "Before" is the last commit of Phase 2 (`83cda91`). Sizes are gzip, measured with one tool for both.
+
+| File | Before | After |
+|---|---|---|
+| Main JavaScript | 119.0 kB | 121.9 kB |
+| Course content, React, editor | 362.4 kB | 362.4 kB |
+| Main CSS | 12.3 kB | 12.3 kB |
+| Visualizer page, only when opened | - | 21.4 kB, CSS 3.5 kB |
+| One example with its recording, only when opened | - | 1.9 kB on average, 30.8 kB for all 16 |
+
+The 2.9 kB in the main file are the Arabic texts, four icons and the route. The service worker stores all files after the first visit, so the visualizer costs 56 kB there.
+
+| | Time |
+|---|---|
+| Open the first example | 0.33 s, 0.42 s with a processor 4 times slower |
+| Open another example | One frame, 15 ms |
+| One step, until it is on the screen | One frame, 17 ms. 24 ms when 4 times slower, 95 of 100 under 42 ms |
+| Work for a jump to any step | 1 to 3 ms. 9 to 11 ms when 4 times slower |
+| Memory of the page | 8 to 9 MB, and 0.3 to 0.4 MB more after 300 jumps and 30 restarts |
+
+**Much longer than any example**, with invented events: 10 000 events open in 0.41 s, a jump takes 1 ms, memory 12 MB. With 60 objects and their arrows a jump takes 4 ms, 95 of 100 under 11 ms. In Node, a program that creates 2 000 objects in 10 000 events runs to its end in 71 ms and keeps 3.6 MB of states.
+
 ## Phase 2
 
 26 December 2026, same conditions as below. "Before" is Phase 1.1 (`d3a9e4a`).

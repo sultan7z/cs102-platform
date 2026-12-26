@@ -16,6 +16,7 @@ Browser
    |- src/ui/*         parts used by several screens
    |- src/lib/store    state in memory, saved to IndexedDB
    |- src/lib/*        pure functions: learning engine, exam, stats, search
+   |- src/visualizer/* plays recorded programs: state, playback, picture
    |- content/*        the course: lessons, questions, programs, recorded output
    '- src/java/*       talks to CheerpJ (Java in WebAssembly, from its own CDN)
 ```
@@ -30,6 +31,7 @@ The only outside server is CheerpJ's CDN. It delivers the Java runtime and recei
 | `src/lib/` | `content/` | Render, except the small `i18n` provider |
 | `src/java/` | `src/lib/`, `content/` | Turn a failure of Java into an answer |
 | `src/ui/` | `src/lib/`, `src/java/` | Know about routes other than links |
+| `src/visualizer/` | `content/`, `src/ui/`, `i18n` | Save anything, use `src/java/` or the learning engine |
 | `src/pages/` | Everything above | Be imported by `src/ui/` |
 
 Calculations live in `src/lib` as pure functions with tests. Pages only show them.
@@ -58,9 +60,15 @@ Nothing of this is saved. `learn` remembers its last result, so pages share one 
 | Sessions | [study-planner.md](study-planner.md) |
 | Exams | [exam-readiness.md](exam-readiness.md) |
 
+## Visualizer
+
+Recorded events of real JDK 8 runs, and an engine that turns them into states. Loaded only when its page opens. Rules, events and how to add an example: [java-visualizer.md](java-visualizer.md).
+
+`java/recorder/` and `scripts/traces.ts` make and check the recordings. They run only in development and are never part of the site.
+
 ## Routes
 
-`#/` Today, `#/topics` Path, `#/t/<topic>` topic, `#/t/<topic>/<lesson|question|trace|bug|problem|play|guide>/<item>`, `#/review`, `#/review/today`, `#/exam`, `#/exam/<id>`, `#/skills`, `#/skills/<concept>`, `#/study`, `#/study/new/<concept>`, `#/study/run`, `#/study/<id>`, `#/project`, `#/diagrams`, `#/settings`. The part after `lesson` is a section number, so search can open one section. Old links still work.
+`#/` Today, `#/topics` Path, `#/t/<topic>` topic, `#/t/<topic>/<lesson|question|trace|bug|problem|play|guide>/<item>`, `#/review`, `#/review/today`, `#/exam`, `#/exam/<id>`, `#/skills`, `#/skills/<concept>`, `#/study`, `#/study/new/<concept>`, `#/study/run`, `#/study/<id>`, `#/visualizer`, `#/visualizer/<example>`, `#/project`, `#/diagrams`, `#/settings`. The part after `lesson` is a section number, so search can open one section. Old links still work.
 
 ## Layouts
 
@@ -69,6 +77,8 @@ Nothing of this is saved. `learn` remembers its last result, so pages share one 
 | Below 64rem (1024 px) | Tabs at the bottom. Exercises hide them and show their own action bar |
 | From 64rem | Side bar (can be small), top bar with path and search |
 | From 64rem with a mouse | Code workspace with three resizable panes |
+| Visualizer from 64rem | Code and console beside memory and explanation, controls below. From 100rem three columns |
+| Visualizer below 64rem | One view at a time: Code, Stack, Heap, Console, Explanation. The controls stay |
 | Exam and focus mode | No side bar, no top bar |
 
 ## Languages

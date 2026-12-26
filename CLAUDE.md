@@ -4,7 +4,7 @@ A free, phone-first study app for students of CS102 (object-oriented programming
 
 **Fixed rule from the owner:** the app stays a static, client-side website on GitHub Pages. No backend, account, cloud database, analytics, external AI or paid service. Student data stays in IndexedDB and is never sent anywhere. If a feature conflicts with this, redesign it to work locally or document the limit.
 
-Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full specification, [docs/architecture.md](docs/architecture.md) for structure and an index of all documents, [docs/design-system.md](docs/design-system.md) before any visual change, [docs/decisions.md](docs/decisions.md) for why, [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) for goals and what is missing, [docs/plan.md](docs/plan.md) for structure and assumptions, [docs/mastery-engine.md](docs/mastery-engine.md) before any change to the learning engine, [docs/java-execution.md](docs/java-execution.md) for Java in the browser, [docs/EDUCATIONAL_PRINCIPLES.md](docs/EDUCATIONAL_PRINCIPLES.md) for teaching rules.
+Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full specification, [docs/architecture.md](docs/architecture.md) for structure and an index of all documents, [docs/design-system.md](docs/design-system.md) before any visual change, [docs/decisions.md](docs/decisions.md) for why, [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) for goals and what is missing, [docs/plan.md](docs/plan.md) for structure and assumptions, [docs/mastery-engine.md](docs/mastery-engine.md) before any change to the learning engine, [docs/java-execution.md](docs/java-execution.md) for Java in the browser, [docs/java-visualizer.md](docs/java-visualizer.md) before any change to the visualizer or its examples, [docs/EDUCATIONAL_PRINCIPLES.md](docs/EDUCATIONAL_PRINCIPLES.md) for teaching rules.
 
 ## Teaching rules
 
@@ -19,7 +19,8 @@ Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full sp
 |---|---|
 | `npm run dev` | Start the app |
 | `npm run record -- <topic>` | Run a topic's Java on JDK 8 and save the output. Read the diff before you commit |
-| `npm run verify` | Check all course programs against JDK 8. Must pass |
+| `npm run verify` | Check all course programs and the traces of the visualizer against JDK 8. Must pass |
+| `npm run traces -- --write <id>` | Record a program of the visualizer on JDK 8. Never edit `content/visualizer/recorded/` by hand |
 | `npm test`, `npm run build` | Unit tests; type check and build |
 | `npm run ui` | Open every screen in 8 sizes, both languages and themes, then use the app. Needs Playwright. `ONLY=<text>`, `PART=1/3`, `SHOTS=<folder>` |
 | `npm run browser` | Compare Java in the browser with JDK 8. Needs network access to the CheerpJ hosts |
@@ -79,6 +80,7 @@ When instructions conflict, this order counts: the user's current request, this 
 ## Tests before a change is done
 
 - Content: `npm run verify` and `npm test`.
+- Visualizer: `npm run traces`, and read the recorded events in the diff.
 - App code: `npm test`, `npm run ui`, and look at the changed screen at phone and desktop width, in both languages.
 - Java launcher or runner: also `npm run browser`.
 - Report only what ran. Use PASS, FAIL, PARTIAL, BLOCKED or NOT TESTED.
@@ -97,4 +99,4 @@ When instructions conflict, this order counts: the user's current request, this 
 
 ## Phases
 
-Phases 0, 1 and 1.1 are done and reviewed. Phase 2, the learning engine, was reviewed, and its corrections (Phase 2.1 to 2.1.3) are done and wait for the owner's review. Do not start Phase 3, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
+Phases 0 to 2 are done and reviewed. Phase 3.1, the visualizer with recorded programs, is done and waits for the owner's review. Do not start Phase 3.2, 3.3 or 4, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
