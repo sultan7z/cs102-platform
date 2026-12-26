@@ -29,7 +29,7 @@ Text has at least 4.5 to 1 contrast, borders of controls and marks at least 3 to
 | Text, all Arabic | System font |
 | Code and line numbers | System monospace |
 
-Arabic has more line height and no letter spacing. No capitals for labels. From 1920 px the base size grows.
+Arabic has more line height, larger small text and no letter spacing. A paragraph follows its own language, not the one of the menus. No capitals for labels. From 1920 px the base size grows.
 
 ## Shape and space
 

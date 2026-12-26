@@ -7,6 +7,9 @@
 }
 /* Arabic letters are smaller at the same size and need more room between lines. */
 :root:lang(ar) { line-height: 1.7; }
+/* A paragraph follows its own language, not the one of the menus. */
+:where(p, li):lang(ar) { line-height: 1.75; }
+:where(p, li):lang(en) { line-height: 1.55; }
 /* Very large screens: everything in rem grows together, so the page does not look lost. */
 @media (min-width: 120rem) { :root { font-size: 112.5%; } }
 @media (min-width: 150rem) { :root { font-size: 131.25%; } }
@@ -23,6 +26,7 @@ dl, dd { margin: 0; }
 a { color: inherit; }
 p a, .details a, .fine a { color: var(--act); }
 small { display: block; color: var(--soft); font-size: .85rem; font-weight: 400; }
+small:lang(ar) { font-size: .92rem; }
 code { font: .92em var(--mono); color: var(--definition); unicode-bidi: isolate; overflow-wrap: anywhere; }
 button, textarea, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
@@ -40,6 +44,7 @@ header h1[dir='ltr'] { text-align: left; }
 section { margin: 2.25rem 0; }
 section > h2 { margin-bottom: .6rem; }
 .fine { color: var(--soft); font-size: .88rem; }
+.fine:lang(ar) { font-size: .94rem; }
 .good { color: var(--done); }
 .bad { color: var(--wrong); }
 .empty { padding: 1rem; border: 1px dashed var(--line); border-radius: var(--control); color: var(--soft); }
@@ -66,6 +71,7 @@ section > h2 { margin-bottom: .6rem; }
 .tool[aria-pressed='true'] { background: var(--raised); color: var(--ink); }
 .notice { padding: .7rem 1rem; border-inline-start: 3px solid var(--now); border-radius: 4px; background: var(--raised); }
 .notice.update { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.notice.failed { border-inline-start-color: var(--wrong); }
 .pair { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
 .pair > * { flex: 1 1 11rem; }
 .file { position: relative; cursor: pointer; }

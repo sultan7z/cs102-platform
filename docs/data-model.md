@@ -8,6 +8,7 @@ IndexedDB database `cs102`, version 1, only in the student's browser. Nothing is
 | `drafts` | `topic/item` | Code, opened hints, fingerprints of tried versions, `seen?` (solution opened) |
 | `exams` | id | Preset, start, minutes, items with answers and scores, `finishedAt?` |
 | `settings` | `main` | One object, see `Settings` in `src/lib/store.ts` |
+| `settings` | `recovery` | At most 3 recovery copies: everything that an import or a restore replaced |
 
 Progress, notebook and statistics are calculated from `attempts`. No total is stored, so a corrected formula also corrects the past.
 
@@ -22,13 +23,26 @@ Optional fields in `settings`: `ui`, `theme`, `daily`, `codeSize`, `rail`, `pane
 | Old progress in the browser, new app opens it | PASS, all stores identical before and after |
 | Backup of the old app into the new app | PASS, `src/lib/store.test.ts` |
 | Backup of the new app into the old app | PASS, 81 answers |
-| Damaged file | Refused, nothing changes |
+| Damaged file | Refused before the database is touched |
 
 `src/lib/backup-v1.json` is such an old backup. Its data is invented.
 
 ## Backup file
 
-JSON with `format: "cs102-progress"`, `version: 1`, `savedAt` and the four stores. Import replaces everything after a question.
+JSON with `format: "cs102-progress"`, `version: 1`, `savedAt` and the four stores. It never contains the recovery copies.
+
+## Import
+
+1. `readBackup` in `src/lib/backup.ts` checks the whole file as soon as it is chosen: types, ranges, dates, unique ids, links between answers, drafts and exams, and that every topic, item, assessment and grade part exists. It names the first wrong place, such as `settings.presets.quiz-1.covers`.
+2. A preview compares answers, saved code and exams on the device with the file, and shows its date.
+3. After the confirmation, `replaceWith` in `src/lib/store.ts` reads the current data, saves it as a recovery copy and writes the new data, **all in one transaction**. If the copy or anything else can't be saved, the browser keeps the old data. Without IndexedDB nothing is replaced.
+4. "Restore previous progress" uses the same function, so the way back also makes a copy and can be undone.
+
+What older backups may lack (`savedAt`, `grades`, `goal`, `plan`, display settings) and unknown extra fields are accepted. An unknown topic or item is refused, because the file would lose data without a word.
+
+Reading is just as careful: `readSettings` drops impossible settings, and saved answers, drafts or exams that can't be read are left out of the pages, counted in Settings and never deleted. This also repairs a browser where an earlier version already accepted a damaged file. What that import replaced can't be brought back, because no copy existed.
+
+The copies are a second key in an existing store and not a new store, so the database stays at version 1 and an older copy of the app still opens it. They are in the same browser: they do not protect against cleared browser data. Only an export does.
 
 ## Rules for the next migration
 

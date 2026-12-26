@@ -18,3 +18,6 @@
 | 14 | `java2-unit-testing` is now `java2-testing-engineer` | Name in the specification | - |
 | 15 | Browser checks are a script with the installed Playwright | No new dependency without approval | Not in CI |
 | 16 | The live site stays unchanged until the owner has looked | Owner's rule | - |
+| 17 | Recovery copies are a second key in the `settings` store | Database version 1 stays, so an older copy of the app still works | Progress takes up to four times the space |
+| 18 | Import refuses the whole file when one entry is wrong or unknown | A partial import loses data without a word | A backup of a newer app needs an updated app |
+| 19 | A doubtful Java failure is not counted | A wrong mark for right code does more harm than a missing answer | A program that stops CheerpJ itself never gets a grade |

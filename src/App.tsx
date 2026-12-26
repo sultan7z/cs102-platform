@@ -24,6 +24,7 @@ import { TopicPage } from './pages/TopicPage.tsx'
 import { TopicsPage } from './pages/TopicsPage.tsx'
 import { TracePage } from './pages/TracePage.tsx'
 import { Icon } from './ui/Icon.tsx'
+import { Safe } from './ui/Safe.tsx'
 import { SideBar, Tabs, TopBar } from './ui/Shell.tsx'
 import { Shortcuts } from './ui/Shortcuts.tsx'
 
@@ -116,7 +117,7 @@ export function App() {
         <main id="main" tabIndex={-1} className={focused ? 'focused' : ''}>
           {storageError && <p className="notice" role="alert">{t("Progress can't be saved on this device: {error}. Private browsing often causes this.", { error: storageError })}</p>}
           {waiting && <p className="notice update"><span>{t('A new version is ready. Your progress stays.')}</span><button type="button" className="secondary" onClick={() => waiting.postMessage('activate')}>{t('Update now')}</button></p>}
-          <Screen key={path} route={route} />
+          <Safe key={path}><Screen route={route} /></Safe>
         </main>
         {chrome && !wide && !focused && <Tabs route={route} />}
         {wide && focused && !inExam && focus && <button type="button" className="leave-focus" onClick={() => setFocus(false)}><Icon name="cross" />{t('Leave focus mode')}</button>}

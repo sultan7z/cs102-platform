@@ -8,6 +8,7 @@ import { topicGuides } from '../../content/guide-to-topics.ts'
 import { topics } from '../../content/index.ts'
 import { project } from '../../content/project.ts'
 import { runtimeErrors } from '../../content/runtime-errors.ts'
+import { FAILURES } from '../java/failures.ts'
 import { ar } from './ar.ts'
 import { KINDS } from './exam.ts'
 import { translator } from './i18n.tsx'
@@ -21,9 +22,9 @@ const inCode = sources.flatMap((s) => [
   ...[...s.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")),
   ...[...s.matchAll(/\bt\("([^"]*)"/g)].map((m) => m[1]),
   ...[...s.matchAll(/label: '([^']*)', icon/g)].map((m) => m[1]),
-  ...[...s.matchAll(/throw new Error\('([^']*\.)'\)/g)].map((m) => m[1]),
+  ...[...s.matchAll(/new BackupError\((?:'([^']*)'|"([^"]*)")/g)].map((m) => m[1] ?? m[2]),
 ])
-const lists = [...Object.values(ACTIONS), ...Object.values(PART_NAMES), ...Object.values(LEVELS), ...KINDS.map((k) => k[2])]
+const lists = [...Object.values(ACTIONS), ...Object.values(PART_NAMES), ...Object.values(LEVELS), ...KINDS.map((k) => k[2]), ...Object.values(FAILURES).flat()]
 
 const inContent = [
   ...[...Object.values(compileErrors), ...Object.values(runtimeErrors)].map((e) => e.title),

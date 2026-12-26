@@ -1,9 +1,10 @@
 /**
  * Opens the built app in Chromium and checks every screen: 8 sizes, both languages, both themes, empty and with progress.
- * Then it uses the app: keyboard, exam after a reload, import, themes, offline, and Java in the code workspace.
+ * Then it uses the app: keyboard, exam after a reload, backups and recovery copies, themes, offline, failures of Java, and real Java in the code workspace.
  * Needs Playwright (npm root -g). ONLY=<text> runs only the uses with this text in their name. JAVA=0 skips the part that downloads CheerpJ. SHOTS=<dir> saves pictures.
  */
 import { createServer } from 'node:http'
+import { deepStrictEqual } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -36,7 +37,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
 
 const browser = await chromium.launch()
 
-async function open({ width, height, lang = 'en', theme = 'dark', full = false, worker = false, clock = true }) {
+async function open({ width, height, lang = 'en', theme = 'dark', full = false, worker = false, clock = true, before }) {
   const phone = width < 700
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, locale: lang === 'ar' ? 'ar-SA' : 'en-US', serviceWorkers: worker ? 'allow' : 'block' })
   const page = await context.newPage()
@@ -46,6 +47,7 @@ async function open({ width, height, lang = 'en', theme = 'dark', full = false, 
   page.on('pageerror', (e) => { if (!/reading 'waiting'/.test(e.message)) errors.push(e.message) })
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   if (clock) await page.clock.install({ time: NOW })
+  await before?.(page)
   await page.goto(origin)
   await page.waitForSelector('main h1')
   if (full) await restore(page, lang)
@@ -58,6 +60,47 @@ async function restore(page, lang) {
   await page.waitForSelector('main [role=status]')
   if (lang === 'ar') await page.locator('.choice label:has-text("العربية")').first().click()
 }
+const picture = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }) }
+const expectEqual = (now, wanted, what) => { try { deepStrictEqual(now, wanted) } catch (e) { throw new Error(`${what}: ${e.message}`) } }
+
+/** Everything in the real IndexedDB, without the recovery copies. */
+const database = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const opening = indexedDB.open('cs102')
+  opening.onerror = () => reject(opening.error)
+  opening.onsuccess = () => {
+    const tx = opening.result.transaction(['attempts', 'drafts', 'exams', 'settings'])
+    const get = { attempts: tx.objectStore('attempts').getAll(), drafts: tx.objectStore('drafts').getAll(), exams: tx.objectStore('exams').getAll(), settings: tx.objectStore('settings').get('main') }
+    tx.oncomplete = () => { opening.result.close(); resolve(Object.fromEntries(Object.entries(get).map(([name, request]) => [name, request.result]))) }
+  }
+}))
+const sizes = ({ attempts, drafts, exams }) => [attempts.length, drafts.length, exams.length]
+const saved = JSON.parse(await readFile(backup, 'utf8'))
+/** Chooses a changed copy of the backup in Settings. */
+const choose = async (page, change) => {
+  const data = structuredClone(saved)
+  change(data)
+  await visit(page, 'settings')
+  await page.setInputFiles('input[type=file]', { name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })
+}
+const fewer = (b) => { b.attempts = b.attempts.slice(0, 5).map(({ exam: _, ...a }) => a); b.drafts = b.drafts.slice(0, 2); b.exams = [] }
+/** The file from the independent review. */
+const reported = (b) => { b.attempts = b.attempts.slice(0, 1); b.settings.presets = { 'quiz-1': { minutes: 20 } } }
+
+/** A Java that starts and warms up well. After that `run` decides what a program gets. Every frame counts as a new one. */
+const fakeJava = (run) => async (page) => {
+  let frames = 0
+  await page.route('**/java/frame.html', (route) => route.fulfill({ contentType: 'text/html', body: `<script>
+    const frame = ${++frames}; let warm = false
+    const send = (m) => parent.postMessage(m, location.origin)
+    onmessage = ({ data: { id, method, args } }) => {
+      if (method === 'compile') return send({ id, value: '' })
+      if (!warm) { warm = true; return send({ id, value: 'ok\\u0001\\u0001\\u0001' }) }
+      const value = (${run})(frame, args[0]); if (value !== undefined) send({ id, value })
+    }
+    send({ type: 'ready' })
+  </script>` }))
+}
+
 const visit = async (page, route) => { await page.evaluate((r) => { location.hash = `#/${r}` }, route); await page.waitForTimeout(120) }
 
 const SIZES = [[375, 812], [390, 844], [430, 932], [768, 1024], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]]
@@ -80,6 +123,7 @@ const inspect = () => {
     const inText = el.matches('p a, li > a, label a, .skip') || el.closest('.cm-editor')
     if (!inText && box.height < 24 && !el.matches('input')) problems.push(`only ${Math.round(box.height)}px high: ${label}`)
     if (el.matches('.primary, .secondary') && el.scrollWidth > el.clientWidth + 1) problems.push(`text cut off: ${label}`)
+    if (el.matches('.side-topics a') && [...el.children].some((c) => c.scrollWidth > c.clientWidth + 1)) problems.push(`title cut off: ${label}`)
     if (box.right > innerWidth + 1 || box.left < -1) { if (!el.closest('.lines, .editor, .file-tabs, .skip') && !el.matches('.skip')) problems.push(`outside the screen: ${label}`) }
   }
   return problems
@@ -153,12 +197,158 @@ const uses = {
     if (now.local || now.session || now.cookies) throw new Error('something is stored outside IndexedDB')
     await context.close()
   },
-  async 'a damaged backup changes nothing'() {
+  async 'backup: the damaged file from the review is refused, and all 81 answers stay'() {
+    for (const [lang, words] of [['en', 'This progress file is damaged, so nothing was changed.'], ['ar', 'ملف التقدم هذا تالف، لذلك لم يتغير شيء.']]) {
+      const { page, context, errors } = await open({ width: 390, height: 844, lang, full: true })
+      const before = await database(page)
+      expectEqual(sizes(before), [81, 11, 1], 'before')
+      await choose(page, reported)
+      await page.waitForSelector(`[role=alert]:has-text("${words}")`)
+      if (await page.locator('.preview').count()) throw new Error('it offers to replace the progress')
+      await picture(page, `backup-refused-${lang}`)
+      expectEqual(await database(page), before, 'the database changed')
+      await visit(page, 'exam')
+      await page.waitForSelector('.preset')
+      await page.reload()
+      await page.waitForSelector('.preset')
+      expectEqual(await database(page), before, 'the database changed after a reload')
+      if (errors.length) throw new Error(errors.join())
+      await context.close()
+    }
+  },
+  async 'backup: preview, cancel, replace, reload, and back to the previous progress'() {
+    for (const [lang, width] of [['en', 1440], ['ar', 390]]) {
+      const { page, context } = await open({ width, height: 900, lang, full: true })
+      const before = await database(page)
+      await choose(page, fewer)
+      await page.waitForSelector('.preview')
+      const cells = await page.locator('.preview td').allInnerTexts()
+      expectEqual(cells.filter(Boolean), ['81', '5', '11', '2', '1', '0'], 'preview')
+      const date = await page.locator('.preview').innerText()
+      if (!date.includes(new Date(saved.savedAt).getUTCFullYear())) throw new Error('no date in the preview')
+      await picture(page, `backup-preview-${lang}`)
+      await page.click('.preview .secondary')
+      expectEqual(await database(page), before, 'cancel changed the database')
+      await choose(page, fewer)
+      await page.click('.preview .primary')
+      await page.waitForSelector('main [role=status]')
+      expectEqual(sizes(await database(page)), [5, 2, 0], 'after the import')
+      await page.reload()
+      await page.waitForSelector('.copies button')
+      await picture(page, `backup-copies-${lang}`)
+      await page.click('.copies button')
+      await page.waitForSelector('.preview')
+      expectEqual((await page.locator('.preview td').allInnerTexts()).filter(Boolean), ['5', '81', '2', '11', '0', '1'], 'preview of the copy')
+      await page.click('.preview .primary')
+      await page.waitForSelector('main [role=status]')
+      expectEqual(await database(page), before, 'the previous progress is different')
+      await page.reload()
+      await page.waitForSelector('.copies button')
+      expectEqual(await database(page), before, 'the previous progress is different after a reload')
+      await context.close()
+    }
+  },
+  async 'backup: nothing is replaced when the recovery copy can not be saved'() {
     const { page, context } = await open({ width: 390, height: 844, full: true })
-    await page.setInputFiles('input[type=file]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"cs102-progress","version":1,"attempts":[{}]}') })
-    await page.click('.notice .primary')
-    await page.waitForSelector('text=nothing was changed')
-    await page.waitForSelector('text=81 answers')
+    const before = await database(page)
+    await page.evaluate(() => {
+      const { put } = IDBObjectStore.prototype
+      IDBObjectStore.prototype.put = function (value, key) { if (key === 'recovery') throw new DOMException('full', 'QuotaExceededError'); return key === undefined ? put.call(this, value) : put.call(this, value, key) }
+    })
+    await choose(page, fewer)
+    await page.click('.preview .primary')
+    await page.waitForSelector('[role=alert]:has-text("nothing was changed")')
+    expectEqual(await database(page), before, 'the database changed')
+    await context.close()
+  },
+  async 'settings damaged by an older version do not break the exam page'() {
+    const { page, context, errors } = await open({ width: 390, height: 844, full: true })
+    await page.evaluate(() => new Promise((resolve) => {
+      const opening = indexedDB.open('cs102')
+      opening.onsuccess = () => {
+        const tx = opening.result.transaction('settings', 'readwrite')
+        tx.objectStore('settings').put({ language: 'en', presets: { 'quiz-1': { minutes: 20 } }, grades: 5, plan: null }, 'main')
+        tx.oncomplete = () => { opening.result.close(); resolve() }
+      }
+    }))
+    for (const route of ['exam', '', 'topics', 'project', 'settings']) {
+      await visit(page, route)
+      await page.reload()
+      await page.waitForSelector('main h1')
+      if (await page.locator('main .raw').count()) throw new Error(`${route || 'today'} could not be shown`)
+    }
+    if (errors.length) throw new Error(errors.join())
+    await context.close()
+  },
+  async 'a page that fails shows a message, and the other pages still work'() {
+    const { page, context } = await open({ width: 390, height: 844, full: true })
+    await page.evaluate(() => { Intl.DateTimeFormat = function () { throw new Error('made to fail') } })
+    await visit(page, 'exam')
+    await page.waitForSelector('main .raw:has-text("made to fail")')
+    await visit(page, 'project')
+    await page.waitForSelector('main textarea')
+    await context.close()
+  },
+  async 'Java is lost: no answer is counted, the code stays, and the same button runs it again'() {
+    for (const [lang, width, words] of [['en', 1440, 'Java stopped answering'], ['ar', 390, 'توقفت Java عن الاستجابة']]) {
+      const { page, context } = await open({ width, height: 900, lang, before: fakeJava("(frame) => frame === 1 ? undefined : 'ok\\u0001\\u0001\\u0001'") })
+      await visit(page, 't/arrays-2d/problem/p1')
+      if (width < 1024) await page.click('.actions .primary')
+      await page.waitForSelector('.cm-content')
+      await page.click('.cm-content')
+      await page.keyboard.press('Control+a')
+      await page.keyboard.insertText('public class Main { /* my own code */ int mine = 12345; }')
+      await page.keyboard.press('Control+Enter')
+      await page.waitForSelector('.loading')
+      await page.waitForTimeout(500)
+      await page.clock.fastForward(16_000)
+      await page.waitForSelector(`[role=alert]:has-text("${words}")`)
+      await picture(page, `java-lost-${lang}`)
+      await page.clock.fastForward(1000)
+      const { attempts, drafts } = await database(page)
+      expectEqual(attempts, [], 'an answer was saved')
+      expectEqual(drafts.map((d) => [d.id, d.tried.length, d.files['Main.java'].includes('my own code')]), [['arrays-2d/p1', 0, true]], 'the draft')
+      await page.click('[role=alert] .primary')
+      await page.waitForSelector('.tests')
+      // This Java prints nothing, so the tests fail. That is a real result and counts.
+      expectEqual((await database(page)).attempts.map((a) => a.correct), [false], 'the second run')
+      await context.close()
+    }
+  },
+  async 'Java can not be downloaded: a clear message, and nothing is counted'() {
+    const { page, context } = await open({ width: 390, height: 844, lang: 'ar', clock: false, before: (page) => page.route(/^https:/, (route) => route.abort()) })
+    await visit(page, 't/arrays-2d/problem/p1')
+    await page.click('.actions .primary')
+    await page.waitForSelector('.cm-content')
+    await page.click('.actions .primary')
+    await page.waitForSelector('[role=alert]:has-text("تعذر تحميل Java")')
+    await picture(page, 'java-download-ar')
+    expectEqual((await database(page)).attempts, [], 'an answer was saved')
+    await context.close()
+  },
+  async 'Java is lost while it grades an exam: the grade stays the same until it works'() {
+    const { page, context } = await open({ width: 1440, height: 900, before: fakeJava("(frame) => frame === 1 ? undefined : 'ok\\u0001\\u0001\\u0001'") })
+    const waiting = (b) => {
+      const [exam] = b.exams
+      for (const i of exam.items) if (i.kind === 'problem') { i.files = b.drafts.find((d) => d.id === `${i.topic}/${i.item}`)?.files ?? { 'Main.java': 'public class Main {}' }; delete i.score; delete i.detail }
+      b.attempts = b.attempts.filter((a) => !a.exam)
+    }
+    await choose(page, waiting)
+    await page.click('.preview .primary')
+    await page.waitForSelector('main [role=status]')
+    const before = await database(page)
+    await visit(page, `exam/${before.exams[0].id}`)
+    const title = await page.textContent('h1')
+    await page.waitForTimeout(500)
+    await page.clock.fastForward(16_000)
+    await page.waitForSelector('[role=alert]:has-text("Java stopped answering")')
+    await picture(page, 'java-lost-exam')
+    expectEqual(await database(page), before, 'the exam or the answers changed')
+    if (await page.textContent('h1') !== title) throw new Error('the grade changed')
+    await page.click('[role=alert] .primary')
+    await page.waitForFunction(() => !document.querySelector('[role=alert]') && !document.querySelector('main [role=status]'))
+    const now = await database(page)
+    expectEqual(now.exams[0].items.filter((i) => i.score === undefined).length, 0, 'without a grade after the second try')
     await context.close()
   },
   async 'works offline after the first visit'() {
@@ -232,11 +422,23 @@ if (process.env.JAVA !== '0') {
     if (sent.length) throw new Error(sent.join())
     await context.close()
   }
+  uses['Java: a loop that never ends is a result of the code and counts'] = async () => {
+    const { page, context } = await open({ width: 1440, height: 900, clock: false })
+    await visit(page, 't/arrays-2d/problem/p1')
+    await page.waitForSelector('.cm-content')
+    await page.click('.cm-content')
+    await page.keyboard.press('Control+a')
+    await page.keyboard.insertText('public class Main {\n    static int total(int[][] t) {\n        int n = 0;\n        while (n < 5) {\n        }\n        return n;\n    }\n\n    public static void main(String[] args) {\n    }\n}\n')
+    await page.keyboard.press('Control+Enter')
+    await page.waitForSelector('.tests .fail:has-text("The program never ended")', { timeout: 120_000 })
+    expectEqual((await database(page)).attempts.map((a) => a.correct), [false], 'attempts')
+    await context.close()
+  }
 }
 
 const { ONLY } = process.env
 const jobs = [
-  ...ONLY ? [] : SIZES.flatMap((size) => [() => layout(size, 'en', 'dark', false), () => layout(size, 'ar', 'light', true), () => layout(size, 'en', 'light', true), () => layout(size, 'ar', 'dark', false)]),
+  ...ONLY ? [] : SIZES.flatMap((size) => [() => layout(size, 'en', 'dark', false), () => layout(size, 'ar', 'light', true), () => layout(size, 'en', 'light', true), () => layout(size, 'ar', 'dark', false), () => layout(size, 'ar', 'dark', true), () => layout(size, 'en', 'light', false)]),
   ...Object.entries(uses).filter(([name]) => !ONLY || name.includes(ONLY)).map(([name, run]) => () => run().then(() => check(name, true), (e) => check(name, false, String(e.message).split('\n').slice(0, 3).join(' ')))),
 ].reverse()
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.pop()() }))

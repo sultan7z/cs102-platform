@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { JavaRunner, type RunResult } from './runner.ts'
+import { JavaFailure, JavaRunner } from './runner.ts'
 
 export type Stage = 'idle' | 'runtime' | 'compiler' | 'ready' | 'offline' | 'failed'
-export interface JavaState { stage: Stage; since: number; error?: string }
+export interface JavaState { stage: Stage; since: number }
 
 const WARM_UP = { 'Main.java': 'public class Main { public static void main(String[] a) { System.out.println(new int[] {1}[0]); } }' }
 
@@ -10,9 +10,9 @@ let state: JavaState = { stage: 'idle', since: 0 }
 let runner: JavaRunner | undefined
 const listeners = new Set<() => void>()
 
-function set(stage: Stage, error?: string) {
+function set(stage: Stage) {
   const keepClock = stage === 'compiler' || stage === 'ready'
-  state = { stage, since: keepClock ? state.since : Date.now(), error }
+  state = { stage, since: keepClock ? state.since : Date.now() }
   listeners.forEach((notify) => notify())
 }
 
@@ -32,24 +32,28 @@ export function preload(restart = false) {
   const mine = new JavaRunner('java/frame.html')
   runner = mine
   set('runtime')
-  const step = (stage: Stage, error?: string) => { if (runner === mine) set(stage, error) }
+  const step = (stage: Stage) => { if (runner === mine) set(stage) }
   mine.session(async () => {
     await mine.ready
     step('compiler')
     await mine.compile(WARM_UP)
     await mine.run()
-  }).then(() => step('ready'), (e: Error) => step(navigator.onLine ? 'failed' : 'offline', e.message))
+  }).then(() => step('ready'), (e: JavaFailure) => {
+    step(navigator.onLine ? 'failed' : 'offline')
+    mine.close(e)
+  })
 }
 
-/** Waits for Java if it is still starting, then gives `work` the compiler until it finishes. */
-export async function withJava<T>(work: (java: JavaRunner) => Promise<T>) {
+/** Waits for Java if it is still starting, then gives `work` the compiler until it finishes. Fails only with a JavaFailure. */
+export async function withJava<T>(work: (java: JavaRunner) => Promise<T>): Promise<T> {
   preload()
-  if (!runner) throw new Error('offline')
-  return runner.session(work)
-}
-
-export async function run(java: JavaRunner, main: string, stdin?: string): Promise<RunResult> {
-  const result = await java.run(main, stdin)
-  if (result.end === 'lost') preload(true)
-  return result
+  const mine = runner
+  if (!mine) throw new JavaFailure('offline', '')
+  try { return await mine.session(work) } catch (e) {
+    // Someone started Java again while this waited, so it continues with the new one.
+    if (runner && runner !== mine) return withJava(work)
+    // The next run gets a new Java. One that never started is replaced by `preload`.
+    if (state.stage === 'ready') preload(true)
+    throw e instanceof JavaFailure ? e : new JavaFailure('internal', String(e))
+  }
 }

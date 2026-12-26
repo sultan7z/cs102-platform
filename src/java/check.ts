@@ -1,15 +1,17 @@
 import { testsFile } from '../../content/snippets.ts'
 import type { Files, Problem } from '../../content/types.ts'
 import { compareOutput } from '../lib/progress.ts'
-import type { Diagnostic, JavaRunner, RunResult } from './runner.ts'
-import { run, withJava } from './service.ts'
+import type { Diagnostic, FailureReason, JavaFailure, JavaRunner, RunResult } from './runner.ts'
+import { withJava } from './service.ts'
 
 export interface TestResult { name: string; code: string; expected: string; pass: boolean; run: RunResult }
+/** `broken` means that Java failed. It says nothing about the code, so it is never an answer. */
+export type Broken = { kind: 'broken'; reason: FailureReason; message: string }
 export type Outcome =
   | { kind: 'compile'; errors: Diagnostic[] }
   | { kind: 'main'; run: RunResult }
   | { kind: 'tests'; tests: TestResult[] }
-  | { kind: 'broken'; message: string }
+  | Broken
 
 export const MAIN = /\bvoid\s+main\s*\(/
 
@@ -17,7 +19,10 @@ export const MAIN = /\bvoid\s+main\s*\(/
 export type OnStage = (text: string, vars?: Record<string, number>) => void
 
 const session = async (work: (java: JavaRunner) => Promise<Outcome>): Promise<Outcome> => {
-  try { return await withJava(work) } catch (e) { return { kind: 'broken', message: e instanceof Error ? e.message : String(e) } }
+  try { return await withJava(work) } catch (e) {
+    const { reason, message } = e as JavaFailure
+    return { kind: 'broken', reason, message }
+  }
 }
 
 const errorsIn = async (java: JavaRunner, files: Files) => (await java.compile(files)).filter((d) => d.error)
@@ -28,7 +33,7 @@ export const runMain = (files: Files, stdin: string, onStage: OnStage) => sessio
   if (errors.length) return { kind: 'compile', errors }
   onStage('Running')
   const file = Object.keys(files).find((name) => MAIN.test(files[name])) ?? 'Main.java'
-  return { kind: 'main', run: await run(java, file.replace('.java', ''), stdin) }
+  return { kind: 'main', run: await java.run(file.replace('.java', ''), stdin) }
 })
 
 export const runTests = (files: Files, problem: Problem, expected: string[], onStage: OnStage) => session(async (java) => {
@@ -39,10 +44,9 @@ export const runTests = (files: Files, problem: Problem, expected: string[], onS
   const tests: TestResult[] = []
   for (const [i, test] of problem.tests.entries()) {
     onStage('Running test {at} of {total}', { at: i + 1, total: problem.tests.length })
-    const result = await run(java, `Test${i + 1}`, test.stdin)
+    const result = await java.run(`Test${i + 1}`, test.stdin)
     const pass = (result.end === 'ok' || result.end === 'exit') && !result.cut && compareOutput(expected[i], result.stdout).correct
     tests.push({ name: test.name, code: test.code, expected: expected[i], pass, run: result })
-    if (result.end === 'lost') break
   }
   return { kind: 'tests', tests }
 })

@@ -29,7 +29,7 @@ Status: **open on purpose**. The screens now say "finished work, not an expected
 
 | Id | Finding and evidence | Impact | Correction | Status |
 |---|---|---|---|---|
-| M1 | Import replaced everything after one question, without mentioning a backup (`SettingsPage.tsx`) | Progress can be lost by mistake | The question now names the risk. Automatic copy: Phase 2 | Partly fixed |
+| M1 | Import replaced everything after one question, without mentioning a backup (`SettingsPage.tsx`) | Progress can be lost by mistake | Preview, confirmation and a recovery copy in the same transaction | Fixed in Phase 1.1 |
 | M2 | Interface only in English and only dark | Harder for an Arabic reader, hard to read in sunlight | Arabic, right-to-left, light theme | Fixed, `npm run ui` |
 | M3 | Answer groups had `radio` roles without arrow keys (`Question.tsx`) | Unexpected with keyboard and screen reader | Arrow keys | Fixed, `npm run ui` |
 | M4 | Arabic explanations use Arabic terms (الكائن، الصنف، الدالة) in 353 of 1120 texts, while the rule is Arabic with English terms | The words on the exam are different from the words in the explanation | Review with java2-teaching-explainer: Phase 2 | Open |
@@ -46,7 +46,17 @@ Status: **open on purpose**. The screens now say "finished work, not an expected
 | L3 | Every page had the same browser title | Fixed |
 | L4 | Two open tabs do not see each other's changes. Each answer is still saved | Open |
 | L5 | IndexedDB `blocked` events are not handled. It matters only when the version changes | Open, before the first migration |
-| L6 | Import does not check `kind` of an answer. An unknown one is ignored | Open |
+| L6 | Import does not check `kind` of an answer. An unknown one is ignored | Fixed in Phase 1.1 |
+
+## Found by the independent review of Phase 1
+
+| Id | Finding | Correction | Status |
+|---|---|---|---|
+| R1, high | A backup with an incomplete exam format was accepted, replaced 81 answers with one and broke the exam page | Full check before the database is touched, repair of saved settings, recovery copies, a message instead of an empty page when a page fails | Fixed, `npm test` and `npm run ui` |
+| R2, medium | A Java that stopped answering counted as a wrong answer and lowered an exam grade | Failures of Java are separate from results, see [java-execution.md](java-execution.md) | Fixed, `npm test` and `npm run ui` |
+| R3, low | Long topic titles were cut in the side bar | They use a second line | Fixed, `npm run ui` |
+
+Found while fixing R2: a run waited forever when Java was started again during it, and a compile had no time limit. Both are fixed.
 
 ## Recommendations
 

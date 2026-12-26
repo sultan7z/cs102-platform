@@ -1,6 +1,6 @@
 # Running Java in the browser
 
-Tested on 25 December 2026. Each option was called or run; nothing below is taken from marketing pages alone.
+Tested on 25 December 2026, failures of Java on 26 December. Each option was called or run; nothing below is taken from marketing pages alone.
 
 ## Decision
 
@@ -42,6 +42,25 @@ Differences that remain, each shown in the app next to the result:
 | Every run starts with an empty folder. NetBeans keeps the files. | Shows a note when a program uses files |
 
 Course answers come from the real JDK, never from the browser.
+
+## When Java itself fails
+
+Only a result that Java really gave counts as an answer. `JavaRunner` turns everything else into a `JavaFailure` with a reason, and `check.ts` returns it as `broken`.
+
+| What happened | How it is recognised | Counts? |
+|---|---|---|
+| Compilation error | Diagnostics from `javac` | Yes |
+| Exception in the student's program | `exception` from the launcher | Yes |
+| Endless loop | `timeout` from the launcher, which stopped the program after 5 s | Yes |
+| `offline` | A failure while the browser has no connection | No |
+| `network` | CheerpJ or the compiler could not be downloaded, or not within 180 s | No |
+| `start` | CheerpJ was loaded but did not start | No |
+| `lost` | No answer: 15 s for a run, 60 s for a compile | No |
+| `internal` | CheerpJ reports its own error, or an error that compiled code can't cause, such as a missing library class | No |
+
+A failure saves no answer, does not count as a tried version and leaves an exam item without a grade, so mastery, accuracy, notebook and exam score stay the same. The code stays, and one button repeats the same action. A run that waits while Java is started again continues by itself.
+
+Limits: on a very slow connection a program may still load library classes during its 5 seconds, and is then reported as an endless loop. Wrong answers that a lost Java caused before this change look like all others and can't be found afterwards.
 
 ## Speed
 

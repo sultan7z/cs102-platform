@@ -22,6 +22,7 @@ main {
 }
 .tabs { gap: 0; }
 .tabs a { position: relative; flex: 1; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 50px; border-radius: var(--control); color: var(--soft); font: 600 .74rem/1.2 var(--head); text-decoration: none; }
+.tabs a:lang(ar) { font-size: .8rem; }
 .tabs a[aria-current] { color: var(--ink); }
 .tabs a[aria-current]::before { content: ''; position: absolute; inset: -8px 30% auto; height: 3px; border-radius: 0 0 3px 3px; background: var(--now); }
 .badge { min-width: 1.3rem; padding: 0 .35rem; border-radius: .65rem; background: var(--now); color: light-dark(#fff, #201400); font: 700 .78rem/1.3rem var(--head); text-align: center; }
@@ -78,9 +79,9 @@ main {
   .side .side-links a[aria-current] { background: var(--raised); color: var(--ink); }
   .side a[aria-current]::before { content: ''; position: absolute; inset-block: 9px; inset-inline-start: 0; width: 3px; border-radius: 2px; background: var(--now); }
   .side .badge { margin-inline-start: auto; }
-  .side-topics a:not(.brand) { min-height: 34px; gap: .6rem; font: .92rem/1.25 var(--body); }
+  .side-topics a:not(.brand) { min-height: 34px; padding-block: .35rem; gap: .6rem; font: .92rem/1.25 var(--body); }
   .side-topics i { flex: none; width: 1.35rem; color: var(--code-dim); font: .8rem var(--mono); text-align: end; }
-  .side-topics span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-topics span { flex: 1; text-wrap: pretty; }
   [dir='rtl'] .side-topics span { text-align: right; }
   .side-topics small { font-variant-numeric: tabular-nums; }
   .side-topics a[aria-current] { background: var(--raised); color: var(--ink); }

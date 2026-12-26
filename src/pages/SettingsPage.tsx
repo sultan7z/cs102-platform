@@ -1,15 +1,8 @@
-import { useState } from 'react'
 import { useT, type Lang } from '../lib/i18n.tsx'
-import { CODE_SIZE, DAILY, exportProgress, importProgress, saveSettings, useStore, type Settings } from '../lib/store.ts'
+import { CODE_SIZE, DAILY, saveSettings, useStore, type Settings } from '../lib/store.ts'
+import { Backup } from '../ui/Backup.tsx'
 import { ShortcutList } from '../ui/Shortcuts.tsx'
 import { Stepper } from '../ui/Stepper.tsx'
-
-function download(text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-  const link = Object.assign(document.createElement('a'), { href: url, download: `cs102-progress-${new Date().toISOString().slice(0, 10)}.json` })
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
 
 interface ChoiceProps<V> { label: string; value: V; options: readonly (readonly [V, string, string?])[]; onChange: (value: V) => void }
 
@@ -27,18 +20,7 @@ const LANGUAGES: [Lang, string, string][] = [['en', 'English', 'en'], ['ar', 'ا
 
 export function SettingsPage() {
   const t = useT()
-  const { settings, attempts } = useStore()
-  const [message, setMessage] = useState('')
-  const [pending, setPending] = useState<{ name: string; text: string }>()
-  const restore = async () => {
-    try {
-      const count = await importProgress(pending!.text)
-      setMessage(t('Restored {answers} from {file}.', { answers: t.count(count, 'answer'), file: pending!.name }))
-    } catch (e) {
-      setMessage(t((e as Error).message))
-    }
-    setPending(undefined)
-  }
+  const { settings } = useStore()
   const themes: [NonNullable<Settings['theme']>, string][] = [['system', t('Device')], ['light', t('Light')], ['dark', t('Dark')]]
   return (
     <>
@@ -61,32 +43,7 @@ export function SettingsPage() {
           <label className="toggle"><input type="checkbox" checked={settings.suggestions} onChange={(e) => saveSettings({ suggestions: e.target.checked })} /><span>{t('Suggest words while I type code')}</span></label>
           <p className="fine">{t('Suggestions are always off in exam mode.')}</p>
         </section>
-        <section>
-          <h2>{t('Your progress')}</h2>
-          <p>{t('Saved on this device only: {answers}. Export a copy before you clear browser data or change devices.', { answers: t.count(attempts.length, 'answer') })}</p>
-          <div className="pair">
-            <button type="button" className="secondary" onClick={() => download(exportProgress())}>{t('Export progress')}</button>
-            <label className="secondary file">
-              {t('Import progress')}
-              <input type="file" accept="application/json,.json" onChange={async (e) => {
-                const file = e.target.files?.[0]
-                if (file) setPending({ name: file.name, text: await file.text() })
-                e.target.value = ''
-              }} />
-            </label>
-          </div>
-          {pending && (
-            <div className="notice" role="alertdialog" aria-label={t('Import progress')}>
-              <p>{t('Replace all progress on this device with {file}?', { file: pending.name })}</p>
-              {attempts.length > 0 && <p>{t('This cannot be undone. Export what you have now if you may need it.')}</p>}
-              <div className="pair">
-                <button type="button" className="secondary" onClick={() => setPending(undefined)}>{t('Cancel')}</button>
-                <button type="button" className="primary" onClick={restore}>{t('Replace')}</button>
-              </div>
-            </div>
-          )}
-          {message && <p role="status">{message}</p>}
-        </section>
+        <Backup />
         <section className="only-wide">
           <h2>{t('Keyboard shortcuts')}</h2>
           <ShortcutList />

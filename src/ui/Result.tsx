@@ -3,7 +3,8 @@ import { compileErrors } from '../../content/compile-errors.ts'
 import { differences } from '../../content/differences.ts'
 import { runtimeErrors } from '../../content/runtime-errors.ts'
 import type { Files, Text } from '../../content/types.ts'
-import type { Outcome, TestResult } from '../java/check.ts'
+import type { Broken, Outcome, TestResult } from '../java/check.ts'
+import { FAILURES } from '../java/failures.ts'
 import type { Diagnostic, RunResult } from '../java/runner.ts'
 import { preload, useJava } from '../java/service.ts'
 import { useT } from '../lib/i18n.tsx'
@@ -42,15 +43,19 @@ export function Loading({ doing }: { doing: string }) {
   )
 }
 
-export function Unavailable({ message }: { message?: string }) {
+interface UnavailableProps { failure: Broken; retry: string; onRetry: () => void }
+
+/** Java failed, not the student. So it says that nothing was counted, and offers the same action again. */
+export function Unavailable({ failure, retry, onRetry }: UnavailableProps) {
   const t = useT()
-  const { stage, error } = useJava()
-  const offline = stage === 'offline' || !navigator.onLine
+  const [title, say] = FAILURES[failure.reason]
   return (
-    <section className="notice">
-      <h2>{offline ? t('Running Java needs a connection') : t('Java did not start')}</h2>
-      <p>{offline ? t('Your code is saved on this device. Connect and run it again. Lessons, tracing and quizzes work offline.') : t('Your code is saved, and this run does not count. The browser reported: {error}', { error: error ?? message ?? '' })}</p>
-      <button type="button" className="secondary" onClick={() => preload(true)}>{t('Start Java again')}</button>
+    <section className="notice failed" role="alert">
+      <h2>{t(title)}</h2>
+      <p>{t(say)}</p>
+      <p><b>{t('Your code is saved, and this run does not count as an answer.')}</b></p>
+      <button type="button" className="primary" onClick={onRetry}>{retry}</button>
+      {failure.message && failure.reason !== 'offline' && <p className="fine">{t('Technical details:')} <bdi dir="ltr" lang="en">{failure.message}</bdi></p>}
     </section>
   )
 }
@@ -78,7 +83,7 @@ const NAME = /^(?:Exception in thread "main" )?(?:[\w$]+\.)*([\w$]+)(?::|$)/m
 function Crash({ run, files, onOpen }: { run: RunResult; files: Files; onOpen: (place: Place) => void }) {
   const t = useT()
   const plain = useContext(Plain)
-  if (run.end === 'timeout' || run.end === 'lost') {
+  if (run.end === 'timeout') {
     return (
       <article className="error-card">
         <h3>{t('The program never ended')}</h3>
@@ -133,13 +138,13 @@ function Test({ test, files, onOpen }: { test: TestResult; files: Files; onOpen:
   )
 }
 
-interface ResultProps { outcome: Outcome; files: Files; plain?: boolean; onOpen: (place: Place) => void }
+interface ResultProps { outcome: Outcome; files: Files; plain?: boolean; onOpen: (place: Place) => void; onRetry: () => void }
 
 export const ResultView = ({ plain = false, ...props }: ResultProps) => <Plain value={plain}><Result {...props} /></Plain>
 
-function Result({ outcome, files, onOpen }: ResultProps) {
+function Result({ outcome, files, onOpen, onRetry }: ResultProps) {
   const t = useT()
-  if (outcome.kind === 'broken') return <Unavailable message={outcome.message} />
+  if (outcome.kind === 'broken') return <Unavailable failure={outcome} retry={t('Run it again')} onRetry={onRetry} />
   if (outcome.kind === 'compile') {
     const n = outcome.errors.length
     return (
@@ -155,7 +160,7 @@ function Result({ outcome, files, onOpen }: ResultProps) {
   if (outcome.kind === 'main') {
     return (
       <section>
-        <h2>{outcome.run.end === 'exception' ? t('The program crashed') : outcome.run.end === 'timeout' || outcome.run.end === 'lost' ? t('Stopped after 5 seconds') : t('Output of main')}</h2>
+        <h2>{outcome.run.end === 'exception' ? t('The program crashed') : outcome.run.end === 'timeout' ? t('Stopped after 5 seconds') : t('Output of main')}</h2>
         <Output text={outcome.run.stdout || (outcome.run.end === 'ok' ? t('(nothing printed)') : '')} />
         <Crash run={outcome.run} files={files} onOpen={onOpen} />
         {outcome.run.end !== 'exception' && outcome.run.stderr && <Output text={outcome.run.stderr} label={t('Error output')} />}

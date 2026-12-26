@@ -28,7 +28,8 @@ The only outside server is CheerpJ's CDN. It delivers the Java runtime and recei
 |---|---|---|
 | `content/` | `content/types.ts` | Import from `src/` |
 | `src/lib/` | `content/` | Render, except the small `i18n` provider |
-| `src/ui/` | `src/lib/` | Know about routes other than links |
+| `src/java/` | `src/lib/`, `content/` | Turn a failure of Java into an answer |
+| `src/ui/` | `src/lib/`, `src/java/` | Know about routes other than links |
 | `src/pages/` | Everything above | Be imported by `src/ui/` |
 
 Calculations live in `src/lib` as pure functions with tests. Pages only show them.

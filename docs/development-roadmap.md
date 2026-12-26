@@ -5,7 +5,8 @@ Each phase starts only after the owner approves it. Details of every phase: [SPE
 | Phase | Content | State |
 |---|---|---|
 | 0 | Audit, skills, architecture | Done |
-| 1 | Design, navigation, both languages and themes, workspace, all screens | Done, waiting for review |
+| 1 | Design, navigation, both languages and themes, workspace, all screens | Done, reviewed |
+| 1.1 | Corrections after the review: safe backups, failures of Java | Done, waiting for review |
 | 2 | Mastery, recommendations, study plan, notebook by misconception | Not started |
 | 3 | Visualizer with variables, stack and heap | Not started |
 | 4 | Richer lessons, problem bank, Arabic explanations | Not started |
@@ -18,7 +19,7 @@ Each phase starts only after the owner approves it. Details of every phase: [SPE
 
 Quiz 1 is on 6 January 2027, Major Exam 1 on 16 January. Suggested order:
 
-1. Review and release Phase 1 with enough days before the quiz, or wait until after it. A new look one day before an exam helps nobody.
+1. Review and release Phases 1 and 1.1 with enough days before the quiz, or wait until after it. A new look one day before an exam helps nobody.
 2. A small content update for the high-priority Quiz 1 gaps in [curriculum-map.md](curriculum-map.md). It is content only and independent of Phase 2.
 3. Phase 2, beginning with the 62.5% defect.
 

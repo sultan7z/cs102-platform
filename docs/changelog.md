@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased: Phase 1.1, corrections after the independent review
+
+**New**
+- Preview before an import or a restore, with the numbers of both sides and the date of the backup.
+- Up to three recovery copies on the device, and "Restore previous progress" in Settings.
+- Own messages for no connection, failed download, failed start, lost Java and internal errors, each with a button that runs the code again.
+
+**Fixed**
+- A damaged backup is refused completely, with the place of the error. Damaged settings from an earlier import no longer break a page.
+- A failure of Java is no longer a wrong answer and no longer lowers an exam grade.
+- A run no longer waits forever when Java is started again.
+- Long topic titles in the side bar are complete.
+
+**Changed**
+- Arabic: larger small text and more room between lines. Each paragraph follows its own language.
+
+**Not changed**
+- Course content, ids, database version and backup format. Backups of all earlier versions still work.
+
 ## Unreleased: Phase 1
 
 **New**

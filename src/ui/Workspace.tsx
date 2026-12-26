@@ -61,6 +61,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   const [doing, setDoing] = useState<string>()
   const [outcome, setOutcome] = useState<Outcome>()
   const [runs, setRuns] = useState(0)
+  const [lastTests, setLastTests] = useState(false)
   const [showResult, setShowResult] = useState(false)
   const [place, setPlace] = useState<Place & { n: number }>()
   const [input, setInput] = useState(problem?.tests[0].stdin ?? '')
@@ -78,6 +79,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     setShowResult(true)
     setOutcome(undefined)
     setRuns(runs + 1)
+    setLastTests(tests)
     window.scrollTo(0, 0)
     const sent = files
     const say: OnStage = (text, vars) => setDoing(t(text, vars))
@@ -107,7 +109,7 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
   }
   const back = () => { setPlace(undefined); setShowResult(false) }
 
-  const result = outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} /> : <Loading doing={doing ?? t('Compiling')} />
+  const result = outcome ? <ResultView outcome={outcome} plain={exam} files={files} onOpen={open} onRetry={() => void start(lastTests)} /> : <Loading doing={doing ?? t('Compiling')} />
   if (showResult && !desk) {
     return (
       <>
