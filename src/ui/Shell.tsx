@@ -53,7 +53,7 @@ export function SideBar({ route }: { route: string[] }) {
           {outline.map((info, i) => {
             const topic = topicContent(info.id)
             if (!topic) return null
-            const percent = Math.round(topicProgress(topic, attempts).mastery * 100)
+            const percent = Math.round(topicProgress(topic, attempts).completion * 100)
             const current = section === 't' && route[1] === info.id
             return (
               <li key={info.id}>

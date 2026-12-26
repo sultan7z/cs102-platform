@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { assessments } from '../../content/course.ts'
 import { topics } from '../../content/index.ts'
 import { itemsOf } from './content.ts'
-import { compareOutput, daysUntil, nextAssessment, READY, suggest, topicProgress } from './progress.ts'
+import { readWork } from './evidence.ts'
+import { readMastery } from './mastery.ts'
+import { compareOutput, daysUntil, nextAssessment, suggest, topicProgress } from './progress.ts'
 import type { Attempt } from './store.ts'
 
 const at = (iso: string) => Date.parse(iso)
@@ -30,8 +32,8 @@ describe('suggestion', () => {
   })
   it('counts only the latest answer', () => {
     const id = topic.traces[0].id
-    const before = topicProgress(topic, [done(topic.id, id)]).mastery
-    expect(topicProgress(topic, [done(topic.id, id), done(topic.id, id, false)]).mastery).toBeLessThan(before)
+    const before = topicProgress(topic, [done(topic.id, id)]).completion
+    expect(topicProgress(topic, [done(topic.id, id), done(topic.id, id, false)]).completion).toBeLessThan(before)
   })
   it('stops when everything is correct', () => {
     const all = [done(topic.id, 'lesson'), ...itemsOf(topic).map((i) => done(topic.id, i.item.id))]
@@ -49,17 +51,19 @@ describe('compareOutput', () => {
 })
 
 /**
- * KNOWN PROBLEM, kept on purpose until Phase 2 (docs/mastery-engine.md).
- * A topic counts as ready although the student never wrote code. When Phase 2 fixes this,
- * these numbers must change, and this test must then demand the opposite.
+ * Until Phase 1.1 a topic counted as ready at 60%, and everything except code gave 62.5%.
+ * The 62.5% are still right as finished work. They must never again be read as knowledge.
  */
 describe('progress without writing any code', () => {
-  const noCode = (topic: (typeof topics)[number]) => [done(topic.id, 'lesson'), ...itemsOf(topic).filter((i) => i.kind !== 'problem').map((i) => done(topic.id, i.item.id))]
-  it.each(topics.map((t) => [t.id, t] as const))('%s reaches 62.5% with zero problems solved', (_, topic) => {
-    const { mastery, parts } = topicProgress(topic, noCode(topic))
+  const noCode = (topic: (typeof topics)[number]) => [done(topic.id, 'lesson'), ...itemsOf(topic).filter((i) => i.kind !== 'problem').map((i) => ({ ...done(topic.id, i.item.id), kind: i.kind }))]
+  it.each(topics.map((t) => [t.id, t] as const))('%s is 62.5% finished and not mastered', (_, topic) => {
+    const attempts = noCode(topic)
+    const { completion, parts } = topicProgress(topic, attempts)
     expect(parts.find((p) => p.kind === 'problem')?.done).toBe(0)
-    expect(mastery).toBeCloseTo(0.625)
-    expect(mastery).toBeGreaterThan(READY)
+    expect(completion).toBeCloseTo(0.625)
+    const state = readMastery(attempts, readWork(attempts, 86_400_000)).topics.get(topic.id)!
+    expect(state.standing).toBe('growing')
+    expect(state.mastery).toBeLessThan(0.8)
+    expect(state.conditions.find((c) => c.id === 'alone')?.met).toBe(false)
   })
-  it('makes the app move on to the next topic', () => expect(suggest(topics.slice(0, 2), noCode(topics[0]))?.topic).toBe(topics[1].id))
 })

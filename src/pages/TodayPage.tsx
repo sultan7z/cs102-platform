@@ -96,7 +96,7 @@ export function TodayPage() {
           )}
           {covered.map((topic) => {
             const info = topicInfo(topic.id)
-            const { parts, mastery } = topicProgress(topic, attempts)
+            const { parts, completion } = topicProgress(topic, attempts)
             const here = suggestion?.topic === topic.id
             const link = here ? partLink(topic.id, suggestion.kind, suggestion.item) : ''
             return (
@@ -104,7 +104,7 @@ export function TodayPage() {
                 <a className="row-link" href={`#/t/${topic.id}`}>
                   <b lang="en" dir="ltr">{info.title}</b>
                   <Parts parts={parts} />
-                  <small>{Math.round(mastery * 100)}%</small>
+                  <small>{Math.round(completion * 100)}%</small>
                 </a>
                 {here && next && (due
                   ? <p className="then">{t('After that')}: <a href={link}>{t(ACTIONS[suggestion.kind])}</a></p>

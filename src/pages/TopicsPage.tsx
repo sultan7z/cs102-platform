@@ -63,14 +63,14 @@ export function TopicsPage() {
         <Program label={t('Topics and assessments')}>
           {topics.flatMap((topic, i) => {
             const info = topicInfo(topic.id)
-            const { parts, mastery } = topicProgress(topic, attempts)
+            const { parts, completion } = topicProgress(topic, attempts)
             const selected = shown === topic.id
             return [
               <Line key={topic.id} number={i + 1} current={here === topic.id} selected={selected}>
                 <button type="button" className="row-link" aria-expanded={wide ? undefined : selected} aria-pressed={wide ? selected : undefined} onClick={() => setOpen(selected && !wide ? undefined : topic.id)}>
                   <b lang="en" dir="ltr">{info.title}</b>
                   <Parts parts={parts} />
-                  <small>{Math.round(mastery * 100)}%</small>
+                  <small>{Math.round(completion * 100)}%</small>
                   <small className="weeks">{t(info.weeks)}</small>
                   <Icon name={wide ? 'next' : 'down'} />
                 </button>
