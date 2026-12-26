@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: Phase 2.1, corrections after the independent review
+
+**Fixed**
+- A solution or hints that were open shortly before an exam no longer count as code without help. The marks of the exam stay, and the report explains it. The same rule holds in practice, sessions and repeats, also across midnight.
+- Class design II and Inheritance II can be mastered without exercises from later topics.
+- One exercise no longer makes a whole concept mastered or weak. Such a concept is "right, but few exercises", and the page says that this is a limit of the app.
+- A recommended question opens exactly this question, also from a lesson or a guide, and also after a reload.
+- Practising a solved problem again starts from an empty file, so it can count.
+
+**New**
+- Every open condition of a topic has a next step or a date. A topic on the way says what is missing.
+- A page for links to exercises that do not exist.
+
+**Data**
+- One new optional field, `hinted`, in answers and drafts. No migration.
+
 ## Unreleased: Phase 2, learning engine
 
 **New**

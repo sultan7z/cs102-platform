@@ -5,7 +5,7 @@
 | `npm test` | Pure functions, the learning engine with twelve invented students, the update of old data and its failure, two tabs, backups and recovery copies, failures of Java with a stand-in for its iframe, search, every Arabic text, contrast of both themes | Nothing |
 | `npm run build` | Types and build | Nothing |
 | `npm run verify` | 1501 programs of the course against their recorded output | JDK 8 |
-| `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, and real Java | Playwright, network for Java |
+| `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, links to exercises, an exam after an open solution, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, and real Java | Playwright, network for Java |
 | `npm run browser` | `javac` and Java in the browser against JDK 8 | JDK 8, Playwright, network |
 
 `npm run ui` looks for sideways scrolling, controls outside the screen, cut button text and topic titles, controls without a name, targets below 24 px, wrong direction and errors in the console. `ONLY=panes npm run ui` runs one part, `PART=1/3` a third of all checks, so that three can run at the same time, `JAVA=0` skips the CheerpJ download, `SHOTS=<folder>` saves a picture of every screen.
@@ -17,6 +17,12 @@ These checks do not see whether a page is *good*. After a visible change, look a
 ## The learning engine
 
 `src/lib/profiles.fixture.ts` builds twelve invented students (A to L), from a new one to one whose Java always fails. For each one `src/lib/learn.test.ts` checks finished work, mastery, confidence, code alone, repeats, advice, sessions and readiness. It also checks rules that must hold for everybody: every value from 0 to 1 and a real number, the same result twice, no gain from repeating one exercise, no loss from a broken Java, and missing work that is never shown as wrong. The results are in [mastery-engine.md](mastery-engine.md).
+
+Three more files came from the independent review of Phase 2:
+
+- `exposure.test.ts`: solutions and hints before practice, sessions, repeats and exams, midnight, the way back, marks that stay, unknown help.
+- `coverage.test.ts`: every topic alone, with and without code, a weak prerequisite and later topics, every concept with one or two exercises, a next step for every open condition, and words that never contradict numbers.
+- `routes.test.ts`: the address of all 289 exercises, and addresses that do not exist. `npm run ui` opens all 113 questions in the browser.
 
 ## Rules
 

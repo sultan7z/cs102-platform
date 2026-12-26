@@ -28,11 +28,21 @@ Finished work no longer decides anything about mastery. A student who does every
 | Old answer, nobody recorded the help | 0.8 |
 | First hints of a problem (the idea) | 0.7 |
 | Third hint or more (the steps) | 0.5 |
-| Solution opened on the same day | 0.2 |
-| Right within 3 days after a wrong answer or after reading the solution | at most 0.7 |
+| Solution opened on the same day, or less than 12 hours before | 0.2 |
+| Solution opened on one of the 2 days before | 0.7 |
+| Right within 3 days after a wrong answer | at most 0.7 |
 | Wrong | 0 |
 
 **Strength of an exercise**: the last three observations, with the weights 3, 2 and 1, newest first.
+
+**Help is read in the same way everywhere**: practice, study sessions, repeats and exams.
+
+- The newest look at the solution counts, from any draft of the problem or any earlier answer to it. After 3 calendar days it no longer matters.
+- Hints that are on the screen count. Hints that were opened elsewhere, for example before an exam, count for 3 calendar days.
+- Midnight changes nothing: a solution read at 23:50 is still fresh at 00:10.
+- An exam keeps its marks and its right answers. Only "code alone" and the credit change, and the report says so. The way back is the same problem or another one, 3 days later or without help.
+- If nobody recorded the help, it is unknown. Hints that were opened before Phase 2.1 have no time. They are older than the first detailed answer, and without one they are unknown.
+- Several answers to one problem on a day, in whatever places, are one observation: the first success. A failed exam adds its own.
 
 Example: wrong on Monday, right without help on Friday. `(3 × 1 + 2 × 0) / 5 = 0.6`. Right again a week later: `(3 × 1 + 2 × 1 + 1 × 0) / 6 = 0.83`.
 
@@ -64,36 +74,54 @@ Help is no permanent mark. The way back is the same problem from an empty file a
 | Own code | 40% | 2 |
 | Kept after a pause | 10% | 2 |
 
-`mastery = 0.9 × Σ(share × quality × enough) / Σ(share) + 0.1 × kept × enough`
+`shown = 0.9 × Σ(share × quality × enough) / Σ(share) + 0.1 × kept × enough`
+
+`mastery` is the same number, but only from "some evidence" on, which needs three different exercises. Below that there is no mastery number, because nobody can say it.
 
 - **quality**: average strength. Levels count 1, 1.5 and 2 (easy, medium, exam).
 - **enough**: tried exercises / needed exercises, at most 1. An exercise that only uses the concept counts 0.35, and all of these fill at most half.
+- Only exercises of the concept's own topic are needed. Those of other topics count when they are done and are never missed when they are not.
 - If a concept has fewer exercises of a kind than needed, all of them are enough. If it has none, the other kinds share its part. **If exercises exist and were not tried, the part counts as 0.** So missing code always keeps the number low, but it is shown as "not tried" and never as a mistake.
 
-Example, "Method overriding" with one question right (two are needed), tracing right, bug not tried, one easy problem solved alone, no pause yet: `0.9 × (0.15 × 1 × 0.5 + 0.20 × 1 × 1 + 0 + 0.40 × 1 × 0.5) / 0.9 = 0.475`, so 48%. Performance on what was tried is 100%. The page shows both.
+Example, "Method overriding" with one question right (two are needed), tracing right, bug not tried, one easy problem solved alone, no pause yet: `0.9 × (0.15 × 1 × 0.5 + 0.20 × 1 × 1 + 0 + 0.40 × 1 × 0.5) / 0.9 = 0.475`, so 48%. Performance on what was tried is 100%.
 
 ## Words
 
 | Word | Rule |
 |---|---|
 | New | Nothing tried |
-| Not clear yet | Fewer than 2 exercises, for a topic fewer than 3 |
+| Too early to say | Fewer than 2 exercises, for a topic fewer than 3. Also after one wrong answer |
 | Needs work | More than that, and performance under 60% |
 | On the way | Everything between |
+| Right, but few exercises | Only for concepts. Everything of the topic was tried and goes well, and it is still fewer than three different exercises |
 | Mastered for now | All conditions except that nobody knows whether it stays |
 | Mastered | Also right after a pause |
 
-A concept is mastered from 80%, with at least some evidence, 60% of its code alone, one success above the easy level when there is one, and nothing forgotten.
+A concept is mastered from 80%, with at least some evidence, 60% of its code alone, one success above the easy level when its topic has one, and nothing forgotten.
+
+**Too little evidence has a reason** (`gap`), and the page says which one:
+
+| Reason | Meaning | Whose turn |
+|---|---|---|
+| `activity` | The topic has exercises that were not tried | The student |
+| `later` | Everything of the topic was tried, a later topic has more | Nobody now |
+| `content` | The app has no more | The app |
+
+Repeating one exercise fills "kept" and never the number of different exercises. `wants` lists what helps a concept now: wrong exercises, code alone, something harder, open exercises, a pause.
 
 ## Mastery of a topic
 
-The number is the average of its main concepts. The word needs all five conditions, and the topic page lists each one:
+The number is the average of `shown` of its main concepts, so a concept with little content does not lower it. The word needs all five conditions, and the topic page lists each one:
 
 1. Mastery of 80% or more.
 2. 60% of the code alone, measured against at least 5 problems. So 3 solved problems are the minimum.
-3. Some evidence or more for every main concept, or everything tried where there is little to try.
+3. No main concept with too little evidence while this topic still has open exercises about it. Later topics are never needed.
 4. No weak concept in an earlier topic that this one needs.
 5. At least 2 answers after a pause, with 60% or more. Without them the topic is "mastered for now".
+
+Every open condition has a next step: an exercise, a part of a lesson, or the day from which it is possible (`stepFor` in `src/lib/recommend.ts`). A topic on the way always names the first open condition next to the word. Concepts with too little content are listed below the conditions.
+
+All ten topics reach "mastered for now" after one perfect pass and "mastered" with 100% after a second one 6 days later, without any later topic. Every assessment can reach the highest readiness. `src/lib/coverage.test.ts` and `src/lib/learn.test.ts` check this.
 
 ## How sure the app is
 
@@ -104,7 +132,7 @@ Separate from how good the answers are.
 | No evidence | Nothing | Nothing |
 | Little | Fewer than 3 exercises or only one kind | Under half of the main concepts have some evidence |
 | Some | 3 exercises of 2 kinds | Half or more |
-| Strong | 5 exercises or all, on 2 days, with code and after a pause | 70% of the main concepts have strong evidence |
+| Strong | 5 exercises, or all when there are 3 or 4, on 2 days, with code and after a pause | 70% of the main concepts have strong evidence |
 
 ## Decisions after testing with invented students
 
@@ -114,6 +142,10 @@ Separate from how good the answers are.
 | Count every answer after a pause | One easy exercise, repeated for weeks, looked like strong memory | One answer for each exercise |
 | Unknown old help counts as help | An old backup had 0% code alone | It is left out of this number, and credit is 0.8 |
 | Code alone out of tried problems | One solved problem was 100% | Out of at least 5 |
+| Exams count as work without help | 8 solutions read on the same day gave 100% code alone | The same rule for help everywhere |
+| All exercises of a concept are needed, also later ones | Class design II and Inheritance II stayed "on the way" at 100% | Only the own topic is needed |
+| All of one exercise is everything | One question, right twice, was a mastered concept | Fewer than three different exercises give no mastery |
+| One wrong answer of one exercise is weak | One question decided about a concept | Weak needs two different exercises |
 | Only the average decides | One forgotten concept disappeared in a good topic | A topic that forgot is not mastered |
 
 ## Invented students
@@ -142,4 +174,6 @@ Student J has the same numbers as B: a broken Java costs nothing. The tests in `
 - The app sees its own exercises, not what a student does on paper or in class.
 - Questions can be guessed. A guess is worth little, but the app can't see it.
 - Reading a solution on another device is invisible.
-- With few exercises for a concept, "all of them" can still be only two.
+- 16 concepts have fewer than three exercises in the whole app. The best word for 15 of them is "right, but few exercises". "Methods get copies" can reach more, because three other exercises use it.
+- Three exercises without code can make a concept such as "The class Object" mastered. The page says then that it shows reading and not writing.
+- One of these concepts can fill its share of a topic with a single exercise. So one right answer can show about 10% of a topic. The word stays "too early to say".

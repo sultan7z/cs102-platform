@@ -11,6 +11,7 @@ Every answer is saved once, in the store `attempts` of IndexedDB on the student'
 | `exam` | Start | Id of the practice exam |
 | `id` | Phase 2 | Marks an answer with full details |
 | `hints` | Phase 2 | How many hints of a problem were open |
+| `hinted` | Phase 2.1 | The hints were not open during the answer, for example in an exam. This is when one was opened last |
 | `shown` | Phase 2 | When the solution was last open before the answer |
 | `again` | Phase 2 | The same code had already passed |
 | `seconds` | Phase 2 | Active time on this exercise, an estimate |
@@ -30,7 +31,7 @@ No name, no email, no key strokes, no mouse positions, no list of opened pages, 
 Old answers have none of the new fields. The app never fills them with guesses:
 
 - Unknown help is "unknown". It counts 0.8 and is left out of the part "code alone".
-- The update adds two things that the saved code proves. A draft without opened hints proves 0 hints. A draft whose solution was opened before the answer proves when.
+- The update adds two things that the saved code proves, also to old answers in exams. A draft without opened hints proves 0 hints. A draft whose solution was opened before the answer proves when.
 - Time, kind of help and sessions of old answers stay unknown.
 
 ## Active time

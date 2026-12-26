@@ -16,6 +16,7 @@
 | Forgotten | Answers after a pause are under 60% | 70 |
 | Next lesson | The lesson of the current topic was not read | 66 |
 | Go on | The kind of exercise with the smallest finished share | 62 |
+| Open condition | Everything of the topic was tried, and something is still open: too little shown, too little code alone, or too few answers about a concept | 61 |
 | Check | A concept went well some time ago, and no repeats are due | 50 to 70, more with every overdue day |
 | Harder exercise | Nothing else is left | 10 |
 
@@ -33,6 +34,18 @@ The ranks are design decisions. The first three advices never have the same reas
 - nothing from a later topic that the student has not opened.
 
 If a concept has nothing suitable, its part of the lesson is recommended.
+
+## Links
+
+A link opens exactly the exercise that was chosen, and it stays the same after a reload.
+
+| Exercise | Address |
+|---|---|
+| Question of a quiz, a lesson or a guide | `#/t/<topic>/question/<id>` |
+| Tracing, bug, code | `#/t/<topic>/<kind>/<id>` |
+| Code that was solved before | `#/review/<topic>/problem/<id>`, with an empty file, because the same code again shows nothing |
+
+`#/t/<topic>/question` without an id is the mixed quiz as before. An id that does not exist shows a page that says so. `exerciseAt` in `src/lib/routes.ts` reads these addresses, and `src/lib/routes.test.ts` tries all 289 exercises.
 
 ## The same day, different students
 

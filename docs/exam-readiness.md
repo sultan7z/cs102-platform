@@ -9,7 +9,7 @@ It says how prepared the **practice in this app** shows somebody to be. It is no
 | Part | Share | Value |
 |---|---|---|
 | Mastery | 35% | Average of the covered topics |
-| Code alone | 25% | Average of the covered topics. Left out when the assessment has no code |
+| Code alone | 25% | Average of the covered topics, 0 while nobody knows it. Solutions that were read shortly before an exam do not count here, although the marks of the exam do. Left out when the assessment has no code |
 | Coverage | 15% | Finished work |
 | Kept after a pause | 10% | Average of the covered topics, 0 while it is not measured |
 | Practice exams | 10% | Average of the last 3 of this assessment in 45 days. Left out when there is none |

@@ -31,3 +31,6 @@
 | 27 | Readiness without a practice exam leaves that part out, but shows it as missing | It is not a failure not to have taken one | The estimate rests on less |
 | 28 | An old tab loses its last answer when progress was replaced elsewhere | Otherwise it would write old progress over the restored one | One answer |
 | 29 | Database version stays 1, new keys in `settings` | The old app still works after a way back | `settings` holds more than settings |
+| 30 | One rule for help in practice and exams, 12 hours or the same day for a fresh solution, 3 days until it is forgotten | A solution read before an exam is not own work, and midnight is no pause | Somebody who read a solution in the evening and knows it the next morning waits until later |
+| 31 | A topic asks only for its own exercises | Nobody should need chapter 6 to finish chapter 4 | A concept can be mastered in its topic and still get better later |
+| 32 | No mastery number under three different exercises | One question does not show a concept | 15 concepts stay without a number until there is more content |

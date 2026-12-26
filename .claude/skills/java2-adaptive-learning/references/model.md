@@ -10,17 +10,18 @@ The app calculates this in `src/lib`. The rules, with reasons and limits, are in
 | Help not recorded (old answers) | 0.8 |
 | First hints | 0.7 |
 | Third hint or more | 0.5 |
-| Solution opened on that day | 0.2 |
-| Right within 3 days after a miss or after reading the solution | at most 0.7 |
+| Solution opened on that day or less than 12 hours before | 0.2 |
+| Solution opened on one of the 2 days before | 0.7 |
+| Right within 3 days after a miss | at most 0.7 |
 | Wrong | 0 |
 
-One observation for each exercise and day. For code, failed runs before a success on the same day do not count. Failures of Java never count.
+One observation for each exercise and day. For code, failed runs before a success on the same day do not count. Failures of Java never count. Help before an exam counts like help before practice. The marks of the exam stay.
 
 ## Strength, mastery, confidence
 
 - **Strength of an exercise**: last three observations, weighted 3, 2, 1.
-- **Mastery of a concept**: `0.9 × Σ(share × quality × enough) / Σ(share) + 0.1 × kept × enough`, with the shares question 15, trace 20, bug 15, own code 40, kept 10. Enough is 2 questions, 1 trace, 1 bug, 2 problems, 2 answers after a pause, or all there are.
-- **Mastery of a topic**: average of its main concepts. Mastered needs 80%, 60% of the code alone (out of at least 5 problems), evidence for every main concept, no weak prerequisite, and answers after a pause.
+- **Mastery of a concept**: `0.9 × Σ(share × quality × enough) / Σ(share) + 0.1 × kept × enough`, with the shares question 15, trace 20, bug 15, own code 40, kept 10. Enough is 2 questions, 1 trace, 1 bug, 2 problems, 2 answers after a pause, or all that the own topic has. Under three different exercises say "right, but few exercises" or "too early to say" and no percentage.
+- **Mastery of a topic**: average of its main concepts. Mastered needs 80%, 60% of the code alone (out of at least 5 problems), no main concept with too little evidence while its topic has open exercises, no weak prerequisite, and answers after a pause.
 - **Confidence**: none, little, some, strong. Say it next to the number.
 - **Missing is not wrong**: say "not tried yet".
 

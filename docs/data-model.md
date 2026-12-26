@@ -35,6 +35,10 @@ Optional details of an answer, the keys `learning` and `epoch`, and in `main` th
 
 Mastery, repeats, advice and readiness are calculated and never saved.
 
+## New in Phase 2.1
+
+`hinted` in answers and drafts: when a hint was opened last. Optional, no migration. Older versions of the app ignore it.
+
 ## Backup file
 
 JSON with `format: "cs102-progress"`, `version: 1`, `savedAt`, `attempts`, `drafts`, `exams`, `settings` and, when used, `learning`. It never contains the recovery copies.

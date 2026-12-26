@@ -13,7 +13,7 @@
 Rules for a mistake:
 
 - Wrong starts over. Right too early changes nothing.
-- Right with hints or with the solution does not go to the next step.
+- Right with hints or with the solution does not go to the next step. This includes help of the same day or of the last 12 hours, also before an exam.
 - Right after a longer break than the next step also passes that step, because it proves it.
 - For code the last run of a day counts. Failed runs on the way are normal.
 - A run of code that already passed is not an answer.

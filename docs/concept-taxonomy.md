@@ -172,7 +172,7 @@ The numbers are main exercises: questions, tracing, bugs, code. A star marks a s
 
 ## Gaps in the content
 
-These concepts have fewer than three main exercises or no coding exercise. This is about the app and not about the student. The app never reports a gap as a weakness. Where nothing is left to practise, it says that there are not enough exercises to be sure.
+These concepts have fewer than three main exercises or no coding exercise. This is about the app and not about the student. The app never reports a gap as a weakness. Where nothing is left to practise, it says that there are not enough exercises to be sure, and that this is a limit of the app. The concepts with one or two exercises stay at "right, but few exercises", see [mastery-engine.md](mastery-engine.md).
 
 | Concept | Main exercises | Coding exercise |
 |---|---|---|
