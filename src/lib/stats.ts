@@ -1,6 +1,6 @@
 import type { Topic } from '../../content/types.ts'
 import { itemsOf } from './content.ts'
-import { riyadhDay, topicProgress, type Part } from './progress.ts'
+import { latest, riyadhDay, topicProgress, type Part } from './progress.ts'
 import type { Review } from './review.ts'
 import type { Attempt, Draft } from './store.ts'
 
@@ -65,10 +65,11 @@ export function weakSpots(reviews: Review[]) {
 }
 
 /** Rough working time in minutes. These numbers are assumptions, not measurements. */
-const MINUTES = { lesson: 5, section: 2, question: 1, trace: 4, bug: 3, problem: { easy: 8, medium: 12, exam: 20 } }
+export const MINUTES = { lesson: 5, section: 2, question: 1, trace: 4, bug: 3, problem: { easy: 8, medium: 12, exam: 20 } }
 
 export function minutesLeft(topic: Topic, attempts: Attempt[]) {
-  const right = new Map(attempts.filter((a) => a.topic === topic.id).map((a) => [a.item, a.correct]))
+  const last = latest(attempts)
+  const right = { get: (item: string) => last.get(`${topic.id}/${item}`)?.correct }
   const lesson = right.get('lesson') ? 0 : MINUTES.lesson + MINUTES.section * topic.lesson.sections.length
   const items = itemsOf(topic).filter((i) => !right.get(i.item.id))
   const total = items.reduce((sum, i) => sum + (i.kind === 'problem' ? MINUTES.problem[i.item.level] : MINUTES[i.kind]), lesson)
