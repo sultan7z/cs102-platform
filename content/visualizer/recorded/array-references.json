@@ -1,0 +1,19 @@
+{"source":"b61d8ffce25a","output":"9\n8 3\n","events":[
+{"kind":"program-start","at":{"file":"Main.java","line":2,"from":24,"to":28}},
+{"kind":"frame-push","at":{"file":"Main.java","line":2,"from":24,"to":28},"frame":{"id":1,"kind":"static","class":"Main","method":"Main.main()"}},
+{"kind":"allocate-array","at":{"file":"Main.java","line":3,"from":9,"to":29},"object":{"id":"int[]#1","type":"int[]","shape":"array","elements":[{"kind":"primitive","type":"int","text":"0"},{"kind":"primitive","type":"int","text":"0"},{"kind":"primitive","type":"int","text":"0"}]}},
+{"kind":"element-write","at":{"file":"Main.java","line":3,"from":9,"to":29},"id":"int[]#1","index":0,"value":{"kind":"primitive","type":"int","text":"5"}},
+{"kind":"element-write","at":{"file":"Main.java","line":3,"from":9,"to":29},"id":"int[]#1","index":1,"value":{"kind":"primitive","type":"int","text":"8"}},
+{"kind":"element-write","at":{"file":"Main.java","line":3,"from":9,"to":29},"id":"int[]#1","index":2,"value":{"kind":"primitive","type":"int","text":"2"}},
+{"kind":"declare","at":{"file":"Main.java","line":3,"from":9,"to":29},"name":"a","type":"int[]","value":{"kind":"reference","id":"int[]#1"}},
+{"kind":"declare","at":{"file":"Main.java","line":4,"from":9,"to":21},"name":"b","type":"int[]","value":{"kind":"reference","id":"int[]#1"},"from":"a"},
+{"kind":"element-write","at":{"file":"Main.java","line":5,"from":9,"to":18},"id":"int[]#1","index":0,"value":{"kind":"primitive","type":"int","text":"9"}},
+{"kind":"output","at":{"file":"Main.java","line":6,"from":9,"to":34},"text":"9\n"},
+{"kind":"allocate-array","at":{"file":"Main.java","line":7,"from":9,"to":24},"object":{"id":"int[]#2","type":"int[]","shape":"array","elements":[{"kind":"primitive","type":"int","text":"0"},{"kind":"primitive","type":"int","text":"0"}]}},
+{"kind":"assign","at":{"file":"Main.java","line":7,"from":9,"to":24},"name":"b","type":"int[]","value":{"kind":"reference","id":"int[]#2"}},
+{"kind":"element-write","at":{"file":"Main.java","line":8,"from":9,"to":18},"id":"int[]#2","index":1,"value":{"kind":"primitive","type":"int","text":"7"}},
+{"kind":"output","at":{"file":"Main.java","line":9,"from":9,"to":51},"text":"8 3\n"},
+{"kind":"method-return","at":{"file":"Main.java","line":10},"runs":"Main.main()"},
+{"kind":"frame-pop","at":{"file":"Main.java","line":10},"id":1},
+{"kind":"program-end","at":{"file":"Main.java","line":10}}
+]}

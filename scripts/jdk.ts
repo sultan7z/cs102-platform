@@ -9,8 +9,9 @@ export interface CompileError { file: string; line: number; code: string; messag
 export interface Run { output: string; failure: string; events: { file: string; line: number; printed: number }[]; trace: string }
 export interface Result { errors: CompileError[]; runs: Run[] }
 
-const jdk = process.env.JDK8_HOME || '/usr/lib/jvm/java-8-openjdk-amd64'
-const env = { ...process.env }
+export const jdk = process.env.JDK8_HOME || '/usr/lib/jvm/java-8-openjdk-amd64'
+export const jdkEnv = { ...process.env }
+const env = jdkEnv
 delete env.JAVA_TOOL_OPTIONS
 delete env._JAVA_OPTIONS
 

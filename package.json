@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "record": "node scripts/verify-content.ts --write",
-    "verify": "node scripts/verify-content.ts",
+    "traces": "node scripts/traces.ts",
+    "verify": "node scripts/verify-content.ts && node scripts/traces.ts",
     "test": "vitest run",
     "java": "sh java/build.sh"
   },

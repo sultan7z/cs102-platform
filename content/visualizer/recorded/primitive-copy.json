@@ -1,0 +1,11 @@
+{"source":"8a50a8991e1d","output":"10 20\n","events":[
+{"kind":"program-start","at":{"file":"Main.java","line":2,"from":24,"to":28}},
+{"kind":"frame-push","at":{"file":"Main.java","line":2,"from":24,"to":28},"frame":{"id":1,"kind":"static","class":"Main","method":"Main.main()"}},
+{"kind":"declare","at":{"file":"Main.java","line":3,"from":9,"to":20},"name":"a","type":"int","value":{"kind":"primitive","type":"int","text":"10"}},
+{"kind":"declare","at":{"file":"Main.java","line":4,"from":9,"to":19},"name":"b","type":"int","value":{"kind":"primitive","type":"int","text":"10"},"from":"a"},
+{"kind":"assign","at":{"file":"Main.java","line":5,"from":9,"to":16},"name":"b","type":"int","value":{"kind":"primitive","type":"int","text":"20"}},
+{"kind":"output","at":{"file":"Main.java","line":6,"from":9,"to":41},"text":"10 20\n"},
+{"kind":"method-return","at":{"file":"Main.java","line":7},"runs":"Main.main()"},
+{"kind":"frame-pop","at":{"file":"Main.java","line":7},"id":1},
+{"kind":"program-end","at":{"file":"Main.java","line":7}}
+]}

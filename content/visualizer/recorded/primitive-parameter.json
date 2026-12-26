@@ -1,0 +1,16 @@
+{"source":"267f337428d7","output":"x = 15\na = 5\n","events":[
+{"kind":"program-start","at":{"file":"Main.java","line":7,"from":24,"to":28}},
+{"kind":"frame-push","at":{"file":"Main.java","line":7,"from":24,"to":28},"frame":{"id":1,"kind":"static","class":"Main","method":"Main.main()"}},
+{"kind":"declare","at":{"file":"Main.java","line":8,"from":9,"to":19},"name":"a","type":"int","value":{"kind":"primitive","type":"int","text":"5"}},
+{"kind":"method-call","at":{"file":"Main.java","line":9,"from":9,"to":19},"compiled":"Main.addTen(int)","runs":"Main.addTen(int)"},
+{"kind":"frame-push","at":{"file":"Main.java","line":2,"from":17,"to":23},"frame":{"id":2,"kind":"static","class":"Main","method":"Main.addTen(int)"}},
+{"kind":"bind","at":{"file":"Main.java","line":2,"from":24,"to":29},"name":"x","type":"int","value":{"kind":"primitive","type":"int","text":"5"},"from":"a"},
+{"kind":"assign","at":{"file":"Main.java","line":3,"from":9,"to":20},"name":"x","type":"int","value":{"kind":"primitive","type":"int","text":"15"}},
+{"kind":"output","at":{"file":"Main.java","line":4,"from":9,"to":40},"text":"x = 15\n"},
+{"kind":"method-return","at":{"file":"Main.java","line":5},"runs":"Main.addTen(int)"},
+{"kind":"frame-pop","at":{"file":"Main.java","line":5},"id":2},
+{"kind":"output","at":{"file":"Main.java","line":10,"from":9,"to":40},"text":"a = 5\n"},
+{"kind":"method-return","at":{"file":"Main.java","line":11},"runs":"Main.main()"},
+{"kind":"frame-pop","at":{"file":"Main.java","line":11},"id":1},
+{"kind":"program-end","at":{"file":"Main.java","line":11}}
+]}
