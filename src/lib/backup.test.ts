@@ -23,6 +23,7 @@ describe('valid backups', () => {
     ['an exam that still runs', (b) => { delete b.exams[0].finishedAt; b.exams[0].items.forEach((i: Json) => { delete i.score; delete i.answer }) }],
     ['an exam format without topics chosen yet', preset({ covers: [] })],
     ['fields from a later version', (b) => { b.settings.later = 1; b.attempts[0].later = 1 }],
+    ['the time of a hint', (b) => { b.drafts[0].hinted = 1.8e12; Object.assign(b.attempts.find((a: Json) => a.kind === 'problem'), { hints: 2, hinted: 1.8e12 }) }],
   ])('may have %s', (_, change) => expect(read(change)).not.toThrow())
   it('accept the format of every assessment', () => {
     for (const { id, minutes, covers, mix } of assessments) expect(read((b) => { b.settings.presets = { [id]: { minutes, covers, mix } } })).not.toThrow()
@@ -38,6 +39,8 @@ describe('damaged backups', () => {
     ['exams', (b) => { b.exams = null }],
     ['settings', (b) => { b.settings = [] }],
     ['attempts[0]', (b) => { b.attempts[0] = null }],
+    ['attempts[0].hinted', (b) => { b.attempts[0].hinted = 'today' }],
+    ['drafts[0].hinted', (b) => { b.drafts[0].hinted = -1 }],
     ['attempts[0].at', (b) => { b.attempts[0].at = '2026' }],
     ['attempts[0].kind', (b) => { b.attempts[0].kind = 'game' }],
     ['attempts[3].correct', (b) => { b.attempts[3].correct = 1 }],

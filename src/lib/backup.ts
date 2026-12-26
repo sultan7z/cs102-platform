@@ -57,7 +57,7 @@ const files: Check = (v, at) => {
 const HINTS = whole(0, 50)
 const DAY_SECONDS = 86_400
 /** What an answer can say about how it came about. The kind of mistake is any text, so that a newer version can add kinds. */
-const facts = { id: optional(text), hints: optional(HINTS), shown: optional(time), again: optional(flag), seconds: optional(number(0, DAY_SECONDS)), error: optional(text), review: optional(flag), session: optional(text) }
+const facts = { id: optional(text), hints: optional(HINTS), hinted: optional(time), shown: optional(time), again: optional(flag), seconds: optional(number(0, DAY_SECONDS)), error: optional(text), review: optional(flag), session: optional(text) }
 const attemptShape = shape({ at: time, kind: oneOf('lesson', 'question', 'trace', 'bug', 'problem'), topic: text, item: text, correct: flag, given: optional(text), exam: optional(text), ...facts })
 export const attempt: Check = (v, at) => {
   attemptShape(v, at)
@@ -65,7 +65,7 @@ export const attempt: Check = (v, at) => {
   if (!answerable.has(`${topic}/${kind}/${item}`)) unknown(at)
 }
 
-const draftShape = shape({ id: text, files, hints: HINTS, tried: list(text), seen: optional(time), looked: optional(time), passed: optional(time) })
+const draftShape = shape({ id: text, files, hints: HINTS, hinted: optional(time), tried: list(text), seen: optional(time), looked: optional(time), passed: optional(time) })
 /** "topic/p1", "topic/example", or "review/topic/problem/p1/2-0" for a repeat from the mistakes notebook. */
 export const draft: Check = (v, at) => {
   draftShape(v, at)

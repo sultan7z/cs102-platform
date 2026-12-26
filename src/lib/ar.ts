@@ -470,6 +470,7 @@ export const ar: Record<string, string> = {
   'Not tried': 'لم يُجرَّب',
   'Not measured': 'لم يُقس',
   'How sure this is': 'مدى التأكد',
+  'Your points stay. For these problems hints or the solution were open shortly before, so they do not count as solved without help yet: {list}. Solve them again in a few days.': 'درجتك تبقى كما هي. في هذه المسائل كانت التلميحات أو الحل مفتوحة قبل الاختبار بوقت قصير، لذلك لا تُحسب محلولة بدون مساعدة بعد: {list}. حلها مرة أخرى بعد أيام.',
   'This concept has a lesson part, but no exercise of its own yet.': 'لهذا المفهوم جزء في الدرس، لكن لا يوجد له تمرين خاص بعد.',
   'There are only {exercises} about this concept, so this stays a rough estimate.': 'لا يوجد عن هذا المفهوم إلا {exercises}، لذلك يبقى هذا تقديرًا تقريبيًا.',
   'Practise this': 'تدرّب عليه',

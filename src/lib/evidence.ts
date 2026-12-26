@@ -6,11 +6,17 @@ import type { Attempt } from './store.ts'
 /** After this many days without an exercise, a right answer shows memory and not only that the solution was just read. */
 export const KEPT_DAYS = 3
 
-/** How much help an answer had. `unknown` is an old answer without a record, which is not the same as no help. */
-export type Help = 'none' | 'hints' | 'steps' | 'solution' | 'unknown'
+/** A solution stays fresh for the rest of the day, and for so many hours when midnight is between. */
+const FRESH_MS = 12 * 3600_000
+
+/**
+ * How much help an answer had, the same in practice, sessions, repeats and exams. `recent` means that the solution was open on one of the last days.
+ * `unknown` is an answer without a record, which is not the same as no help.
+ */
+export type Help = 'none' | 'recent' | 'hints' | 'steps' | 'solution' | 'unknown'
 /** Worth of a right answer. Design decisions, see docs/mastery-engine.md. */
-export const CREDIT: Record<Help, number> = { none: 1, unknown: 0.8, hints: 0.7, steps: 0.5, solution: 0.2 }
-/** Right again soon after a wrong answer or after the solution was read. */
+export const CREDIT: Record<Help, number> = { none: 1, unknown: 0.8, recent: 0.7, hints: 0.7, steps: 0.5, solution: 0.2 }
+/** Right again soon after a wrong answer. */
 const SOON = 0.7
 /** The last hint of a problem describes the steps of the program. The ones before it name the idea. */
 const STEP_HINT = 3
@@ -26,8 +32,6 @@ export interface LearningEvent {
   number: number
   help: Help
   hints?: number
-  /** Days since the solution was last open. */
-  shownDaysAgo?: number
   /** The code had already passed, so it is not evidence. */
   again: boolean
   exam?: string
@@ -39,26 +43,41 @@ export interface LearningEvent {
   old: boolean
 }
 
-function helpOf(a: Attempt, daysAgo: number | undefined): Help {
-  if (a.kind !== 'problem' || a.exam !== undefined) return 'none'
-  if (daysAgo === 0) return 'solution'
-  if (a.hints === undefined) return 'unknown'
-  return a.hints >= STEP_HINT ? 'steps' : a.hints > 0 ? 'hints' : 'none'
+/** Reads the answers to one exercise in their order, because help that was open before an answer also counts for the next ones. */
+export function helpReader() {
+  let shown = -Infinity
+  let hints = { count: 0, at: -Infinity }
+  return (a: Attempt): { help: Help; fresh: boolean } => {
+    if (a.kind !== 'problem') return { help: 'none', fresh: false }
+    const day = riyadhDay(a.at)
+    const fresh = (at: number) => riyadhDay(at) >= day || a.at - at < FRESH_MS
+    const recent = (at: number) => day - riyadhDay(at) < KEPT_DAYS
+    if (a.shown !== undefined) shown = Math.max(shown, a.shown)
+    // Hints without a time were open during the answer.
+    const own = a.hints ? { count: a.hints, at: a.hinted ?? a.at } : undefined
+    if (own && (own.at > hints.at || !recent(hints.at))) hints = own
+    if (fresh(shown)) return { help: 'solution', fresh: true }
+    if (recent(hints.at)) return { help: hints.count >= STEP_HINT ? 'steps' : 'hints', fresh: fresh(hints.at) }
+    if (recent(shown)) return { help: 'recent', fresh: false }
+    // Old answers know when the solution was opened first, and not whether it was opened again.
+    return { help: a.hints === undefined || (a.id === undefined && a.shown !== undefined) ? 'unknown' : 'none', fresh: false }
+  }
 }
 
 /** All answers to exercises that exist, oldest first. */
 export function learningEvents(attempts: Attempt[]): LearningEvent[] {
   const count = new Map<string, number>()
+  const readers = new Map<string, ReturnType<typeof helpReader>>()
   const ordered = attempts.every((a, i) => !i || attempts[i - 1].at <= a.at) ? attempts : [...attempts].sort((a, b) => a.at - b.at)
   return ordered.flatMap((a) => {
     const exercise = exercises.get(`${a.topic}/${a.item}`)
     if (!exercise || exercise.kind !== a.kind) return []
     const number = (count.get(exercise.key) ?? 0) + 1
     count.set(exercise.key, number)
-    const day = riyadhDay(a.at)
-    const shownDaysAgo = a.shown === undefined ? undefined : Math.max(0, day - riyadhDay(a.shown))
+    const helpOf = readers.get(exercise.key) ?? helpReader()
+    readers.set(exercise.key, helpOf)
     return [{
-      id: a.id ?? `${a.at}-${exercise.key}`, at: a.at, day, exercise, correct: a.correct, number, help: helpOf(a, shownDaysAgo), hints: a.hints, shownDaysAgo,
+      id: a.id ?? `${a.at}-${exercise.key}`, at: a.at, day: riyadhDay(a.at), exercise, correct: a.correct, number, help: helpOf(a).help, hints: a.hints,
       again: !!a.again, exam: a.exam, review: !!a.review, session: a.session, seconds: a.seconds, error: kindOfError(a), old: a.id === undefined,
     }]
   })
@@ -105,7 +124,6 @@ function rightDay(seen: Observation[], e: LearningEvent, base: number): Observat
   const gap = before ? e.day - before.day : Infinity
   const kept = gap >= KEPT_DAYS && seen.some((o) => o.ok)
   let credit = base
-  if (e.shownDaysAgo !== undefined && e.shownDaysAgo > 0 && e.shownDaysAgo < KEPT_DAYS) credit = Math.min(credit, SOON)
   // The answer of everything except code is shown after a try. For code only help makes a success smaller.
   if (before && gap < KEPT_DAYS && before.credit < 1 && (before.ok || e.exercise.kind !== 'problem')) credit = Math.min(credit, SOON)
   // Right today and right again tomorrow is the same knowledge. It counts only when it is better than before.
@@ -148,13 +166,19 @@ function readCode(all: LearningEvent[], today: number) {
   let seen: Observation[] = []
   let open = false
   days.forEach((day, i) => {
-    for (const e of day.filter((x) => x.exam !== undefined)) seen = e.correct ? rightDay(seen, e, 1) : wrongDay(seen, e)
-    const runs = day.filter((x) => x.exam === undefined)
-    if (!runs.length) return
-    const pass = runs.find((e) => e.correct)
     const solved = seen.some((o) => o.ok)
-    // An old run after a success may be the same code again, so it can not show that anything was kept.
-    if (pass) { if (!(pass.old && solved)) seen = rightDay(seen, pass, CREDIT[pass.help]); return }
+    // The first success of a day counts, wherever it was. After a failed exam there can be another one.
+    let done = false
+    for (const e of day) {
+      if (e.exam !== undefined && !e.correct) { seen = wrongDay(seen, e); done = false }
+      else if (e.correct && !done) {
+        done = true
+        // An old run after a success may be the same code again, so it can not show that anything was kept.
+        if (e.exam !== undefined || !(e.old && solved)) seen = rightDay(seen, e, CREDIT[e.help])
+      }
+    }
+    const runs = day.filter((x) => x.exam === undefined)
+    if (!runs.length || runs.some((e) => e.correct)) return
     const fail = runs[runs.length - 1]
     const later = days.slice(i + 1).some((d) => d.some((e) => e.correct))
     if (fail.review || (fail.old && solved)) seen = wrongDay(seen, fail)

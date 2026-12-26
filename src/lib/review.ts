@@ -1,7 +1,7 @@
 import { conceptById, exercises, exercisesOf, type Exercise } from './concepts.ts'
 import type { Item } from './content.ts'
 import { kindOfError, type ErrorKind } from './errors.ts'
-import { alone, last, type Works } from './evidence.ts'
+import { alone, helpReader, last, type Works } from './evidence.ts'
 import type { ConceptState } from './mastery.ts'
 import { riyadhDay } from './progress.ts'
 import type { Attempt } from './store.ts'
@@ -82,7 +82,10 @@ export function notebook(attempts: Attempt[]): Review[] {
     let review: Review | undefined
     let misses = 0
     const days: Review['days'] = []
-    for (const tries of byDay([...all].sort((x, y) => x.at - y.at))) {
+    const ordered = [...all].sort((x, y) => x.at - y.at)
+    const read = helpReader()
+    const help = new Map(ordered.map((a) => [a, read(a)]))
+    for (const tries of byDay(ordered)) {
       const day = riyadhDay(tries[0].at)
       // Test runs are part of writing code, so only the last run of a day counts.
       for (const a of exercise.kind === 'problem' ? tries.slice(-1) : tries) {
@@ -93,7 +96,7 @@ export function notebook(attempts: Attempt[]): Review[] {
           review = { key, reason: 'mistake', content: exercise.content, misses, stage: 0, due: day + waits[0], waits, lastDay: day, days, error }
         } else if (review && day >= review.due) {
           // Old answers keep their old rule, so that a schedule finished before Phase 2 stays finished.
-          const helped = a.id !== undefined && ((a.hints ?? 0) > 0 || (a.shown !== undefined && riyadhDay(a.shown) === day))
+          const helped = a.id !== undefined && help.get(a)!.fresh
           // Remembered for longer than the next wait: that one is already proven.
           const jump = day - review.lastDay >= (review.waits[review.stage + 1] ?? Infinity) ? 2 : 1
           const stage: number = helped ? review.stage : review.stage + jump

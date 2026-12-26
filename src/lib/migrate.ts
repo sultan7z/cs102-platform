@@ -13,7 +13,7 @@ export function stampOld(attempts: Attempt[], drafts: Draft[]): Attempt[] {
   }
   return attempts.map((a) => {
     const own = byItem.get(`${a.topic}/${a.item}`)
-    if (a.kind !== 'problem' || a.id !== undefined || a.exam !== undefined || a.hints !== undefined || !own) return a
+    if (a.kind !== 'problem' || a.id !== undefined || a.hints !== undefined || !own) return a
     const looks = own.flatMap((d) => (d.seen !== undefined && d.seen <= a.at ? [d.seen] : []))
     const patch: Partial<Attempt> = {
       ...(own.every((d) => d.hints === 0) && { hints: 0 }),

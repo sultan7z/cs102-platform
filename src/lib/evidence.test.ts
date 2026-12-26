@@ -10,7 +10,7 @@ describe('events', () => {
   it('add what the content knows to a saved answer', () => {
     const [first, second] = learningEvents(new Student().day(3).answer(T, 'problem', 'p2', { correct: false, hints: 1 }).answer(T, 'problem', 'p2', { hints: 3, exam: 'x' }).now.attempts)
     expect(first).toMatchObject({ number: 1, correct: false, help: 'hints', hints: 1, error: 'unknown', exercise: { key: 'arrays-2d/p2', level: 'easy', main: ['2d-rows', '2d-index-patterns'] } })
-    expect(second).toMatchObject({ number: 2, exam: 'x', help: 'none' })
+    expect(second).toMatchObject({ number: 2, exam: 'x', help: 'steps' })
   })
   it('leave out lessons and exercises that do not exist', () => expect(learningEvents(new Student().day(1).answer(T, 'lesson', 'lesson').answer(T, 'question', 'gone').now.attempts)).toEqual([]))
   it('mark old answers and never invent their help', () => expect(learningEvents(new Student().day(1).answer(T, 'problem', 'p1', { old: true }).now.attempts)[0]).toMatchObject({ old: true, help: 'unknown', hints: undefined, seconds: undefined }))

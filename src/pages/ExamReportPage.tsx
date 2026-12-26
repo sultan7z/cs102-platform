@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Broken } from '../java/check.ts'
 import { gradeCode } from '../java/grade.ts'
 import { topicInfo, traceFacts } from '../lib/content.ts'
+import { learningEvents } from '../lib/evidence.ts'
 import { contentOf, summary, WEAK } from '../lib/exam.ts'
 import { useT } from '../lib/i18n.tsx'
 import { titleOfExam } from '../lib/learn.ts'
@@ -31,7 +32,7 @@ function Review({ entry, number }: { entry: ExamItem; number: number }) {
 
 export function ExamReportPage({ id }: { id: string }) {
   const t = useT()
-  const { exams, settings } = useStore()
+  const { attempts, exams, settings } = useStore()
   const exam = exams.find((e) => e.id === id)!
   const { score, points, topics, ungraded } = summary(exam)
   const [stage, setStage] = useState('')
@@ -45,6 +46,7 @@ export function ExamReportPage({ id }: { id: string }) {
     setFailure(failed)
   }
   useEffect(() => { if (ungraded && !started.current) { started.current = true; void grade() } }, [])
+  const helped = learningEvents(attempts).filter((e) => e.exam === id && e.correct && e.help !== 'none' && e.help !== 'unknown')
   const weak = topics.filter((x) => x.share < WEAK)
   const minutes = Math.max(1, Math.round((exam.finishedAt! - exam.startedAt) / 60_000))
   const title = titleOfExam(exam.preset, settings.custom)
@@ -71,6 +73,7 @@ export function ExamReportPage({ id }: { id: string }) {
       <section className="review">
         <h2>{t('Every question')}</h2>
         {exam.items.some((i) => i.score !== undefined && i.score < i.points) && <p>{t('What you missed comes back tomorrow. You find it here:')} <a href="#/review">{t('Mistakes')}</a>.</p>}
+        {helped.length > 0 && <p>{t('Your points stay. For these problems hints or the solution were open shortly before, so they do not count as solved without help yet: {list}. Solve them again in a few days.', { list: t.list(helped.map((e) => titleOf(e.exercise.content))) })}</p>}
         {exam.items.map((entry, n) => <Review key={n} entry={entry} number={n + 1} />)}
       </section>
       <Dock back="exam">

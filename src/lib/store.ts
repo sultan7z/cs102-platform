@@ -17,8 +17,10 @@ export interface Attempt {
   exam?: string
   /** Everything below exists since Phase 2. Missing means that nobody recorded it, and never that it was zero. */
   id?: string
-  /** Hints of a problem that were open at that moment. */
+  /** Hints of a problem that were open at that moment, or before it when there is a `hinted`. */
   hints?: number
+  /** The hints were not open during the answer. Then this says when one was opened last. */
+  hinted?: number
   /** When the solution of the problem was last open before this answer. */
   shown?: number
   /** The same code had already passed, so this run shows nothing new. */
@@ -35,9 +37,9 @@ export interface Attempt {
 
 /**
  * `tried` holds a fingerprint of each different version that was run. `seen` is when the solution was opened first, `looked` when it was open last.
- * `passed` is when this code passed all tests. Starting over sets it to 0.
+ * `hinted` is when a hint was opened last. `passed` is when this code passed all tests. Starting over sets it to 0.
  */
-export interface Draft { id: string; files: Record<string, string>; hints: number; tried: string[]; seen?: number; looked?: number; passed?: number }
+export interface Draft { id: string; files: Record<string, string>; hints: number; hinted?: number; tried: string[]; seen?: number; looked?: number; passed?: number }
 
 export interface ExamItem {
   kind: Exclude<Kind, 'lesson'>
