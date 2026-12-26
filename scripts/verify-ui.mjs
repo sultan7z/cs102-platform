@@ -8,6 +8,7 @@ import { deepStrictEqual } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import { topics } from '../content/index.ts'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.join(import.meta.dirname, '../dist')
@@ -547,6 +548,157 @@ const uses = {
     await visit(other, 'settings')
     if (!(await other.textContent('main')).includes('81')) throw new Error('the old tab still shows the old progress')
     await context.close()
+  },
+  async 'links: every question of quizzes, lessons and guides opens exactly, also after a reload'() {
+    const all = topics.flatMap((t) => [...t.lesson.check, ...t.quiz, ...t.guide?.quiz ?? []].map((q) => ({ route: `t/${t.id}/question/${q.id}`, q })))
+    const { page, context } = await open({ width: 1440, height: 900 })
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.question .option span')].map((o) => o.textContent).sort())
+    const wrong = []
+    for (const [i, { route, q }] of all.entries()) {
+      await page.evaluate((r) => { location.hash = `#/${r}` }, route)
+      const same = async () => JSON.stringify(await shown()) === JSON.stringify([...q.options].sort()) && (await page.textContent('.question h3')).replaceAll('`', '') === q.prompt.replaceAll('`', '')
+      for (let n = 0; n < 20 && !await same(); n++) await page.waitForTimeout(10)
+      if (!await same()) wrong.push(route)
+      if (i % 25) continue
+      await page.reload()
+      await page.waitForSelector('.question')
+      if (!await same()) wrong.push(`${route} after a reload`)
+    }
+    if (all.length < 100 || wrong.length) throw new Error(`${all.length} questions, wrong: ${wrong.join()}`)
+    await context.close()
+  },
+  async 'links: the recommended guide question g1 is the one that is shown and saved, in both languages'() {
+    const g1 = topics.find((t) => t.id === 'collections').guide.quiz[0]
+    for (const [lang, width] of [['en', 1440], ['ar', 390]]) {
+      const { page, context, errors } = await open({ width, height: 900, lang })
+      // The other questions of this concept were answered an hour ago, so g1 is next.
+      await older(page, (d) => { d.drafts = []; d.exams = []; d.attempts = ['q4', 'q5'].map((item, i) => ({ id: `x${i}`, at: NOW.getTime() - 3600_000, kind: 'question', topic: 'collections', item, correct: true })); d.settings = { ui: lang } })
+      await visit(page, 'skills/choosing-collections')
+      const link = await page.locator('.concept-details .primary').getAttribute('href')
+      if (!/^#\/t\/collections\/question\/\w+$/.test(link)) throw new Error(`link: ${link}`)
+      await visit(page, 't/collections/question/g1')
+      for (let n = 0; n < 2; n++) {
+        await page.waitForSelector('.question')
+        if (!(await page.textContent('.question h3')).startsWith(g1.prompt.replaceAll('`', '').slice(0, 40))) throw new Error(`another question: ${await page.textContent('.question h3')}`)
+        if (!n) await page.reload()
+      }
+      await picture(page, `question-g1-${lang}`)
+      await page.click('.option')
+      await page.waitForSelector('.option.right')
+      const last = (await database(page)).attempts.at(-1)
+      if (last.item !== 'g1' || last.topic !== 'collections') throw new Error(JSON.stringify(last))
+      await page.click('.dock .primary')
+      await page.waitForFunction(() => location.hash === '#/t/collections/guide/quiz')
+      // What the skills page names is what opens, and it trains this concept.
+      await visit(page, 'skills/choosing-collections')
+      const next = (await page.locator('.concept-details .primary').getAttribute('href')).split('/').at(-1)
+      await page.click('.concept-details .primary')
+      await page.waitForSelector('.question')
+      const wanted = topics.find((t) => t.id === 'collections')
+      const q = [...wanted.quiz, ...wanted.lesson.check, ...wanted.guide.quiz].find((x) => x.id === next)
+      expectEqual((await page.locator('.option span').allInnerTexts()).sort(), [...q.options].sort(), `question ${next}`)
+      if (errors.length) throw new Error(errors.join())
+      await context.close()
+    }
+  },
+  async 'links: everything on Today opens the exercise it names, and quizzes still mix'() {
+    const { page, context } = await open({ width: 1440, height: 900, full: true })
+    await visit(page, '')
+    const links = await page.locator('main a[href*="/question/"], main a[href*="/trace/"], main a[href*="/bug/"], main a[href*="/problem/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')))
+    if (!links.length) throw new Error('no exercise is recommended')
+    for (const link of new Set(links)) {
+      const [, , topic, kind, item] = link.split('/')
+      const t = topics.find((x) => x.id === topic)
+      await visit(page, link.slice(2))
+      const text = await page.textContent('main')
+      const e = [...t.quiz, ...t.lesson.check, ...t.guide?.quiz ?? [], ...t.traces, ...t.bugs, ...t.problems].find((x) => x.id === item)
+      if (!text.includes((kind === 'question' ? e.options[0] : e.title))) throw new Error(`${link} shows something else`)
+    }
+    const firsts = new Set()
+    for (let i = 0; i < 12; i++) {
+      await visit(page, 'topics')
+      await visit(page, 't/polymorphism/question')
+      if (!/^1 of \d+$/.test(await page.textContent('.quiz-head p'))) throw new Error('not a quiz')
+      firsts.add((await page.locator('.option span').allInnerTexts()).sort().join())
+    }
+    if (firsts.size < 2) throw new Error('the quiz always starts with the same question')
+    await context.close()
+  },
+  async 'links: an exercise that does not exist says so'() {
+    for (const [lang, words] of [['en', 'This exercise does not exist'], ['ar', 'هذا التمرين غير موجود']]) {
+      const { page, context, errors } = await open({ width: 390, height: 844, lang })
+      await older(page, (d) => { d.settings = { ui: lang } })
+      for (const route of ['t/arrays-2d/question/zz', 't/arrays-2d/trace/q1', 't/collections/problem/p99', 't/arrays-2d/question/__proto__']) {
+        await visit(page, route)
+        if (await page.textContent('main h1') !== words) throw new Error(route)
+        const found = await page.evaluate(inspect)
+        if (found.length) throw new Error(found.join())
+      }
+      for (const [route, there] of [['t/arrays-2d/trace', '.topic'], ['t/gone/question/q1', 'main h1'], ['review/arrays-2d/question/zz', '.dock'], ['review/arrays-2d/question/q1', '.question']]) { await visit(page, route); await page.waitForSelector(there) }
+      if (errors.length) throw new Error(errors.join())
+      await context.close()
+    }
+  },
+  async 'exam: full marks stay, and a solution that was open before is not independent'() {
+    const tests = JSON.parse(await readFile(path.join(import.meta.dirname, '../content/recorded/arrays-2d.json'), 'utf8')).p1.tests
+    for (const [name, lang, ago, help] of [['same day', 'en', 3600_000, true], ['just before midnight', 'ar', 7.2 * 3600_000 + 9 * 60_000, true], ['a week ago', 'en', 7 * 86_400_000, false]]) {
+      const { page, context } = await open({ width: 1440, height: 900, lang, before: fakeJava(`(frame, name) => { send({ type: 'output', stream: 1, text: (${JSON.stringify(tests)})[+name.slice(4) - 1] }); return 'ok\\u0001\\u0001\\u0001' }`) })
+      const problem = topics.find((t) => t.id === 'arrays-2d').problems[0]
+      await older(page, (d) => {
+        const now = NOW.getTime()
+        d.settings = { ui: lang }
+        d.attempts = []
+        d.drafts = [{ id: 'arrays-2d/p1', files: problem.starter, hints: 0, tried: [], seen: now - ago, looked: now - ago }]
+        d.exams = [{ id: 'quiz-1-7', preset: 'quiz-1', startedAt: now - 1200_000, finishedAt: now - 60_000, minutes: 20, items: [{ kind: 'problem', topic: 'arrays-2d', item: 'p1', points: 4, files: problem.solution }] }]
+      })
+      await visit(page, 'exam/quiz-1-7')
+      await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('100%'), undefined, { timeout: 20_000 })
+      const { attempts, exams } = await database(page)
+      if (exams[0].items[0].score !== 4 || !attempts[0].correct) throw new Error(`${name}: marks ${JSON.stringify(exams[0].items[0])}`)
+      const note = await page.locator('main', { hasText: lang === 'ar' ? 'درجتك تبقى كما هي' : 'Your points stay' }).count() > 0
+      if (note !== help) throw new Error(`${name}: note ${note}`)
+      if (help) await picture(page, `exam-helped-${lang}`)
+      await visit(page, 't/arrays-2d')
+      await page.click('.topic-mastery > summary')
+      const alone = await page.locator('.numbers > div').nth(2).innerText()
+      if (!alone.includes(help ? '0%' : '20%')) throw new Error(`${name}: ${alone}`)
+      await context.close()
+    }
+  },
+  async 'topic: everything right twice is mastered without any later topic, and nothing contradicts it'() {
+    for (const [lang, id] of [['en', 'class-design-2'], ['ar', 'inheritance-2']]) {
+      const { page, context } = await open({ width: 390, height: 844, lang })
+      const t = topics.find((x) => x.id === id)
+      await older(page, (d) => {
+        d.settings = { ui: lang }; d.drafts = []; d.exams = []
+        const kinds = [...[...t.lesson.check, ...t.quiz].map((q) => ['question', q.id]), ...t.traces.map((x) => ['trace', x.id]), ...t.bugs.map((x) => ['bug', x.id]), ...t.problems.map((x) => ['problem', x.id]), ['lesson', 'lesson']]
+        d.attempts = [7, 1].flatMap((ago) => kinds.map(([kind, item], i) => ({ id: `${ago}-${i}`, at: NOW.getTime() - ago * 86_400_000 + i * 1000, kind, topic: id, item, correct: true, ...(kind === 'problem' && { hints: 0 }) })))
+      })
+      await visit(page, `t/${id}`)
+      const summary = await page.innerText('.topic-mastery > summary')
+      if (!summary.includes('100%') || !summary.includes(lang === 'ar' ? 'متقن' : 'Mastered') || /Missing|ينقص/.test(summary)) throw new Error(summary)
+      await page.click('.topic-mastery > summary')
+      if (await page.locator('.conditions li:not(.met)').count()) throw new Error(await page.innerText('.conditions'))
+      const found = await page.evaluate(inspect)
+      if (found.length) throw new Error(found.join())
+      await picture(page, `topic-mastered-${lang}`)
+      await context.close()
+    }
+  },
+  async 'concept: one exercise is not called mastered, and the page says whose limit that is'() {
+    for (const [lang, words] of [['en', ['Right, but few exercises', 'it says nothing about you']], ['ar', ['صحيح، والتمارين قليلة', 'ولا يقول شيئًا عنك']]]) {
+      const { page, context } = await open({ width: 390, height: 844, lang })
+      await older(page, (d) => { d.settings = { ui: lang }; d.drafts = []; d.exams = []; d.attempts = [6, 1].map((ago) => ({ id: `${ago}`, at: NOW.getTime() - ago * 86_400_000, kind: 'question', topic: 'cs101-review', item: 'q6', correct: true })) })
+      await visit(page, 'skills/array-references')
+      const text = await page.innerText('.concepts > .open')
+      for (const w of words) if (!text.includes(w)) throw new Error(text)
+      const label = await page.locator('.concepts > .open .meter').getAttribute('aria-label')
+      if (/^(Mastery|الإتقان)/.test(label)) throw new Error(label)
+      const found = await page.evaluate(inspect)
+      if (found.length) throw new Error(found.join())
+      await picture(page, `concept-limited-${lang}`)
+      await context.close()
+    }
   },
   async 'export and import: a used app comes back with everything'() {
     const { page, context } = await open({ width: 1440, height: 900, full: true })

@@ -4,6 +4,7 @@ import { setFocus, useFocus } from './lib/focus.ts'
 import { LanguageProvider, translator } from './lib/i18n.tsx'
 import { useMedia, useWide } from './lib/media.ts'
 import { useRoute } from './lib/router.ts'
+import { exerciseAt } from './lib/routes.ts'
 import { CODE_SIZE, useStore } from './lib/store.ts'
 import { BugPage } from './pages/BugPage.tsx'
 import { DiagramsPage } from './pages/DiagramsPage.tsx'
@@ -11,11 +12,12 @@ import { ExamPage } from './pages/ExamPage.tsx'
 import { ExamReportPage } from './pages/ExamReportPage.tsx'
 import { ExamRunPage } from './pages/ExamRunPage.tsx'
 import { GuidePage } from './pages/GuidePage.tsx'
+import { MissingPage } from './pages/MissingPage.tsx'
 import { LessonPage } from './pages/LessonPage.tsx'
 import { PlayPage } from './pages/PlayPage.tsx'
 import { ProblemPage } from './pages/ProblemPage.tsx'
 import { ProjectPage } from './pages/ProjectPage.tsx'
-import { QuizPage } from './pages/QuizPage.tsx'
+import { QuestionPage, QuizPage } from './pages/QuizPage.tsx'
 import { ReviewPage } from './pages/ReviewPage.tsx'
 import { ReviewRunPage } from './pages/ReviewRunPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
@@ -54,10 +56,16 @@ function Screen({ route }: { route: string[] }) {
     const topic = topicContent(id)
     if (!topic) return <TopicsPage />
     if (view === 'lesson') return <LessonPage topic={topic} section={Number(item) || undefined} />
+    const exercise = exerciseAt(route)
+    if (exercise) {
+      if (!exercise.found) return <MissingPage topic={topic} />
+      const { content } = exercise.found
+      if (content.kind === 'question') return <QuestionPage key={item} topic={topic} content={content} />
+      if (content.kind === 'trace') return <TracePage key={item} topic={topic} id={item} />
+      if (content.kind === 'bug') return <BugPage key={item} topic={topic} id={item} />
+      return <ProblemPage key={item} topic={topic} id={item} />
+    }
     if (view === 'question') return <QuizPage topic={topic} />
-    if (view === 'trace' && topic.traces.some((t) => t.id === item)) return <TracePage key={item} topic={topic} id={item} />
-    if (view === 'bug' && topic.bugs.some((b) => b.id === item)) return <BugPage key={item} topic={topic} id={item} />
-    if (view === 'problem' && topic.problems.some((p) => p.id === item)) return <ProblemPage key={item} topic={topic} id={item} />
     if (view === 'guide' && topic.guide) return item === 'quiz' ? <QuizPage topic={topic} guide={topic.guide} /> : <GuidePage topic={topic} guide={topic.guide} />
     if (view === 'play') return <PlayPage topic={topic} />
     return <TopicPage topic={topic} />

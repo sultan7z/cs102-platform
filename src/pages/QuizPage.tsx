@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react'
 import type { Guide, Question as Q, Topic } from '../../content/types.ts'
-import { allQuestions, topicInfo } from '../lib/content.ts'
+import { allQuestions, topicInfo, type Item } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { latest } from '../lib/progress.ts'
 import { record, startExercise } from '../lib/record.ts'
+import { go } from '../lib/router.ts'
 import { getState } from '../lib/store.ts'
 import { Dock } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
+import { QuestionReview } from './ReviewRunPage.tsx'
 
 /** Questions you got wrong come first, then new ones, then the rest. */
 function order(topic: Topic, questions: Q[]) {
   const last = latest(getState().attempts)
   const rank = (id: string) => { const a = last.get(`${topic.id}/${id}`); return !a ? 1 : a.correct ? 2 : 0 }
   return questions.map((q) => ({ q, r: rank(q.id) + Math.random() * 0.5 })).sort((a, b) => a.r - b.r).map((x) => x.q)
+}
+
+/** Exactly one question, from the quiz, the lesson or the guide of a topic. After it the quiz goes on as usual. */
+export function QuestionPage({ topic, content }: { topic: Topic; content: Extract<Item, { kind: 'question' }> }) {
+  const t = useT()
+  const guide = topic.guide?.quiz.some((q) => q.id === content.item.id)
+  const flow = { back: `t/${topic.id}${guide ? '/guide' : ''}`, label: t('More questions'), next: () => go(`t/${topic.id}/${guide ? 'guide/quiz' : 'question'}`) }
+  return <QuestionReview content={content} flow={flow} />
 }
 
 /** The quiz of a topic, or the one that belongs to its guide. */
