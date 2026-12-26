@@ -19,6 +19,8 @@ import { QuizPage } from './pages/QuizPage.tsx'
 import { ReviewPage } from './pages/ReviewPage.tsx'
 import { ReviewRunPage } from './pages/ReviewRunPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
+import { SkillsPage } from './pages/SkillsPage.tsx'
+import { StudyPage, StudyRunPage, StudySummaryPage } from './pages/StudyPage.tsx'
 import { TodayPage } from './pages/TodayPage.tsx'
 import { TopicPage } from './pages/TopicPage.tsx'
 import { TopicsPage } from './pages/TopicsPage.tsx'
@@ -70,6 +72,8 @@ function Screen({ route }: { route: string[] }) {
   if (section === 'exam') return <ExamPage />
   if (section === 'review') return id ? <ReviewRunPage path={route.slice(1).join('/')} /> : <ReviewPage />
   if (section === 'settings') return <SettingsPage />
+  if (section === 'skills') return <SkillsPage open={id || undefined} />
+  if (section === 'study') return id === 'run' ? <StudyRunPage /> : id && id !== 'new' ? <StudySummaryPage id={id} /> : <StudyPage focus={view} />
   return <TodayPage />
 }
 
@@ -101,12 +105,12 @@ export function App() {
   const path = route.join('/')
   /** A link to one part of a lesson scrolls there by itself. */
   useEffect(() => { const title = document.querySelector('main h1')?.textContent; document.title = title ? `${title} - JavaLab` : 'JavaLab' })
-  useEffect(() => { if (route[2] !== 'lesson' || !route[3]) window.scrollTo(0, 0) }, [path])
+  useEffect(() => { if ((route[2] !== 'lesson' || !route[3]) && !(route[0] === 'skills' && route[1])) window.scrollTo(0, 0) }, [path])
   /** Another tab replaced the progress. This page must not show or save the old one. */
   useEffect(() => { if (stale) location.reload() }, [stale])
   if (!ready || stale) return null
   const t = translator(lang)
-  const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1)
+  const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1) || (route[0] === 'study' && route.length === 2)
   const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)
   const chrome = !inExam && !(focus && focused)
   const layout = !chrome ? 'bare' : wide ? (settings.rail ? 'with-side rail' : 'with-side') : focused ? 'bare' : 'with-tabs'
@@ -119,7 +123,8 @@ export function App() {
         <main id="main" tabIndex={-1} className={focused ? 'focused' : ''}>
           {storageError && <p className="notice" role="alert">{t("Progress can't be saved on this device: {error}. Private browsing often causes this.", { error: storageError })}</p>}
           {waiting && <p className="notice update"><span>{t('A new version is ready. Your progress stays.')}</span><button type="button" className="secondary" onClick={() => waiting.postMessage('activate')}>{t('Update now')}</button></p>}
-          <Safe key={path}><Screen route={route} /></Safe>
+          {/* Opening another concept is the same page, so the place on it stays. */}
+          <Safe key={route[0] === 'skills' ? 'skills' : path}><Screen route={route} /></Safe>
         </main>
         {chrome && !wide && !focused && <Tabs route={route} />}
         {wide && focused && !inExam && focus && <button type="button" className="leave-focus" onClick={() => setFocus(false)}><Icon name="cross" />{t('Leave focus mode')}</button>}

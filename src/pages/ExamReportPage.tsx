@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { assessments } from '../../content/course.ts'
 import type { Broken } from '../java/check.ts'
 import { gradeCode } from '../java/grade.ts'
 import { topicInfo, traceFacts } from '../lib/content.ts'
 import { contentOf, summary, WEAK } from '../lib/exam.ts'
 import { useT } from '../lib/i18n.tsx'
+import { titleOfExam } from '../lib/learn.ts'
 import { PART_NAMES } from '../lib/links.ts'
 import { clueOf, titleOf } from '../lib/review.ts'
 import { useStore, type ExamItem } from '../lib/store.ts'
@@ -31,7 +31,7 @@ function Review({ entry, number }: { entry: ExamItem; number: number }) {
 
 export function ExamReportPage({ id }: { id: string }) {
   const t = useT()
-  const { exams } = useStore()
+  const { exams, settings } = useStore()
   const exam = exams.find((e) => e.id === id)!
   const { score, points, topics, ungraded } = summary(exam)
   const [stage, setStage] = useState('')
@@ -47,7 +47,7 @@ export function ExamReportPage({ id }: { id: string }) {
   useEffect(() => { if (ungraded && !started.current) { started.current = true; void grade() } }, [])
   const weak = topics.filter((x) => x.share < WEAK)
   const minutes = Math.max(1, Math.round((exam.finishedAt! - exam.startedAt) / 60_000))
-  const title = assessments.find((a) => a.id === exam.preset)?.title ?? 'Exam'
+  const title = titleOfExam(exam.preset, settings.custom)
   const share = points ? Math.round((score / points) * 100) : 0
   return (
     <>

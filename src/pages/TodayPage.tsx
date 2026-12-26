@@ -1,25 +1,25 @@
-import { assessments, outline } from '../../content/course.ts'
-import type { Topic } from '../../content/types.ts'
+import { outline } from '../../content/course.ts'
 import { topicContent, topicInfo } from '../lib/content.ts'
-import { useT, type T } from '../lib/i18n.tsx'
-import { ACTIONS, partLink } from '../lib/links.ts'
-import { daysUntil, nextAssessment, suggest, topicProgress, type Suggestion } from '../lib/progress.ts'
+import { useT } from '../lib/i18n.tsx'
+import { allAssessments, useLearning } from '../lib/learn.ts'
+import { partLink } from '../lib/links.ts'
+import { daysUntil, topicProgress } from '../lib/progress.ts'
 import { planProgress } from '../lib/project.ts'
-import { dueNow, notebook, titleOf } from '../lib/review.ts'
-import { recentDays, solvedProblems, streak, weakSpots } from '../lib/stats.ts'
-import { DAILY, useStore } from '../lib/store.ts'
+import { readiness } from '../lib/readiness.ts'
+import { titleOf } from '../lib/review.ts'
+import { go } from '../lib/router.ts'
+import { LENGTHS, placeOf, running } from '../lib/session.ts'
+import { recentDays, solvedProblems, streak } from '../lib/stats.ts'
+import { DAILY, saveSettings, useStore } from '../lib/store.ts'
+import { NextStep } from '../ui/Advice.tsx'
 import { itemsOf } from '../lib/content.ts'
 import { Grades } from '../ui/Grades.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Parts } from '../ui/Parts.tsx'
 import { Line, Program } from '../ui/Program.tsx'
+import { BANDS } from '../ui/Readiness.tsx'
+import { percent, StandingMark } from '../ui/Standing.tsx'
 import { WeekChart } from '../ui/WeekChart.tsx'
-
-const reasonFor = (t: T, s: Suggestion, exam: string) => ({
-  start: t("You haven't started this topic, and {exam} may cover it.", { exam }),
-  continue: t("You're {n}% through it. Finish it before moving on.", { n: Math.round(s.mastery * 100) }),
-  weakest: t("At {n}%, it's your least finished topic for {exam}.", { n: Math.round(s.mastery * 100), exam }),
-})[s.reason]
 
 function Recent() {
   const t = useT()
@@ -48,17 +48,32 @@ function Recent() {
   )
 }
 
+/** Choosing a time opens the plan of a session. */
+function StudyNow() {
+  const t = useT()
+  const { learning } = useStore()
+  const open = running(learning.sessions)
+  return (
+    <section className="study-now">
+      <h2>{t('Study now')}</h2>
+      {open && <p>{t('{at} of {total} steps of your last session are done.', { at: placeOf(open), total: open.steps.length })} <a href="#/study/run">{t('Continue it')}</a></p>}
+      <p>{t('Choose your time and get a plan with reviews, reading, tracing, bugs and code.')}</p>
+      <div className="chips" role="group" aria-label={t('How much time do you have?')}>
+        {LENGTHS.map((n) => <button key={n} type="button" onClick={() => { saveSettings({ minutes: n }); go('study') }}>{t.count(n, 'minute')}</button>)}
+        <button type="button" onClick={() => go('study')}>{t('Other')}</button>
+      </div>
+    </section>
+  )
+}
+
 export function TodayPage() {
   const t = useT()
-  const { attempts, settings, drafts } = useStore()
+  const { attempts, settings, drafts, exams } = useStore()
+  const learned = useLearning()
+  const { next, plan: covers, mastery } = learned
   const now = Date.now()
-  const next = nextAssessment(assessments, now)
-  const covers = next ? settings.presets[next.id]?.covers ?? next.covers : []
-  const covered = outline.filter((o) => covers.includes(o.id)).map((o) => topicContent(o.id)).filter((x): x is Topic => !!x)
-  const suggestion = suggest(covered, attempts)
+  const covered = next ? covers.map((id) => topicContent(id)!) : []
   const plan = planProgress(settings.plan)
-  const reviews = notebook(attempts)
-  const due = dueNow(reviews, now).length
   const days = next ? daysUntil(next.start, now) : 0
   const week = recentDays(attempts, now)
   const today = week[week.length - 1]
@@ -66,8 +81,10 @@ export function TodayPage() {
   const doneToday = today.right + today.missed
   const code = solvedProblems(attempts, drafts)
   const run = streak(attempts, now)
-  const weak = weakSpots(reviews).slice(0, 3)
+  const weak = [...mastery.concepts.values()].filter((c) => c.standing === 'weak').sort((a, b) => a.performance! - b.performance!).slice(0, 4)
   const started = attempts.length > 0
+  const ready = next && readiness(next, settings.presets[next.id] ?? next, learned, exams, now)
+  const all = allAssessments(settings.custom)
 
   return (
     <div className="board">
@@ -75,7 +92,7 @@ export function TodayPage() {
         {next ? (
           <>
             <h1>{days === 0 ? t('{exam} is today', { exam: t(next.title) }) : t('{days} until {exam}', { days: t.count(days, 'day'), exam: t(next.title) })}</h1>
-            <p>{t.date(next.start, { weekday: 'long', day: 'numeric', month: 'long' })}{t.comma}{t(next.timeNote)}. {t('{n}% of the grade.', { n: next.weight })}</p>
+            <p>{t.date(next.start, { weekday: 'long', day: 'numeric', month: 'long' })}{!next.own && <>{t.comma}{t(next.timeNote)}. {t('{n}% of the grade.', { n: next.weight })}</>}</p>
           </>
         ) : <><h1>{t('All assessments are done')}</h1><p>{t('Everything stays here if you want to review.')}</p></>}
       </header>
@@ -87,38 +104,28 @@ export function TodayPage() {
 
       <div className="board-main">
         <Program label={next ? t('What comes before {exam}', { exam: t(next.title) }) : t('What comes next')}>
-          {due > 0 && (
-            <Line current>
-              <h2>{t('Review {mistakes}', { mistakes: t.count(due, 'mistake') })}</h2>
-              <p>{t('You got these wrong before, and today is the right day to try again.')}</p>
-              <a className="primary" href="#/review/today">{t('Start the review')}</a>
-            </Line>
-          )}
+          <Line current><NextStep learned={learned} /></Line>
           {covered.map((topic) => {
             const info = topicInfo(topic.id)
             const { parts, completion } = topicProgress(topic, attempts)
-            const here = suggestion?.topic === topic.id
-            const link = here ? partLink(topic.id, suggestion.kind, suggestion.item) : ''
             return (
-              <Line key={topic.id} number={outline.indexOf(info) + 1} current={here && !due}>
+              <Line key={topic.id} number={outline.indexOf(info) + 1}>
                 <a className="row-link" href={`#/t/${topic.id}`}>
-                  <b lang="en" dir="ltr">{info.title}</b>
+                  <span className="row-name"><b lang="en" dir="ltr">{info.title}</b><StandingMark standing={mastery.topics.get(topic.id)!.standing} /></span>
                   <Parts parts={parts} />
-                  <small>{Math.round(completion * 100)}%</small>
+                  <small>{percent(completion)}</small>
                 </a>
-                {here && next && (due
-                  ? <p className="then">{t('After that')}: <a href={link}>{t(ACTIONS[suggestion.kind])}</a></p>
-                  : <><p>{reasonFor(t, suggestion, t(next.title))}</p><a className="primary" href={link}>{t(ACTIONS[suggestion.kind])}</a></>)}
               </Line>
             )
           })}
           {next && (
             <Line stop>
-              <a className="row-link" href="#/exam"><b>{t(next.title)}</b><span>{t.date(next.start, { weekday: 'short', day: 'numeric', month: 'short' })}</span></a>
+              <a className="row-link" href="#/exam"><span className="row-name"><b>{t(next.title)}</b>{ready && ready.confidence !== 'none' && <small>{t('Readiness')}: {t(BANDS[ready.band])}{t.comma}{percent(ready.estimate)}</small>}</span><span>{t.date(next.start, { weekday: 'short', day: 'numeric', month: 'short' })}</span></a>
             </Line>
           )}
         </Program>
-        <p className="fine">{t('The bars show lesson, quiz, tracing, bugs and code. The percentage counts finished work. It is not an expected grade.')} {next && t("The syllabus doesn't say what each exam covers. This list assumes every topic scheduled before it.")}</p>
+        <p className="fine">{t('The bars and the percentage show finished work: lesson, quiz, tracing, bugs and code. The word under a topic says how well you know it so far. Neither is an expected grade.')} <a href="#/skills">{t('See all concepts')}</a>. {next && t("The syllabus doesn't say what each exam covers. This list assumes every topic scheduled before it.")}</p>
+        <StudyNow />
       </div>
 
       <aside className="board-side">
@@ -135,9 +142,9 @@ export function TodayPage() {
         </section>
         {weak.length > 0 && (
           <section>
-            <h2>{t('Most open mistakes')}</h2>
+            <h2>{t('Weak concepts')}</h2>
             <ul className="rows compact">
-              {weak.map((w) => <li key={w.topic}><a href={`#/t/${w.topic}`}><span lang="en" dir="ltr">{topicInfo(w.topic).title}</span><b className="again">{t.count(w.open, 'mistake')}</b></a></li>)}
+              {weak.map((c) => <li key={c.concept.id}><a href={`#/skills/${c.concept.id}`}><span><bdi lang="en">{c.concept.title}</bdi><small><bdi lang="en">{topicInfo(c.concept.topic).title}</bdi></small></span><b className="again">{t.count(c.wrong.length, 'mistake')}</b></a></li>)}
             </ul>
           </section>
         )}
@@ -145,11 +152,11 @@ export function TodayPage() {
         <section>
           <h2>{t('Assessments')}</h2>
           <ol className="dates">
-            {assessments.map((a) => (
+            {all.map((a) => (
               <li key={a.id} className={daysUntil(a.start, now) < 0 ? 'past' : a === next ? 'next' : ''}>
                 <span>{t.date(a.start, { day: 'numeric', month: 'short' })}</span>
-                <span><b>{t(a.title)}</b><small>{t(a.timeNote)}</small></span>
-                <span>{a.weight}%</span>
+                <span><b>{t(a.title)}</b><small>{a.own ? t('Your own') : t(a.timeNote)}</small></span>
+                <span>{a.weight > 0 && `${a.weight}%`}</span>
               </li>
             ))}
           </ol>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { topicContent, topicInfo, type Item } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { go } from '../lib/router.ts'
-import { dueNow, notebook } from '../lib/review.ts'
+import { learnOnce } from '../lib/learn.ts'
 import { record, startExercise } from '../lib/record.ts'
 import { getState } from '../lib/store.ts'
 import { Dock, type Flow } from '../ui/Layout.tsx'
@@ -32,10 +32,10 @@ export function QuestionReview({ content, flow }: { content: Extract<Item, { kin
 export function ReviewRunPage({ path }: { path: string }) {
   const t = useT()
   const [queue] = useState(() => {
-    const all = notebook(getState().attempts)
+    const { today, waiting, later } = learnOnce(getState(), Date.now()).queue
     const solved = new Set(getState().attempts.filter((a) => a.correct).map((a) => `${a.topic}/${a.kind}/${a.item}`))
     /** A problem solved before starts from an empty file again. An unsolved one keeps your code. */
-    return (path === 'today' ? dueNow(all, Date.now()) : all.filter((r) => r.key === path))
+    return (path === 'today' ? today : [...today, ...waiting, ...later].filter((r) => r.key === path))
       .map((r) => ({ content: r.content, draft: solved.has(r.key) ? `review/${r.key}/${r.misses}-${r.stage}` : undefined }))
   })
   const [at, setAt] = useState(0)
@@ -55,6 +55,7 @@ export function ReviewRunPage({ path }: { path: string }) {
     label: last ? t('Finish') : t('Next, {at} of {total}', { at: at + 2, total: queue.length }),
     next: () => { if (path === 'today') setAt(at + 1); else go('review'); window.scrollTo(0, 0) },
     draft,
+    from: { review: true },
   }
   const topic = topicContent(content.topic)!
   const props = { topic, id: content.item.id, flow }

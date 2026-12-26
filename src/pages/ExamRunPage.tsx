@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { assessments } from '../../content/course.ts'
 import { preload } from '../java/service.ts'
 import { topicContent } from '../lib/content.ts'
 import { contentOf, endsAt, gradeItem, KINDS } from '../lib/exam.ts'
 import { LanguageProvider } from '../lib/i18n.tsx'
+import { titleOfExam } from '../lib/learn.ts'
 import { useDesk } from '../lib/media.ts'
 import { record } from '../lib/record.ts'
 import { getState, saveExam, type Exam, type ExamItem } from '../lib/store.ts'
@@ -63,7 +63,7 @@ function Run({ id }: { id: string }) {
   const content = contentOf(entry)
   const answer = (patch: Partial<ExamItem>) => setExam((old) => ({ ...old, items: old.items.map((i, n) => (n === at ? { ...i, ...patch } : i)) }))
   const move = (to: number) => { setAt(to); setOverview(false); setCoding(false); window.scrollTo(0, 0) }
-  const title = assessments.find((a) => a.id === exam.preset)?.title ?? 'Exam'
+  const title = titleOfExam(exam.preset, getState().settings.custom)
   const open = exam.items.filter((i) => !answered(i)).length
   const bar = (
     <div className="exam-bar">

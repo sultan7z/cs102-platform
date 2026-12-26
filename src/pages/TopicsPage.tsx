@@ -5,8 +5,9 @@ import { topicContent, topicInfo } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { ACTIONS, partLink } from '../lib/links.ts'
 import { useWide } from '../lib/media.ts'
-import { daysUntil, nextAssessment, suggest, topicProgress } from '../lib/progress.ts'
-import { dueNow, notebook } from '../lib/review.ts'
+import { useLearning } from '../lib/learn.ts'
+import { daysUntil, topicProgress } from '../lib/progress.ts'
+import { StandingMark } from '../ui/Standing.tsx'
 import { minutesLeft, nextPart } from '../lib/stats.ts'
 import { useStore } from '../lib/store.ts'
 import { Rich } from '../ui/Explain.tsx'
@@ -24,13 +25,15 @@ function Details({ id }: { id: string }) {
   const guide = topicGuides[id]
   const { parts } = topicProgress(topic, attempts)
   const next = nextPart(topic, attempts)
-  const mine = notebook(attempts).filter((r) => r.content.topic === id)
-  const due = dueNow(mine, Date.now()).length
+  const { mistakes, queue, mastery } = useLearning()
+  const mine = mistakes.filter((r) => r.content.topic === id)
+  const due = queue.today.filter((r) => r.content.topic === id && r.reason === 'mistake').length
   return (
     <div className="details">
       <p>{t(info.summary)}</p>
       {info.confirmTiming && <p className="notice">{t('Ask your instructor when this topic is taught. The weekly schedule does not list it.')}</p>}
       <Parts parts={parts} labels />
+      <p className="split"><StandingMark standing={mastery.topics.get(id)!.standing} /><a href={`#/skills/${mastery.topics.get(id)!.concepts[0].concept.id}`}>{t('See its concepts')}</a></p>
       <h3>{t('After this topic you can')}</h3>
       <ul className="goals">{guide.goals.map((g) => <li key={g.en}><Rich text={g[t.lang]} arabic={t.lang === 'ar'} /></li>)}</ul>
       {guide.needs.length > 0 && <p>{t('Builds on')} {guide.needs.map((n, i) => <span key={n}>{i > 0 && t.comma}<a href={`#/t/${n}`} lang="en"><bdi>{topicInfo(n).title}</bdi></a></span>)}. {t('You can still open it at any time.')}</p>}
@@ -48,11 +51,9 @@ function Details({ id }: { id: string }) {
 export function TopicsPage() {
   const t = useT()
   const wide = useWide()
-  const { attempts, settings } = useStore()
+  const { attempts } = useStore()
   const now = Date.now()
-  const next = nextAssessment(assessments, now)
-  const covers = next ? settings.presets[next.id]?.covers ?? next.covers : []
-  const here = suggest(topics.filter((x) => covers.includes(x.id)), attempts)?.topic
+  const here = useLearning().advice.find((r) => r.topic)?.topic
   const [open, setOpen] = useState<string | undefined>(wide ? here ?? topics[0].id : undefined)
   const shown = open ?? (wide ? here ?? topics[0].id : undefined)
   const last = (covered: string[]) => outline.filter((o) => covered.includes(o.id)).at(-1)?.id

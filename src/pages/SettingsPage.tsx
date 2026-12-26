@@ -52,6 +52,7 @@ export function SettingsPage() {
           <h2>{t('About')}</h2>
           <p>{t('Lessons, tracing and quizzes work offline after the first visit. Every example and answer was checked on a real JDK 8.')}</p>
           <p>{t('No account and no tracking. Your answers and your code never leave this device.')}</p>
+          <p>{t('Everybody who uses this browser with the same profile shares this progress. Use your own browser profile on a shared computer.')}</p>
           <p className="fine" dir="ltr" lang="en"><a href="https://cheerpj.com/">Built with CheerpJ</a>. The Java compiler is OpenJDK 8 <code>javac</code>, under <a href="java/LICENSE-openjdk.txt">GPLv2 with the Classpath Exception</a>.</p>
         </section>
       </div>

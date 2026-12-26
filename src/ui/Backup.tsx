@@ -98,7 +98,7 @@ export function Backup() {
           <ul className="copies">
             {recovery.map((copy) => (
               <li key={copy.savedAt}>
-                <span>{t.date(copy.savedAt, WHEN)}<small>{copy.attempts + copy.drafts + copy.exams ? t.count(copy.attempts, 'answer') : t('Only settings')}</small></span>
+                <span>{t.date(copy.savedAt, WHEN)}<small>{copy.attempts + copy.drafts + copy.exams ? t.count(copy.attempts, 'answer') : t('Only settings')}{copy.why === 'update' && <>{t.comma}{t('Saved before the update')}</>}</small></span>
                 <button type="button" className="secondary" onClick={() => { setMessage(undefined); setPlan({ ...copy, run: () => restoreProgress(copy.savedAt) }) }}>{t('Restore previous progress')}</button>
               </li>
             ))}

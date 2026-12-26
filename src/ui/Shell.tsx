@@ -1,11 +1,10 @@
 import { outline } from '../../content/course.ts'
 import { useState } from 'react'
-import { topicContent, topicInfo } from '../lib/content.ts'
+import { topicInfo } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
+import { useLearning } from '../lib/learn.ts'
 import { PART_NAMES } from '../lib/links.ts'
 import { useMedia } from '../lib/media.ts'
-import { topicProgress } from '../lib/progress.ts'
-import { dueNow, notebook } from '../lib/review.ts'
 import { saveSettings, useStore, type Kind } from '../lib/store.ts'
 import { Icon, type IconName } from './Icon.tsx'
 import { Search } from './Search.tsx'
@@ -18,14 +17,13 @@ const PAGES: { path: string; label: string; icon: IconName }[] = [
   { path: 'settings', label: 'Settings', icon: 'settings' },
 ]
 const TOOLS: typeof PAGES = [
+  { path: 'skills', label: 'Skills', icon: 'skills' },
+  { path: 'study', label: 'Study session', icon: 'study' },
   { path: 'project', label: 'Course project', icon: 'project' },
   { path: 'diagrams', label: 'Class diagrams', icon: 'diagram' },
 ]
 
-function useDue() {
-  const { attempts } = useStore()
-  return dueNow(notebook(attempts), Date.now()).length
-}
+const useDue = () => useLearning().queue.today.length
 
 const Due = ({ n }: { n: number }) => {
   const t = useT()
@@ -34,7 +32,8 @@ const Due = ({ n }: { n: number }) => {
 
 export function SideBar({ route }: { route: string[] }) {
   const t = useT()
-  const { attempts, settings } = useStore()
+  const { settings } = useStore()
+  const { mastery } = useLearning()
   const due = useDue()
   const section = route[0] ?? ''
   const rail = settings.rail
@@ -51,14 +50,14 @@ export function SideBar({ route }: { route: string[] }) {
         <h2>{t('Topics')}</h2>
         <ol>
           {outline.map((info, i) => {
-            const topic = topicContent(info.id)
-            if (!topic) return null
-            const percent = Math.round(topicProgress(topic, attempts).completion * 100)
+            const state = mastery.topics.get(info.id)
+            if (!state) return null
+            const percent = Math.round(state.completion * 100)
             const current = section === 't' && route[1] === info.id
             return (
               <li key={info.id}>
                 <a href={`#/t/${info.id}`} title={rail ? info.title : undefined} aria-current={current ? 'true' : undefined}>
-                  <i aria-hidden="true">{i + 1}</i><span lang="en" dir="ltr">{info.title}</span><small aria-label={t('{n}% done', { n: percent })}>{percent > 0 && `${percent}%`}</small>
+                  <i aria-hidden="true">{i + 1}</i><span lang="en" dir="ltr">{info.title}</span><small aria-label={t('Finished {n}', { n: `${percent}%` })}>{percent > 0 && `${percent}%`}</small>
                 </a>
               </li>
             )
@@ -76,7 +75,7 @@ export function SideBar({ route }: { route: string[] }) {
 export function Tabs({ route }: { route: string[] }) {
   const t = useT()
   const due = useDue()
-  const section = ['t', 'diagrams'].includes(route[0]) ? 'topics' : route[0] === 'project' ? '' : route[0] ?? ''
+  const section = ['t', 'diagrams'].includes(route[0]) ? 'topics' : ['project', 'skills', 'study'].includes(route[0]) ? '' : route[0] ?? ''
   return (
     <nav className="dock tabs" aria-label={t('Main')}>
       {PAGES.map(({ path, label, icon }) => (

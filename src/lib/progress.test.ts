@@ -4,7 +4,7 @@ import { topics } from '../../content/index.ts'
 import { itemsOf } from './content.ts'
 import { readWork } from './evidence.ts'
 import { readMastery } from './mastery.ts'
-import { compareOutput, daysUntil, nextAssessment, suggest, topicProgress } from './progress.ts'
+import { compareOutput, daysUntil, nextAssessment, topicProgress } from './progress.ts'
 import type { Attempt } from './store.ts'
 
 const at = (iso: string) => Date.parse(iso)
@@ -25,19 +25,16 @@ describe('countdown', () => {
   })
 })
 
-describe('suggestion', () => {
+describe('completion', () => {
   const [topic] = topics
-  it('starts with the lesson of the first topic', () => {
-    expect(suggest(topics, [])).toMatchObject({ topic: topic.id, kind: 'lesson', reason: 'start' })
-  })
   it('counts only the latest answer', () => {
     const id = topic.traces[0].id
     const before = topicProgress(topic, [done(topic.id, id)]).completion
     expect(topicProgress(topic, [done(topic.id, id), done(topic.id, id, false)]).completion).toBeLessThan(before)
   })
-  it('stops when everything is correct', () => {
-    const all = [done(topic.id, 'lesson'), ...itemsOf(topic).map((i) => done(topic.id, i.item.id))]
-    expect(suggest([topic], all)).toBeUndefined()
+  it('keeps a solved problem when its code is changed afterwards', () => {
+    const solved = [done(topic.id, 'p1')]
+    expect(topicProgress(topic, [...solved, { ...done(topic.id, 'p1', false), again: true }])).toEqual(topicProgress(topic, solved))
   })
 })
 

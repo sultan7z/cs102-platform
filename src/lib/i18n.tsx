@@ -55,7 +55,8 @@ export function translator(lang: Lang): T {
       return form === 'one' || form === 'two' ? own[FORMS[form]] : `${n} ${own[FORMS[form]]}`
     },
     date: (time: string | number, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Riyadh', ...options }).format(new Date(time)),
-    list: (items: string[]) => items.map(isolate).join(comma),
+    // The list itself reads from right to left, also when all of its items are English or numbers.
+    list: (items: string[]) => (arabic ? `\u2067${items.map(isolate).join(comma)}\u2069` : items.join(comma)),
     comma,
   })
 }

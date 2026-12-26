@@ -36,20 +36,6 @@ export const daysUntil = (iso: string, now: number) => riyadhDay(Date.parse(iso)
 /** An assessment stays "next" until the end of its day in Riyadh. */
 export const nextAssessment = <A extends Assessment>(all: A[], now: number) => all.find((a) => daysUntil(a.start, now) >= 0)
 
-export const READY = 0.6
-export interface Suggestion { topic: string; kind: Kind; item?: string; mastery: number; reason: 'start' | 'continue' | 'weakest' }
-
-/** Picks the first covered topic that is not ready yet, or the weakest one once all are ready. */
-export function suggest(covered: Topic[], attempts: Attempt[]): Suggestion | undefined {
-  const scored = covered.map((topic) => ({ topic, ...topicProgress(topic, attempts) }))
-  const weakest = [...scored].sort((a, b) => a.completion - b.completion)[0]
-  const focus = scored.find((s) => s.completion < READY) ?? weakest
-  if (!focus || focus.completion >= 1) return undefined
-  const part = focus.parts[0].done === 0 ? focus.parts[0] : focus.parts.filter((p) => p.done < p.total).sort((a, b) => a.done / a.total - b.done / b.total)[0]
-  const reason = focus.completion === 0 ? 'start' : focus.completion < READY ? 'continue' : 'weakest'
-  return { topic: focus.topic.id, kind: part.kind, item: part.next, mastery: focus.completion, reason }
-}
-
 export function compareOutput(expected: string, given: string) {
   const clean = (s: string) => s.replace(/\r/g, '').trimEnd().split('\n').map((l) => l.trimEnd())
   const want = clean(expected)

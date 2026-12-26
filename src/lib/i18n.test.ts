@@ -13,6 +13,13 @@ import { ar } from './ar.ts'
 import { KINDS } from './exam.ts'
 import { translator } from './i18n.tsx'
 import { ACTIONS, LEVELS, PART_NAMES } from './links.ts'
+import { ERRORS } from './errors.ts'
+import { ROLES } from './session.ts'
+import { ADVICE } from '../ui/Advice.tsx'
+import { BANDS, LIMITS, PART_TEXTS } from '../ui/Readiness.tsx'
+import { CONFIDENCE, STANDING } from '../ui/Standing.tsx'
+import { REASONS } from '../pages/ReviewPage.tsx'
+import { LEGEND } from '../pages/SkillsPage.tsx'
 
 const root = new URL('..', import.meta.url).pathname
 const sources = (readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')).map((f) => readFileSync(root + f, 'utf8'))
@@ -24,7 +31,8 @@ const inCode = sources.flatMap((s) => [
   ...[...s.matchAll(/label: '([^']*)', icon/g)].map((m) => m[1]),
   ...[...s.matchAll(/new BackupError\((?:'([^']*)'|"([^"]*)")/g)].map((m) => m[1] ?? m[2]),
 ])
-const lists = [...Object.values(ACTIONS), ...Object.values(PART_NAMES), ...Object.values(LEVELS), ...KINDS.map((k) => k[2]), ...Object.values(FAILURES).flat()]
+const lists = [...Object.values(ACTIONS), ...Object.values(PART_NAMES), ...Object.values(LEVELS), ...KINDS.map((k) => k[2]), ...Object.values(FAILURES).flat(),
+  ...[ERRORS, ROLES, ADVICE, BANDS, LIMITS, PART_TEXTS, CONFIDENCE, STANDING, REASONS].flatMap((x): string[] => Object.values(x)), ...LEGEND.map((l) => l[1])]
 
 const inContent = [
   ...[...Object.values(compileErrors), ...Object.values(runtimeErrors)].map((e) => e.title),
