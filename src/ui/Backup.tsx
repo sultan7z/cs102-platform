@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BackupError, readBackup } from '../lib/backup.ts'
 import { useT } from '../lib/i18n.tsx'
-import { exportProgress, importProgress, restoreProgress, useStore, type Recovery } from '../lib/store.ts'
+import { freshBackup, importProgress, restoreProgress, useStore, type Recovery } from '../lib/store.ts'
 
 function download(text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
@@ -73,7 +73,7 @@ export function Backup() {
       <p>{t('Saved on this device only: {answers}. Export a copy before you clear browser data or change devices.', { answers: t.count(attempts.length, 'answer') })}</p>
       {unreadable > 0 && <p className="fine">{t('{n} saved entries can not be read and are not shown. They were not deleted.', { n: unreadable })}</p>}
       <div className="pair">
-        <button type="button" className="secondary" onClick={() => download(exportProgress())}>{t('Export progress')}</button>
+        <button type="button" className="secondary" onClick={() => void freshBackup().then((text) => text && download(text))}>{t('Export progress')}</button>
         <label className="secondary file">
           {t('Import progress')}
           <input type="file" accept="application/json,.json" onChange={(e) => {

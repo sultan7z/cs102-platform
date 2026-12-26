@@ -195,6 +195,10 @@ const readLearning = (stored: Learning = EMPTY): Learning => (stored.version > L
 let epoch = 0
 /** This page is replacing all progress. What it shows until the end is the old one. */
 let replacing = false
+/** How often this page saved something, how often it read everything, and which reading it shows. */
+let saves = 0
+let reads = 0
+let shown = 0
 
 /** Which progress this page shows. Work that waits for Java takes it at the start, because an import can replace everything meanwhile. */
 export const progressId = () => epoch
@@ -202,9 +206,27 @@ export const progressId = () => epoch
 /** Oldest first. The code of an exam may be graded after newer answers were saved. */
 const inOrder = (all: Attempt[]) => (all.every((a, i) => !i || all[i - 1].at <= a.at) ? all : [...all].sort((a, b) => a.at - b.at))
 
-/** Shows what the database holds. An entry that would break a page is left out, but not deleted. */
-async function load(from: IDBPDatabase) {
-  const [attempts, drafts, exams, settings, copies = [], learning, now = 0] = await Promise.all([from.getAll('attempts'), from.getAll('drafts'), from.getAll('exams'), from.get('settings', 'main'), from.get('settings', RECOVERY), from.get('settings', LEARNING), from.get('settings', EPOCH)])
+/**
+ * Shows what the database holds. An entry that would break a page is left out, but not deleted.
+ * Everything is read in one transaction, so an import of another tab is in all of it or in nothing.
+ * A page that is open never changes to other progress here, because its screen can still hold old code. It must load again.
+ */
+async function load(from: IDBPDatabase): Promise<void> {
+  const [savesBefore, mine] = [saves, ++reads]
+  const tx = from.transaction(STORES)
+  tx.done.catch(() => {})
+  const [a, d, e, s] = STORES.map((name) => tx.objectStore(name))
+  const [attempts, drafts, exams, settings, copies = [], learning, now = 0] = await Promise.all([a.getAll(), d.getAll(), e.getAll(), s.get('main'), s.get(RECOVERY), s.get(LEARNING), s.get(EPOCH)])
+  // Somebody replaced everything, or a later reading was faster.
+  if (state.stale || mine < shown) return
+  // The student did something meanwhile, which this reading does not have.
+  if (savesBefore !== saves) return load(from)
+  if (state.ready && !replacing) {
+    if (now !== epoch) return set({ stale: true })
+    // Without space for saving, only this page has the newest answers.
+    if (state.storageError) return
+  }
+  shown = mine
   const good = { attempts: inOrder(attempts.filter((a) => passes(attemptCheck, a))), drafts: drafts.filter((d) => passes(draftCheck, d)), exams: exams.filter((e) => passes(examCheck, e)) }
   epoch = now
   set({
@@ -212,7 +234,6 @@ async function load(from: IDBPDatabase) {
     drafts: Object.fromEntries(good.drafts.map((d: Draft) => [d.id, d])),
     settings: readSettings(settings ?? firstVisit()),
     learning: readLearning(learning),
-    stale: false,
     recovery: copies.map((c: Copy) => ({ savedAt: c.savedAt, attempts: c.attempts.length, drafts: c.drafts.length, exams: c.exams.length, why: c.why })),
     unreadable: attempts.length + drafts.length + exams.length - good.attempts.length - good.drafts.length - good.exams.length,
   })
@@ -228,6 +249,8 @@ async function migrate(to: IDBPDatabase) {
   tx.done.catch(() => {})
   try {
     const [attempts, drafts, exams, settings] = STORES.map((name) => tx.objectStore(name))
+    // Another tab may have done it, or imported something, since the check above.
+    if (await settings.get(LEARNING)) return await tx.done
     const now: Stored = { attempts: await attempts.getAll(), drafts: await drafts.getAll(), exams: await exams.getAll(), settings: await settings.get('main') }
     if (now.attempts.length || now.drafts.length || now.exams.length) {
       const copies: Copy[] = await settings.get(RECOVERY) ?? []
@@ -243,6 +266,7 @@ async function migrate(to: IDBPDatabase) {
 }
 
 export async function openStore() {
+  set({ ready: false, stale: false })
   try {
     db = await openDB('cs102', 1, {
       upgrade(d) {
@@ -252,10 +276,11 @@ export async function openStore() {
         d.createObjectStore('settings')
       },
     })
+    // Before anything is read, so that no message about a replacement is missed.
+    listen(db)
     await migrate(db)
     await load(db)
     set({ ready: true, storageError: undefined })
-    listen(db)
     void navigator.storage?.persist?.()
   } catch (e) {
     set({ ready: true, storageError: e instanceof Error ? e.message : String(e) })
@@ -285,6 +310,7 @@ interface Store { put: (value: unknown, key?: string) => Promise<unknown>; get: 
 async function save(names: (typeof STORES)[number][], write: (...stores: Store[]) => Promise<unknown>) {
   const mine = epoch
   if (!db || state.stale) return
+  saves++
   try {
     const tx = db.transaction([...new Set([...names, 'settings'])], 'readwrite')
     tx.done.catch(() => {})
@@ -296,8 +322,7 @@ async function save(names: (typeof STORES)[number][], write: (...stores: Store[]
     }
     const behind = await write(...names.map((name) => tx.objectStore(name))) === false
     await tx.done
-    // Without space for saving, only this page has the newest answers.
-    if (behind) return state.storageError ? undefined : await load(db)
+    if (behind) return await load(db)
     channel?.postMessage('changed')
   } catch (e) {
     set({ storageError: e instanceof Error ? e.message : String(e) })
@@ -380,6 +405,15 @@ export function exportProgress() {
   return JSON.stringify({ ...other, format: BACKUP_FORMAT, version: 1, savedAt: new Date().toISOString(), attempts: data, drafts: Object.values(drafts), exams, settings, ...(used && { learning }) }, null, 1)
 }
 
+/**
+ * The text of a backup file with what is saved now, also by other tabs. When another tab has replaced the progress there is no text, and this page loads again.
+ * If the database can't be read, what this page knows is still better than no backup.
+ */
+export async function freshBackup() {
+  try { if (db) await load(db) } catch { /* See above. */ }
+  return state.stale ? undefined : exportProgress()
+}
+
 interface Copy extends Stored { savedAt: number; why?: 'update' }
 /** The settings without everything that only says the default, so that two of them can be compared. */
 function customised(stored: Partial<Settings>) {
@@ -400,7 +434,6 @@ async function replaceWith(choose: (copies: Copy[]) => { next: Stored; others: C
   if (!db) throw new BackupError("Progress can't be saved on this device, so nothing was replaced.")
   replacing = true
   try { await replaceAll(db, choose) } finally { replacing = false }
-  channel?.postMessage('replaced')
 }
 
 async function replaceAll(db: IDBPDatabase, choose: (copies: Copy[]) => { next: Stored; others: Copy[] }) {
@@ -423,6 +456,7 @@ async function replaceAll(db: IDBPDatabase, choose: (copies: Copy[]) => { next: 
     if (e instanceof BackupError) throw e
     throw new BackupError('The recovery copy or the new progress could not be saved, so nothing was changed. This device may be out of space.')
   }
+  channel?.postMessage('replaced')
   await load(db)
 }
 
