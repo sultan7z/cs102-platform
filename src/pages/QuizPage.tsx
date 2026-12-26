@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Guide, Question as Q, Topic } from '../../content/types.ts'
 import { allQuestions, topicInfo } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { latest } from '../lib/progress.ts'
-import { addAttempt, getState } from '../lib/store.ts'
+import { record, startExercise } from '../lib/record.ts'
+import { getState } from '../lib/store.ts'
 import { Dock } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
 
@@ -24,6 +25,7 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
   const [chosen, choose] = useState<number>()
   const [right, setRight] = useState(0)
   const question = questions[at]
+  useEffect(startExercise, [])
   const restart = () => { setQuestions(order(topic, all)); setAt(0); choose(undefined); setRight(0) }
   if (!question) {
     return (
@@ -37,7 +39,7 @@ export function QuizPage({ topic, guide }: { topic: Topic; guide?: Guide }) {
     choose(option)
     const correct = option === question.answer
     if (correct) setRight(right + 1)
-    addAttempt({ kind: 'question', topic: topic.id, item: question.id, correct, given: String(option) })
+    record({ kind: 'question', topic: topic.id, item: question.id, correct, given: String(option) })
   }
   return (
     <>

@@ -1,5 +1,6 @@
 import { testsFile } from '../../content/snippets.ts'
 import type { Files, Problem } from '../../content/types.ts'
+import { clock } from '../lib/clock.ts'
 import { compareOutput } from '../lib/progress.ts'
 import type { Diagnostic, FailureReason, JavaFailure, JavaRunner, RunResult } from './runner.ts'
 import { withJava } from './service.ts'
@@ -19,10 +20,11 @@ export const MAIN = /\bvoid\s+main\s*\(/
 export type OnStage = (text: string, vars?: Record<string, number>) => void
 
 const session = async (work: (java: JavaRunner) => Promise<Outcome>): Promise<Outcome> => {
+  clock.wait()
   try { return await withJava(work) } catch (e) {
     const { reason, message } = e as JavaFailure
     return { kind: 'broken', reason, message }
-  }
+  } finally { clock.go() }
 }
 
 const errorsIn = async (java: JavaRunner, files: Files) => (await java.compile(files)).filter((d) => d.error)

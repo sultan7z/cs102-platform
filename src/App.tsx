@@ -93,7 +93,7 @@ function useAppearance() {
 
 export function App() {
   const route = useRoute()
-  const { ready, storageError, exams, settings } = useStore()
+  const { ready, storageError, exams, settings, stale } = useStore()
   const waiting = useUpdate()
   const wide = useWide()
   const focus = useFocus()
@@ -102,7 +102,9 @@ export function App() {
   /** A link to one part of a lesson scrolls there by itself. */
   useEffect(() => { const title = document.querySelector('main h1')?.textContent; document.title = title ? `${title} - JavaLab` : 'JavaLab' })
   useEffect(() => { if (route[2] !== 'lesson' || !route[3]) window.scrollTo(0, 0) }, [path])
-  if (!ready) return null
+  /** Another tab replaced the progress. This page must not show or save the old one. */
+  useEffect(() => { if (stale) location.reload() }, [stale])
+  if (!ready || stale) return null
   const t = translator(lang)
   const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1)
   const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Topic } from '../../content/types.ts'
 import { bugFacts } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { LEVELS } from '../lib/links.ts'
-import { addAttempt } from '../lib/store.ts'
+import { record, startExercise } from '../lib/record.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
@@ -38,10 +38,11 @@ export function BugPage({ topic, id, flow }: { topic: Topic; id: string; flow?: 
   const facts = bugFacts(topic.id, id)
   const [mark, setMark] = useState<Mark>()
   const [checked, setChecked] = useState(false)
+  useEffect(startExercise, [])
   const correct = mark?.file === facts.file && mark.line === facts.line
   const check = () => {
     setChecked(true)
-    addAttempt({ kind: 'bug', topic: topic.id, item: id, correct, given: `${mark!.file}:${mark!.line}` })
+    record({ kind: 'bug', topic: topic.id, item: id, correct, given: `${mark!.file}:${mark!.line}`, ...flow?.from })
     window.scrollTo(0, 0)
   }
   const fixed = bug.files[facts.file].split('\n').map((l, i) => (i + 1 === facts.line ? l.replace(/\S.*/, () => bug.fix) : l)).join('\n')

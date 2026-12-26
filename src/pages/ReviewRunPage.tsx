@@ -1,21 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { topicContent, topicInfo, type Item } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
 import { go } from '../lib/router.ts'
 import { dueNow, notebook } from '../lib/review.ts'
-import { addAttempt, getState } from '../lib/store.ts'
+import { record, startExercise } from '../lib/record.ts'
+import { getState } from '../lib/store.ts'
 import { Dock, type Flow } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
 import { BugPage } from './BugPage.tsx'
 import { ProblemPage } from './ProblemPage.tsx'
 import { TracePage } from './TracePage.tsx'
 
-function QuestionReview({ content, flow }: { content: Extract<Item, { kind: 'question' }>; flow: Flow }) {
+export function QuestionReview({ content, flow }: { content: Extract<Item, { kind: 'question' }>; flow: Flow }) {
   const { item: question, topic } = content
   const [chosen, choose] = useState<number>()
+  useEffect(startExercise, [])
   const answer = (option: number) => {
     choose(option)
-    addAttempt({ kind: 'question', topic, item: question.id, correct: option === question.answer, given: String(option) })
+    record({ kind: 'question', topic, item: question.id, correct: option === question.answer, given: String(option), ...flow.from })
   }
   return (
     <>

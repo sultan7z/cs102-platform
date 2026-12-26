@@ -5,7 +5,7 @@ import { useT } from '../lib/i18n.tsx'
 import { LEVELS } from '../lib/links.ts'
 import { compareOutput } from '../lib/progress.ts'
 import { plainQuotes } from '../lib/text.ts'
-import { addAttempt } from '../lib/store.ts'
+import { record, startExercise } from '../lib/record.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Comparison } from '../ui/Comparison.tsx'
 import { Explain } from '../ui/Explain.tsx'
@@ -33,9 +33,10 @@ export function TracePage({ topic, id, flow }: { topic: Topic; id: string; flow?
   const { correct } = compareOutput(output, given)
   const check = () => {
     setChecked(true)
-    addAttempt({ kind: 'trace', topic: topic.id, item: id, correct, given })
+    record({ kind: 'trace', topic: topic.id, item: id, correct, given, ...flow?.from })
     window.scrollTo(0, 0)
   }
+  useEffect(startExercise, [])
   useEffect(() => {
     if (step < 0) return
     const keys = (e: KeyboardEvent) => {

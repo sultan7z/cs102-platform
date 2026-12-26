@@ -2,8 +2,15 @@ import type { ReactNode } from 'react'
 import { useT } from '../lib/i18n.tsx'
 import { Icon } from './Icon.tsx'
 
-/** Replaces the way back and the way forward when an item is opened from the mistakes notebook. */
-export interface Flow { back: string; label: string; next: () => void; draft?: string }
+/** Replaces the way back and the way forward when an item is opened from the mistakes notebook or in a study session. */
+export interface Flow {
+  back: string
+  label: string
+  next: () => void
+  draft?: string
+  /** Said on every answer that is given on this way. */
+  from?: { review?: true; session?: string }
+}
 
 /** The last button of an item: on to the next one, or back to the notebook. */
 export const Onward = ({ flow, href, label }: { flow?: Flow; href: string; label: string }) => (flow

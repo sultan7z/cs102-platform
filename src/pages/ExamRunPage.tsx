@@ -5,7 +5,8 @@ import { topicContent } from '../lib/content.ts'
 import { contentOf, endsAt, gradeItem, KINDS } from '../lib/exam.ts'
 import { LanguageProvider } from '../lib/i18n.tsx'
 import { useDesk } from '../lib/media.ts'
-import { addAttempt, getState, saveExam, type Exam, type ExamItem } from '../lib/store.ts'
+import { record } from '../lib/record.ts'
+import { getState, saveExam, type Exam, type ExamItem } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Prose } from '../ui/Explain.tsx'
 import { Dock } from '../ui/Layout.tsx'
@@ -25,7 +26,7 @@ const answered = (i: ExamItem) => !!i.answer?.trim() || !!i.files
 function finish(exam: Exam) {
   const items = exam.items.map((i) => (i.kind === 'problem' && !i.files ? { ...i, score: 0, detail: 'No code written' } : gradeItem(i)))
   for (const i of items) {
-    if (i.score !== undefined) addAttempt({ kind: i.kind, topic: i.topic, item: i.item, correct: i.score === i.points, given: i.answer, exam: exam.id })
+    if (i.score !== undefined) record({ kind: i.kind, topic: i.topic, item: i.item, correct: i.score === i.points, given: i.answer, exam: exam.id })
   }
   saveExam({ ...exam, items, finishedAt: Math.min(Date.now(), endsAt(exam)) })
   window.scrollTo(0, 0)

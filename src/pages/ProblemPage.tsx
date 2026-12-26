@@ -8,7 +8,9 @@ import { useT } from '../lib/i18n.tsx'
 import { LEVELS } from '../lib/links.ts'
 import { useDesk } from '../lib/media.ts'
 import { go } from '../lib/router.ts'
-import { addAttempt, useStore } from '../lib/store.ts'
+import { errorOf } from '../lib/errors.ts'
+import { record, startExercise } from '../lib/record.ts'
+import { useStore } from '../lib/store.ts'
 import { Code } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain, Prose } from '../ui/Explain.tsx'
@@ -31,15 +33,17 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
   const [resets, setResets] = useState(0)
   const [solution, setSolution] = useState(false)
   const [resetting, setResetting] = useState(false)
-  useEffect(() => preload(), [])
+  useEffect(() => { startExercise(); preload() }, [])
 
   const solved = attempts.some((a) => a.topic === topic.id && a.item === id && a.correct)
   const open = solved || draft.tried.length >= VERSIONS_BEFORE_SOLUTION
-  const record = (outcome: Outcome, files: typeof draft.files, tests: boolean) => {
+  const judge = (outcome: Outcome, files: typeof draft.files, tests: boolean) => {
     if (outcome.kind === 'broken') return
     const mark = fingerprint(files)
-    if (changed(problem.starter, files) && !draft.tried.includes(mark)) update({ tried: [...draft.tried, mark] })
-    if (tests) addAttempt({ kind: 'problem', topic: topic.id, item: id, correct: passed(outcome, problem) })
+    const correct = tests && passed(outcome, problem)
+    if (tests) record({ kind: 'problem', topic: topic.id, item: id, correct, error: errorOf(outcome), ...flow?.from }, draft)
+    const fresh = changed(problem.starter, files) && !draft.tried.includes(mark)
+    if (fresh || correct) update({ ...(fresh && { tried: [...draft.tried, mark] }), ...(correct && { passed: Date.now() }) })
   }
   const turn = (on: boolean) => { setWorking(on); window.scrollTo(0, 0) }
 
@@ -62,7 +66,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
       <section>
         <h2>{t('Solution')}</h2>
         {!open && <p>{t('Locked. Run {n} different versions of your own code first. You have run {done}.', { n: VERSIONS_BEFORE_SOLUTION, done: draft.tried.length })}</p>}
-        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); if (!draft.seen) update({ seen: Date.now() }) }}>{t('Show the solution')}</button>}
+        {open && !solution && <button type="button" className="secondary" onClick={() => { setSolution(true); update({ seen: draft.seen ?? Date.now(), looked: Date.now() }) }}>{t('Show the solution')}</button>}
         {open && solution && (
           <>
             {facts.diagram && <Diagram boxes={facts.diagram} />}
@@ -73,7 +77,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
       </section>
       <section>
         {resetting
-          ? <div className="notice"><p>{t('Delete your code and start from the original file?')}</p><button type="button" className="secondary" onClick={() => setResetting(false)}>{t('Keep my code')}</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter }); setResetting(false); setResets(resets + 1) }}>{t('Delete it')}</button></div>
+          ? <div className="notice"><p>{t('Delete your code and start from the original file?')}</p><button type="button" className="secondary" onClick={() => setResetting(false)}>{t('Keep my code')}</button><button type="button" className="primary" onClick={() => { update({ files: problem.starter, passed: 0 }); setResetting(false); setResets(resets + 1) }}>{t('Delete it')}</button></div>
           : changed(problem.starter, draft.files) && <button type="button" className="link" onClick={() => setResetting(true)}>{t('Start over')}</button>}
       </section>
     </>
@@ -84,7 +88,7 @@ export function ProblemPage({ topic, id, flow }: { topic: Topic; id: string; flo
       <Workspace
         key={resets}
         files={draft.files} onFiles={(files) => update({ files })} problem={problem} expected={facts.tests}
-        suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} onOutcome={record}
+        suggestions={settings.suggestions} onBack={() => (desk ? go(back) : turn(false))} onOutcome={judge}
         header={desk ? undefined : <header className="small"><h1 dir="ltr" lang="en">{problem.title}</h1></header>} task={task}
         next={solved || flow ? <Onward flow={flow} href={`t/${topic.id}${following ? `/problem/${following.id}` : ''}`} label={following ? t('Next problem') : t('Finish')} /> : undefined}
       />

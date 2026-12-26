@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Topic } from '../../content/types.ts'
 import { exampleDiagram, exampleOutput, topicInfo } from '../lib/content.ts'
 import { useT } from '../lib/i18n.tsx'
-import { addAttempt } from '../lib/store.ts'
+import { record, startExercise } from '../lib/record.ts'
 import { Code, Output } from '../ui/Code.tsx'
 import { Diagram } from '../ui/Diagram.tsx'
 import { Explain } from '../ui/Explain.tsx'
@@ -40,12 +40,13 @@ export function LessonPage({ topic, section }: { topic: Topic; section?: number 
   const parts = [...lesson.sections.map((s) => t(s.title)), t(lesson.example.title), t('Common mistakes'), t('Check yourself')]
   const count = parts.length
   const at = useReading(count)
+  useEffect(startExercise, [])
   useEffect(() => { if (section) document.getElementById(`part-${section}`)?.scrollIntoView() }, [section])
   const choose = (id: string, answer: number, option: number) => {
     const all = { ...answers, [id]: option }
     setAnswers(all)
-    addAttempt({ kind: 'question', topic: topic.id, item: id, correct: option === answer, given: String(option) })
-    if (Object.keys(all).length === lesson.check.length) addAttempt({ kind: 'lesson', topic: topic.id, item: 'lesson', correct: true })
+    record({ kind: 'question', topic: topic.id, item: id, correct: option === answer, given: String(option) })
+    if (Object.keys(all).length === lesson.check.length) record({ kind: 'lesson', topic: topic.id, item: 'lesson', correct: true })
   }
   const contents = <ol>{parts.map((title, i) => <li key={i}><button type="button" aria-current={i + 1 === at ? 'true' : undefined} onClick={() => jump(i + 1)}><i aria-hidden="true">{i + 1}</i><span><bdi>{title}</bdi></span></button></li>)}</ol>
   const base = lesson.sections.length
