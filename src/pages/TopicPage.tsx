@@ -12,7 +12,7 @@ import { useStore } from '../lib/store.ts'
 import { Rich } from '../ui/Explain.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Parts } from '../ui/Parts.tsx'
-import { conditionText, ConceptList, percent, StandingMark, TopicNumbers } from '../ui/Standing.tsx'
+import { conditionText, ConceptList, ConditionStep, percent, ThinConcepts, TopicNumbers, TopicStanding } from '../ui/Standing.tsx'
 
 export function TopicPage({ topic }: { topic: Topic }) {
   const t = useT()
@@ -66,7 +66,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
           : <p className="good">{t('Everything in this topic is right.')} {outline[place + 1] && <a href={`#/t/${outline[place + 1].id}`} lang="en"><bdi>{outline[place + 1].title}</bdi></a>}</p>}
       </section>
       <details className="topic-mastery">
-        <summary><span><b>{t('Mastery {n}', { n: percent(mastery.mastery) })}</b><small>{t('What you showed so far, not what is finished')}</small></span><StandingMark standing={mastery.standing} /><Icon name="down" /></summary>
+        <summary><span><b>{t('Mastery {n}', { n: percent(mastery.mastery) })}</b><small>{t('What you showed so far, not what is finished')}</small></span><TopicStanding state={mastery} /><Icon name="down" /></summary>
         <div className="mastery-grid">
           <section>
             <h2>{t('The numbers')}</h2>
@@ -75,7 +75,8 @@ export function TopicPage({ topic }: { topic: Topic }) {
           </section>
           <section>
             <h2>{t('Until this topic is mastered')}</h2>
-            <ul className="conditions">{mastery.conditions.map((c) => <li key={c.id} className={c.met ? 'met' : ''}><Icon name={c.met ? 'check' : 'next'} /><span>{conditionText(t, c, mastery)}{c.met && <span className="sr"> {t('Done')}</span>}</span></li>)}</ul>
+            <ul className="conditions">{mastery.conditions.map((c) => <li key={c.id} className={c.met ? 'met' : ''}><Icon name={c.met ? 'check' : 'next'} /><span>{conditionText(t, c, mastery)}{c.met && <span className="sr"> {t('Done')}</span>} <ConditionStep state={mastery} condition={c} learned={learned} /></span></li>)}</ul>
+            <ThinConcepts state={mastery} />
           </section>
         </div>
         <section>

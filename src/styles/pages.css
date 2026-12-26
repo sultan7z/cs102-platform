@@ -268,6 +268,9 @@ legend { padding: 0; font: 600 1rem/1.5 var(--head); }
 .numbers.small > div { padding: .4rem 0; font-size: .94rem; }
 .meter { display: block; width: 84px; height: 6px; overflow: hidden; border-radius: 2px; background: var(--line); }
 .meter i { display: block; height: 100%; background: var(--done); }
+.meter.unsure i { background: var(--soft); }
+.topic-standing { display: grid; }
+.topic-standing small { color: var(--soft); font-size: .84rem; }
 .skill-topic { border-top: 1px solid var(--line); }
 .skill-topic > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 9rem auto; align-items: center; gap: .3rem 1rem; min-height: 64px; padding: .6rem 0; cursor: pointer; list-style: none; }
 .skill-topic > summary::-webkit-details-marker { display: none; }
@@ -326,7 +329,7 @@ legend { padding: 0; font: 600 1rem/1.5 var(--head); }
 .own input:not([type='checkbox']) { min-height: 46px; padding: 0 .7rem; font: inherit; font-weight: 400; }
 @media (max-width: 40rem) {
   .skill-topic > summary { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .skill-topic > summary .standing { grid-column: 1; grid-row: 2; }
+  .skill-topic > summary .topic-standing { grid-column: 1; grid-row: 2; }
   .skill-numbers { grid-row: 1 / span 2; grid-column: 2; }
   .skill-topic > summary > .icon-down { grid-row: 1 / span 2; grid-column: 3; }
   .concepts button[aria-expanded] { grid-template-columns: minmax(0, 1fr) 56px auto; gap: .3rem .7rem; padding-inline-start: .4rem; }

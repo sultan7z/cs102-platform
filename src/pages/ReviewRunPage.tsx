@@ -4,6 +4,7 @@ import { useT } from '../lib/i18n.tsx'
 import { go } from '../lib/router.ts'
 import { learnOnce } from '../lib/learn.ts'
 import { record, startExercise } from '../lib/record.ts'
+import { exerciseAt } from '../lib/routes.ts'
 import { getState } from '../lib/store.ts'
 import { Dock, type Flow } from '../ui/Layout.tsx'
 import { Question } from '../ui/Question.tsx'
@@ -28,15 +29,18 @@ export function QuestionReview({ content, flow }: { content: Extract<Item, { kin
   )
 }
 
-/** Goes through the items that were due when the page opened, or through one item from the list. */
+/** Goes through the items that were due when the page opened, or through one exercise, due or not. */
 export function ReviewRunPage({ path }: { path: string }) {
   const t = useT()
   const [queue] = useState(() => {
-    const { today, waiting, later } = learnOnce(getState(), Date.now()).queue
+    const { queue: { today, waiting, later }, works } = learnOnce(getState(), Date.now())
     const solved = new Set(getState().attempts.filter((a) => a.correct).map((a) => `${a.topic}/${a.kind}/${a.item}`))
     /** A problem solved before starts from an empty file again. An unsolved one keeps your code. */
-    return (path === 'today' ? today : [...today, ...waiting, ...later].filter((r) => r.key === path))
-      .map((r) => ({ content: r.content, draft: solved.has(r.key) ? `review/${r.key}/${r.misses}-${r.stage}` : undefined }))
+    const listed = path === 'today' ? today : [...today, ...waiting, ...later].filter((r) => r.key === path)
+    const other = listed.length ? undefined : exerciseAt(['t', ...path.split('/')])?.found
+    // Something that is not due counts the days on which it was right, so every repeat has its own file.
+    if (other) return [{ content: other.content, draft: solved.has(path) ? `review/${path}/${works.get(other.key)?.seen.filter((o) => o.ok).length ?? 0}-8` : undefined }]
+    return listed.map((r) => ({ content: r.content, draft: solved.has(r.key) ? `review/${r.key}/${r.misses}-${r.stage}` : undefined }))
   })
   const [at, setAt] = useState(0)
   const review = queue[at]

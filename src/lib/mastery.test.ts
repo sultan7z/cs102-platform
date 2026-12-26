@@ -15,12 +15,12 @@ const answered = (id: string, build: (s: Student) => Student) => readConcept(con
 /** The formula with a calculator. 2d-jagged has one question, one trace and one problem of its own topic. */
 describe('one concept, step by step', () => {
   const c = (build: (s: Student) => Student) => answered('2d-jagged', build)
-  it('starts without a number that looks like a mistake', () => expect(c((s) => s)).toMatchObject({ mastery: 0, performance: undefined, confidence: 'none', standing: 'new' }))
+  it('starts without a number that looks like a mistake', () => expect(c((s) => s)).toMatchObject({ shown: 0, mastery: undefined, performance: undefined, confidence: 'none', standing: 'new' }))
   it('is the share of what was shown', () => {
     const all = SHARES.question + SHARES.trace + SHARES.problem
-    expect(c((s) => s.day(1).answer(T, 'question', 'c2')).mastery).toBeCloseTo(0.9 * SHARES.question / all)
-    expect(c((s) => s.day(1).answer(T, 'question', 'c2').answer(T, 'problem', 'p1', { hints: 2 })).mastery).toBeCloseTo(0.9 * (SHARES.question + SHARES.problem * 0.7) / all)
-    expect(c((s) => s.day(1).answer(T, 'question', 'c2').answer(T, 'trace', 't2').answer(T, 'problem', 'p1')).mastery).toBeCloseTo(0.9)
+    expect(c((s) => s.day(1).answer(T, 'question', 'c2')).shown).toBeCloseTo(0.9 * SHARES.question / all)
+    expect(c((s) => s.day(1).answer(T, 'question', 'c2').answer(T, 'problem', 'p1', { hints: 2 })).shown).toBeCloseTo(0.9 * (SHARES.question + SHARES.problem * 0.7) / all)
+    expect(c((s) => s.day(1).answer(T, 'question', 'c2').answer(T, 'trace', 't2').answer(T, 'problem', 'p1')).shown).toBeCloseTo(0.9)
   })
   it('gets the last tenth only by remembering', () => {
     const once = (s: Student) => s.day(9).answer(T, 'question', 'c2').answer(T, 'trace', 't2').answer(T, 'problem', 'p1')
@@ -32,7 +32,7 @@ describe('one concept, step by step', () => {
     // q2 uses 2d-jagged, and its main concept is another one.
     const used = c((s) => s.day(1).answer(T, 'question', 'q2'))
     const main = c((s) => s.day(1).answer(T, 'question', 'c2'))
-    expect(used.mastery).toBeLessThan(main.mastery / 2)
+    expect(used.shown).toBeLessThan(main.shown / 2)
     expect(used).toMatchObject({ confidence: 'limited', works: [] })
   })
   it('keeps performance and confidence apart', () => {

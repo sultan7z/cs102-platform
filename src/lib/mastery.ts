@@ -37,10 +37,21 @@ export const atLeast = (c: Confidence, min: Confidence) => CONFIDENCE.indexOf(c)
  * unclear      too little to say anything
  * weak         tried enough, and it goes badly
  * growing      on the way
+ * limited      everything that is there goes well, but it is too little to speak about the whole concept. This is about the app and not about the student
  * provisional  everything needed is shown, except that nobody knows yet whether it stays
  * mastered     also shown after a pause
  */
-export type Standing = 'new' | 'unclear' | 'weak' | 'growing' | 'provisional' | 'mastered'
+export type Standing = 'new' | 'unclear' | 'weak' | 'growing' | 'limited' | 'provisional' | 'mastered'
+
+/**
+ * Why there is too little evidence.
+ * activity  the topic has exercises that were not tried yet
+ * later     everything of the topic was tried, and a later topic has more
+ * content   the app has no more exercises
+ */
+export type Gap = 'activity' | 'later' | 'content'
+/** What would make the picture of a concept better. */
+export type Want = 'retry' | 'code' | 'harder' | 'more' | 'pause' | 'again'
 
 export interface KindEvidence {
   kind: ExerciseKind
@@ -58,12 +69,18 @@ export interface KindEvidence {
 export interface ConceptState {
   concept: Concept
   kinds: KindEvidence[]
-  /** What was shown so far, from 0 to 1. Missing evidence keeps it low without being a mistake. */
-  mastery: number
+  /** What was shown so far out of what its topic offers, from 0 to 1. Missing evidence keeps it low without being a mistake. */
+  shown: number
+  /** The same number, once there are enough different exercises to speak about the concept. One exercise never says that. */
+  mastery?: number
   /** How well it goes on what was tried. Undefined when nothing was tried. */
   performance?: number
   confidence: Confidence
+  /** Only when there is too little evidence. */
+  gap?: Gap
   standing: Standing
+  /** Empty when nothing is left to do now. */
+  wants: Want[]
   /** Answers after a pause of KEPT_DAYS or more, how good they were, and on how many days. */
   kept: { tried: number; quality?: number; days: number }
   /** `known` leaves out old solutions of which nobody knows how much help they had. */
@@ -96,56 +113,64 @@ function keptAnswers(works: Work[]) {
 
 export function readConcept(concept: Concept, works: Works): ConceptState {
   const { main, also } = exercisesOf(concept.id)
+  // What is asked for comes only from the topic of the concept. Exercises of other topics make the picture better and are never demanded.
+  const home = main.filter((e) => e.topic === concept.topic)
   const tried = (list: Exercise[]) => list.flatMap((e) => { const w = works.get(e.key); return w?.seen.length ? [w] : [] })
   const mine = tried(main)
   const used = tried(also)
   const kinds = KINDS.map((kind): KindEvidence => {
-    const home = main.filter((e) => e.kind === kind && e.topic === concept.topic).length
+    const there = home.filter((e) => e.kind === kind).length
     const own = mine.filter((w) => w.exercise.kind === kind)
     const others = used.filter((w) => w.exercise.kind === kind)
-    const need = Math.min(ENOUGH[kind], home) || 1
+    const need = Math.min(ENOUGH[kind], there) || 1
     const weighted = [...own.map((w) => [weightOf(w.exercise), w.strength]), ...others.map((w) => [weightOf(w.exercise) * USED, w.strength])]
     const total = weighted.reduce((n, [w]) => n + w, 0)
     return {
       kind, tried: own.length, right: own.filter((w) => last(w)!.ok).length,
       quality: total ? weighted.reduce((n, [w, s]) => n + w * s, 0) / total : undefined,
       enough: share(own.length + Math.min(others.length * USED, need / 2), need),
-      offered: home > 0,
+      offered: there > 0,
     }
   })
   // A kind that the topic does not have can't be asked for. Its share goes to the others.
   const counted = kinds.filter((k) => k.offered || k.tried > 0)
   const offered = counted.reduce((n, k) => n + SHARES[k.kind], 0)
-  const shown = counted.reduce((n, k) => n + SHARES[k.kind] * (k.quality ?? 0) * k.enough, 0)
+  const points = counted.reduce((n, k) => n + SHARES[k.kind] * (k.quality ?? 0) * k.enough, 0)
   const { newest: pauses, days: checked } = keptAnswers(mine)
   const keptQuality = pauses.length ? pauses.reduce((n, o) => n + o.credit, 0) / pauses.length : undefined
-  const mastery = share(shown, offered) * (1 - SHARES.kept) + (keptQuality ?? 0) * share(pauses.length, Math.min(ENOUGH_KEPT, main.length)) * SHARES.kept
+  const shown = share(points, offered) * (1 - SHARES.kept) + (keptQuality ?? 0) * share(pauses.length, Math.min(ENOUGH_KEPT, home.length)) * SHARES.kept
   const rated = kinds.filter((k) => k.quality !== undefined)
   const performance = rated.length ? rated.reduce((n, k) => n + SHARES[k.kind] * k.quality! * k.enough, 0) / rated.reduce((n, k) => n + SHARES[k.kind] * k.enough, 0) : undefined
 
   const programs = mine.filter((w) => w.exercise.kind === 'problem')
-  const code = { offered: main.filter((e) => e.kind === 'problem' && e.topic === concept.topic).length, tried: programs.length, known: programs.filter((w) => !helpUnknown(w)).length, alone: programs.filter(alone).length }
+  const code = { offered: home.filter((e) => e.kind === 'problem').length, tried: programs.length, known: programs.filter((w) => !helpUnknown(w)).length, alone: programs.filter(alone).length }
   const days = new Set(mine.flatMap((w) => w.seen.map((o) => o.day)))
-  const points = mine.length + Math.min(used.length * USED, 1)
+  const different = mine.length + Math.min(used.length * USED, 1)
   const confidence: Confidence = !mine.length && !used.length ? 'none'
-    : points < 3 || (kinds.filter((k) => k.tried).length < 2 && counted.length > 1) ? 'limited'
-      : (points >= 5 || mine.length === main.length) && days.size >= 2 && pauses.length > 0 && (!code.offered || code.tried > 0) ? 'strong' : 'developing'
+    : different < 3 || (kinds.filter((k) => k.tried).length < 2 && counted.length > 1) ? 'limited'
+      : (different >= 5 || (main.length >= 3 && mine.length === main.length)) && days.size >= 2 && pauses.length > 0 && (!code.offered || code.tried > 0) ? 'strong' : 'developing'
 
-  const everything = main.every((e) => works.get(e.key)?.seen.length)
-  const sure = atLeast(confidence, 'developing') || everything
+  const untried = (e: Exercise) => !works.get(e.key)?.seen.length
+  const sure = atLeast(confidence, 'developing')
+  const gap: Gap | undefined = sure ? undefined : home.some(untried) ? 'activity' : main.some(untried) ? 'later' : 'content'
   const codeShown = !code.offered || code.alone / Math.max(Math.min(ENOUGH.problem, code.offered), code.known) >= ALONE
-  const harder = main.some((e) => e.level && e.level !== 'easy')
+  const harder = home.some((e) => e.level && e.level !== 'easy')
   const beyondEasy = !harder || mine.some((w) => w.exercise.level !== undefined && w.exercise.level !== 'easy' && last(w)!.ok)
   const forgotten = keptQuality !== undefined && keptQuality < WEAK
-  const full = mastery >= MASTERED && sure && codeShown && beyondEasy && !forgotten
+  const good = shown >= MASTERED && codeShown && beyondEasy && !forgotten
   const standing: Standing = confidence === 'none' ? 'new'
-    : full ? (keptQuality === undefined ? 'provisional' : 'mastered')
-      : mine.length < 2 && !everything ? 'unclear'
-        : performance! < WEAK ? 'weak' : sure || mine.length >= 2 ? 'growing' : 'unclear'
+    : good && sure ? (keptQuality === undefined ? 'provisional' : 'mastered')
+      : good && gap !== 'activity' && mine.length ? 'limited'
+        : mine.length < 2 ? 'unclear' : performance! < WEAK ? 'weak' : 'growing'
+  const wrong = mine.filter((w) => !last(w)!.ok)
+  const wants: Want[] = [
+    ...(wrong.length ? ['retry' as const] : []), ...(codeShown ? [] : ['code' as const]), ...(beyondEasy ? [] : ['harder' as const]),
+    ...(home.some(untried) && !(good && sure) ? ['more' as const] : []), ...(forgotten || standing === 'provisional' ? ['pause' as const] : []),
+  ]
   return {
-    concept, kinds, mastery, performance, confidence, standing, code, works: mine,
+    concept, kinds, shown, mastery: sure ? shown : undefined, performance, confidence, gap, standing, code, works: mine, wrong,
+    wants: wants.length || good ? wants : ['again'],
     kept: { tried: pauses.length, quality: keptQuality, days: checked },
-    wrong: mine.filter((w) => !last(w)!.ok),
     lastDay: days.size ? Math.max(...days) : undefined,
   }
 }
@@ -166,13 +191,15 @@ export interface TopicState {
   assisted?: number
   /** E. Answers after a pause. */
   kept: { tried: number; quality?: number }
-  /** F. */
+  /** F. The average of what was shown of the main concepts. */
   mastery: number
   performance?: number
   confidence: Confidence
   standing: Standing
   conditions: Condition[]
   concepts: ConceptState[]
+  /** Main concepts where everything of the topic was tried and that is still too little to be sure. */
+  thin: string[]
 }
 
 const mean = (all: number[]) => (all.length ? all.reduce((a, b) => a + b, 0) / all.length : undefined)
@@ -192,12 +219,12 @@ export function readTopic(topic: Topic, attempts: Attempt[], works: Works, state
   const independent = known ? own1 / Math.max(Math.min(ENOUGH_ALONE, offered), known) : undefined
   const { newest: pauses } = keptAnswers(tried)
   const kept = { tried: pauses.length, quality: mean(pauses.map((o) => o.credit)) }
-  const mastery = mean(core.map((c) => c.mastery)) ?? 0
+  const mastery = mean(core.map((c) => c.shown)) ?? 0
   const before = [...new Set(concepts.flatMap((c) => c.concept.needs))].filter((id) => conceptById.get(id)!.topic !== topic.id)
   const weakBefore = before.filter((id) => states.get(id)!.standing === 'weak')
-  const unsure = core.filter((c) => !atLeast(c.confidence, 'developing') && !exercisesOf(c.concept.id).main.every((e) => works.get(e.key)?.seen.length))
+  const unsure = core.filter((c) => c.gap === 'activity')
   const conditions: Condition[] = [
-    { id: 'shown', met: mastery >= MASTERED, value: mastery, concepts: core.filter((c) => c.mastery < MASTERED).map((c) => c.concept.id) },
+    { id: 'shown', met: mastery >= MASTERED, value: mastery, concepts: core.filter((c) => c.shown < MASTERED).map((c) => c.concept.id) },
     { id: 'alone', met: !offered || (independent ?? 0) >= ALONE, value: independent ?? 0, concepts: [] },
     { id: 'evidence', met: !unsure.length, concepts: unsure.map((c) => c.concept.id) },
     { id: 'needs', met: !weakBefore.length, concepts: weakBefore },
@@ -216,7 +243,7 @@ export function readTopic(topic: Topic, attempts: Attempt[], works: Works, state
     topic, completion: topicProgress(topic, attempts).completion, accuracy: tried.length ? tried.filter((w) => last(w)!.ok).length / tried.length : undefined,
     independent, code: { offered, tried: problems.length, alone: own1, helped, unknown },
     assisted: mean(done.filter((w) => !alone(w)).map((w) => w.seen.findLast((o) => o.ok)!.credit)),
-    kept, mastery, performance, confidence, standing, conditions, concepts,
+    kept, mastery, performance, confidence, standing, conditions, concepts, thin: core.filter((c) => c.gap === 'later' || c.gap === 'content').map((c) => c.concept.id),
   }
 }
 

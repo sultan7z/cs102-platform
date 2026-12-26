@@ -141,7 +141,7 @@ describe('advice', () => {
     expect(learn(input(s), NOW).advice.map((r) => r.item && `${r.topic}/${r.item}`)).not.toContain(`${first.topic}/${first.item}`)
   })
   it('asks for a weak prerequisite before the topic that needs it', () => {
-    const s = new Student().day(6).lesson('cs101-review').do('cs101-review', ['question', 'trace', 'bug'], { correct: false }).day(5).lesson('arrays-2d').day(1).answer('arrays-2d', 'question', 'q1')
+    const s = new Student().day(6).lesson('cs101-review').do('cs101-review', ['question', 'trace', 'bug', 'problem'], { correct: false }).day(5).lesson('arrays-2d').day(1).answer('arrays-2d', 'question', 'q1')
     const l = learn(input(s), NOW)
     expect(l.advice.find((r) => r.why.id === 'prerequisite')).toMatchObject({ topic: 'cs101-review', why: { for: 'arrays-2d' } })
   })
@@ -209,6 +209,24 @@ describe('readiness', () => {
     const r = ready(learn(input(s), NOW), [exam(1)])
     expect(r.band).toBe('building')
     expect(r.limits).toContain('code')
+  })
+  it.each(assessments.map((a) => [a.id, a] as const))('%s can be reached with the exercises that exist', (_, a) => {
+    const s = new Student()
+    for (const d of [9, 4]) { s.day(d); for (const t of a.covers) s.lesson(t).do(t, ['question', 'trace', 'bug', 'problem']) }
+    expect(readiness(a, a, learn(input(s), NOW), [], NOW)).toMatchObject({ band: 'ready', confidence: expect.stringMatching(/developing|strong/) })
+  })
+  it('does not turn solutions that were open into prepared code, also not in exams', () => {
+    const s = new Student().day(3)
+    for (const t of quiz.covers) s.lesson(t).do(t, ['question', 'trace', 'bug']).do(t, ['problem'], () => ({ exam: 'x', shown: s.attempts.at(-1)!.at }))
+    const r = ready(learn(input(s), NOW), [exam(1)])
+    expect(r.parts.find((p) => p.id === 'alone')).toMatchObject({ value: 0 })
+    expect(r.parts.find((p) => p.id === 'exams')).toMatchObject({ value: 1 })
+    expect(r).toMatchObject({ band: 'building', limits: expect.arrayContaining(['code']) })
+  })
+  it('says that code without help is not measured when old answers do not know it', () => {
+    const s = new Student().day(9)
+    for (const t of quiz.covers) s.do(t, ['problem'], { old: true })
+    expect(ready(learn(input(s), NOW)).parts.find((p) => p.id === 'alone')!.value).toBeUndefined()
   })
   it('leaves out code when an assessment has none', () => {
     const r = readiness(quiz, { ...quiz, mix: { ...quiz.mix, problems: 0 } }, of('B'), [], NOW)

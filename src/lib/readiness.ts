@@ -45,7 +45,7 @@ export function readiness(assessment: Pick<Assessment, 'id'>, choice: ExamChoice
   const known = topics.filter((t) => t.standing !== 'new')
   const parts: ReadinessPart[] = [
     { id: 'mastery', value: mean(topics.map((t) => t.mastery)) },
-    ...(code ? [{ id: 'alone' as const, value: mean(topics.map((t) => t.independent ?? 0)) }] : []),
+    ...(code ? [{ id: 'alone' as const, value: topics.some((t) => t.independent !== undefined) ? mean(topics.map((t) => t.independent ?? 0)) : undefined }] : []),
     { id: 'coverage', value: mean(topics.map((t) => t.completion)) },
     { id: 'kept', value: known.some((t) => t.kept.tried) ? mean(topics.map((t) => t.kept.quality ?? 0)) : undefined },
     { id: 'exams', value: taken.length ? mean(taken.map((s) => s.score / s.points)) : undefined },

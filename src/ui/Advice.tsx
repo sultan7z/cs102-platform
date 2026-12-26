@@ -32,6 +32,9 @@ export function reasonOf(t: T, r: Recommendation): string {
     case 'first': return t('A good place to begin. Everything after it builds on this topic, and you can still open any other topic.')
     case 'start': return t("You haven't read this lesson yet, and it comes next in the course.")
     case 'continue': return t('You are working on {topic}. This kind of exercise has {done} of {total} done, the least of all.', { topic, done: w.done, total: w.total })
+    case 'condition': return w.need === 'evidence' ? t('Everything else in {topic} is tried, but there are too few answers about this concept. One more helps.', { topic })
+      : w.need === 'alone' ? t('Everything in {topic} is tried, but too little code was solved without help. Solve one again from an empty file.', { topic })
+        : t('Everything in {topic} is tried and {n}% of it is shown. This concept has the most room left.', { topic, n: percent(w.value) })
     case 'mixed': return t('{days} left. A timed exam with mixed topics shows what a single topic can not show.', { days: t.count(w.days, 'day') })
     case 'deepen': return t('Nothing is urgent. {concept} has the most room left, so practise it once more.', { concept })
   }

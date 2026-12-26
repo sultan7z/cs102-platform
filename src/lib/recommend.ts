@@ -1,6 +1,6 @@
 import { conceptById, exercises, exercisesOf, type Exercise, type ExerciseKind } from './concepts.ts'
 import { last, KEPT_DAYS, type Works } from './evidence.ts'
-import { atLeast, WEAK, type ConceptState, type Mastery, type TopicState } from './mastery.ts'
+import { atLeast, WEAK, type ConceptState, type Condition, type Mastery, type TopicState } from './mastery.ts'
 import { riyadhDay } from './progress.ts'
 import { pickFor, type Queue } from './review.ts'
 import { MINUTES } from './stats.ts'
@@ -21,6 +21,7 @@ export type Why =
   | { id: 'start' }
   | { id: 'first' }
   | { id: 'continue'; done: number; total: number }
+  | { id: 'condition'; need: 'shown' | 'alone' | 'evidence'; value: number }
   | { id: 'mixed'; days: number }
   | { id: 'deepen' }
 
@@ -39,7 +40,11 @@ export interface Recommendation {
 }
 
 export const minutesFor = (e: Pick<Exercise, 'kind' | 'level'>) => (e.kind === 'problem' ? MINUTES.problem[e.level ?? 'medium'] : MINUTES[e.kind])
-export const linkTo = (topic: string, kind: Kind | 'section', item?: string) => (kind === 'section' ? `#/t/${topic}/lesson/${item}` : kind === 'lesson' || kind === 'question' ? `#/t/${topic}/${kind}` : `#/t/${topic}/${kind}/${item}`)
+/** Exactly this exercise, also a question of a lesson or a guide. `exerciseAt` in routes.ts reads it back. */
+export const linkTo = (topic: string, kind: Kind | 'section', item?: string) => (kind === 'section' ? `#/t/${topic}/lesson/${item}` : kind === 'lesson' ? `#/t/${topic}/lesson` : `#/t/${topic}/${kind}/${item}`)
+
+/** Where a student works on this now. Code that was solved before starts from an empty file, because the same code again shows nothing. */
+export const practiceLink = (e: Exercise, works: Works) => (e.kind === 'problem' && works.get(e.key)?.events.some((x) => x.correct && x.exam === undefined) ? `#/review/${e.topic}/problem/${e.id}` : linkTo(e.topic, e.kind, e.id))
 
 export interface Situation {
   mastery: Mastery
@@ -87,6 +92,46 @@ const PRACTICE: ExerciseKind[] = ['trace', 'bug', 'question', 'problem']
 /** The kind that says most about a concept comes first: what was tried least, starting with the ones that ask for less. */
 const kindsFor = (s: ConceptState) => [...PRACTICE].sort((a, b) => s.kinds.find((k) => k.kind === a)!.enough - s.kinds.find((k) => k.kind === b)!.enough || PRACTICE.indexOf(a) - PRACTICE.indexOf(b))
 
+/** What helps with one open condition of a topic: an exercise, a part of a lesson, or waiting until a day. */
+export type Step = { topic: string; concept?: string } & ({ kind: ExerciseKind | 'section'; item: string; link: string } | { kind: 'wait'; day: number })
+
+export function stepFor(t: TopicState, c: Condition, s: Pick<Situation, 'mastery' | 'works' | 'visited'>, now: number, taken: Set<string> = new Set()): Step | undefined {
+  const today = riyadhDay(now)
+  const place = { works: s.works, visited: s.visited, now }
+  const open = (e: Exercise): Step => ({ topic: e.topic, concept: e.main[0], kind: e.kind, item: e.id, link: practiceLink(e, s.works) })
+  const about = (state: ConceptState | undefined, kinds = state && kindsFor(state)): Step | undefined => {
+    const e = state && nextFor(state.concept.id, place, kinds!, taken)
+    return e && { ...open(e), concept: state.concept.id }
+  }
+  const read = (state?: ConceptState): Step | undefined => (state?.concept.section ? { topic: state.concept.topic, concept: state.concept.id, kind: 'section', item: String(state.concept.section), link: linkTo(state.concept.topic, 'section', String(state.concept.section)) } : undefined)
+  const first = <A>(all: ConceptState[], get: (x: ConceptState) => A | undefined) => { for (const x of all) { const found = get(x); if (found) return found } return undefined }
+  const own = [...exercises.values()].filter((e) => e.topic === t.topic.id)
+  /** The first day on which one of these was not touched for long enough. */
+  const later = (list: Exercise[]): Step | undefined => {
+    const days = list.flatMap((e) => { const w = s.works.get(e.key); return w?.events.length ? [w.events.at(-1)!.day + KEPT_DAYS] : [] })
+    return days.length ? { topic: t.topic.id, kind: 'wait', day: Math.max(today + 1, Math.min(...days)) } : undefined
+  }
+  const named = c.concepts.map((id) => s.mastery.concepts.get(id)!)
+  switch (c.id) {
+    case 'alone': {
+      const problems = own.filter((e) => e.kind === 'problem')
+      return first([...t.concepts].filter((x) => x.code.offered).sort((a, b) => a.code.alone - b.code.alone), (x) => about(x, ['problem'])) ?? later(problems)
+    }
+    case 'evidence': return first(named, (x) => {
+      const e = exercisesOf(x.concept.id).main.find((m) => m.topic === t.topic.id && !s.works.get(m.key)?.seen.length && !taken.has(m.key))
+      return e && { ...open(e), concept: x.concept.id }
+    })
+    case 'kept': {
+      const old = own.filter((e) => { const w = s.works.get(e.key); return w && last(w)?.ok && today - w.events.at(-1)!.day >= KEPT_DAYS }).sort((a, b) => Number(a.kind === 'problem') - Number(b.kind === 'problem') || s.works.get(a.key)!.events.at(-1)!.at - s.works.get(b.key)!.events.at(-1)!.at)
+      return old[0] ? open(old[0]) : later(own) ?? (own[0] && open(own[0]))
+    }
+    default: {
+      const weakest = [...named].sort((a, b) => a.shown - b.shown)
+      return first(weakest, about) ?? first(weakest, read)
+    }
+  }
+}
+
 const settled = (t: TopicState) => t.standing === 'provisional' || t.standing === 'mastered'
 
 export function recommend(s: Situation): Recommendation[] {
@@ -100,7 +145,7 @@ export function recommend(s: Situation): Recommendation[] {
     const e = nextFor(concept.id, s, kinds, taken)
     if (e) {
       taken.add(e.key)
-      add({ why, topic: e.topic, concept: concept.id, kind: e.kind, item: e.id, level: e.level, minutes: minutesFor(e), rank })
+      add({ why, topic: e.topic, concept: concept.id, kind: e.kind, item: e.id, level: e.level, minutes: minutesFor(e), link: practiceLink(e, works), rank })
     } else if (concept.section) add({ why, topic: concept.topic, concept: concept.id, kind: 'section', item: String(concept.section), minutes: MINUTES.section + 1, rank: rank - 5 })
   }
   const topics = plan.map((id) => mastery.topics.get(id)!).filter(Boolean)
@@ -167,6 +212,17 @@ export function recommend(s: Situation): Recommendation[] {
         const e = next.next!
         taken.add(e.key)
         add({ why: { id: 'continue', done: next.done, total: next.total }, topic: id, concept: e.main[0], kind: e.kind, item: e.id, level: e.level, minutes: minutesFor(e), rank: 62 })
+      } else {
+        // Everything was tried and something is still open. Then the open condition itself says what helps.
+        for (const c of here.conditions) {
+          if (c.met || c.id === 'needs' || c.id === 'kept') continue
+          const step = stepFor(here, c, s, now, taken)
+          if (!step || step.kind === 'wait') continue
+          const e = step.kind === 'section' ? undefined : exercises.get(`${step.topic}/${step.item}`)!
+          if (e) taken.add(e.key)
+          add({ why: { id: 'condition', need: c.id, value: c.value ?? 0 }, topic: step.topic, concept: step.concept, kind: step.kind, item: step.item, level: e?.level, minutes: e ? minutesFor(e) : MINUTES.section + 1, link: step.link, rank: 61 })
+          break
+        }
       }
     }
   }
@@ -180,7 +236,7 @@ export function recommend(s: Situation): Recommendation[] {
 
   // Nothing urgent is left. Harder exercises of the weakest part keep things moving.
   if (!all.length) {
-    const c = topics.flatMap(states).filter((x) => nextFor(x.concept.id, s, PRACTICE)).sort((a, b) => a.mastery - b.mastery)[0]
+    const c = topics.flatMap(states).filter((x) => nextFor(x.concept.id, s, PRACTICE)).sort((a, b) => a.shown - b.shown)[0]
     if (c) practise(c, { id: 'deepen' }, 10, kindsFor(c))
   }
 

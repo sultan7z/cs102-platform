@@ -6,11 +6,12 @@ import { go } from '../lib/router.ts'
 import { conceptById } from '../lib/concepts.ts'
 import { topicInfo } from '../lib/content.ts'
 import { Icon } from '../ui/Icon.tsx'
-import { ConceptList, percent, StandingMark } from '../ui/Standing.tsx'
+import { ConceptList, percent, StandingMark, TopicStanding } from '../ui/Standing.tsx'
 
 export const LEGEND: [Standing, string][] = [
   ['weak', 'You tried at least two exercises, and less than 60% of the work was right and your own.'],
   ['growing', 'It goes well so far, but something is still missing. Open a concept to see what.'],
+  ['limited', 'Everything the app has about it here is right, but fewer than three different exercises are too little to be sure. That is a limit of the app, not of you.'],
   ['provisional', 'Everything is shown except that it stays. A question after a pause decides that.'],
   ['mastered', 'At least 80%, with code of your own where there is code, and still right after a pause.'],
 ]
@@ -27,8 +28,8 @@ function Meaning() {
       </details>
       <details>
         <summary>{t('How mastery is calculated')}</summary>
-        <p>{t('Every concept gets points for what you showed: questions 15%, tracing 20%, finding bugs 15%, your own code 40%, and answers after a pause 10%. If a topic has no exercise of a kind, the others share its part. The mastery of a topic is the average of its main concepts.')}</p>
-        <p>{t('Harder exercises count more. A problem counts fully when you solve it alone, 70% with one or two hints, 50% with all hints, and 20% after the solution. Failed test runs on the way cost nothing. A later solution without help replaces the older one step by step.')}</p>
+        <p>{t('Every concept gets points for what you showed: questions 15%, tracing 20%, finding bugs 15%, your own code 40%, and answers after a pause 10%. If a topic has no exercise of a kind, the others share its part. The mastery of a topic is the average of what you showed of its main concepts. Only exercises of the topic itself are needed, and those of later topics can add to it.')}</p>
+        <p>{t('Harder exercises count more. A problem counts fully when you solve it alone, 70% with one or two hints, 50% with all hints, and 20% right after the solution. This is the same in an exam: your points stay, but a solution you had just read is not your own yet. After 3 days it counts fully again. Failed test runs on the way cost nothing. A later solution without help replaces the older one step by step.')}</p>
         <p>{t('Repeating the same exercise on one day changes nothing. Missing work keeps the number low, but it is not a mistake.')}</p>
       </details>
       <details>
@@ -38,6 +39,7 @@ function Meaning() {
       <details>
         <summary>{t('How sure the app is')}</summary>
         <p>{t('One right answer proves little. Little evidence means fewer than three exercises or only one kind. Strong evidence needs five or more, on different days, with code and with an answer after a pause.')}</p>
+        <p>{t('Repeating one exercise shows that you remember it, not that you know the whole concept. Under three different exercises the app gives no number for a concept.')}</p>
       </details>
       <p className="fine">{t('These rules were chosen for this app. They are not a scientific measurement and not an expected grade.')}</p>
     </section>
@@ -65,7 +67,7 @@ export function SkillsPage({ open }: { open?: string }) {
               <summary>
                 <b lang="en" dir="ltr">{topicInfo(s.topic.id).title}</b>
                 <span className="skill-numbers">{t('Mastery {n}', { n: percent(s.mastery) })}<small>{t('Finished {n}', { n: percent(s.completion) })}</small></span>
-                <StandingMark standing={s.standing} />
+                <TopicStanding state={s} />
                 <Icon name="down" />
               </summary>
               <ConceptList states={s.concepts} learned={learned} open={known} onOpen={show} />
