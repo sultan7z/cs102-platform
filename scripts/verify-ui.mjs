@@ -1,7 +1,7 @@
 /**
  * Opens the built app in Chromium and checks every screen: 8 sizes, both languages, both themes, empty and with progress.
- * Then it uses the app: keyboard, exam after a reload, backups and recovery copies, themes, offline, failures of Java, and real Java in the code workspace.
- * Needs Playwright (npm root -g). ONLY=<text> runs only the uses with this text in their name. JAVA=0 skips the part that downloads CheerpJ. SHOTS=<dir> saves pictures.
+ * Then it uses the app: keyboard, exam after a reload, study sessions, the update from the data of Phase 1.1, two tabs, backups and recovery copies, themes, offline, failures of Java, and real Java in the code workspace.
+ * Needs Playwright (npm root -g). ONLY=<text> runs only the uses with this text in their name. PART=1/3 runs the first third, so that parts can run at the same time. JAVA=0 skips the part that downloads CheerpJ. SHOTS=<dir> saves pictures.
  */
 import { createServer } from 'node:http'
 import { deepStrictEqual } from 'node:assert'
@@ -69,7 +69,7 @@ const database = (page) => page.evaluate(() => new Promise((resolve, reject) => 
   opening.onerror = () => reject(opening.error)
   opening.onsuccess = () => {
     const tx = opening.result.transaction(['attempts', 'drafts', 'exams', 'settings'])
-    const get = { attempts: tx.objectStore('attempts').getAll(), drafts: tx.objectStore('drafts').getAll(), exams: tx.objectStore('exams').getAll(), settings: tx.objectStore('settings').get('main') }
+    const get = { attempts: tx.objectStore('attempts').getAll(), drafts: tx.objectStore('drafts').getAll(), exams: tx.objectStore('exams').getAll(), settings: tx.objectStore('settings').get('main'), learning: tx.objectStore('settings').get('learning') }
     tx.oncomplete = () => { opening.result.close(); resolve(Object.fromEntries(Object.entries(get).map(([name, request]) => [name, request.result]))) }
   }
 }))
@@ -106,7 +106,7 @@ const visit = async (page, route) => { await page.evaluate((r) => { location.has
 const SIZES = [[375, 812], [390, 844], [430, 932], [768, 1024], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]]
 const SCREENS = {
   today: '', path: 'topics', topic: 't/polymorphism', lesson: 't/arrays-2d/lesson/2', quiz: 't/arrays-2d/question', trace: 't/inheritance-1/trace/t1', bug: 't/class-design-1/bug/b1',
-  workspace: 't/arrays-2d/problem/p1', guide: 't/collections/guide', mistakes: 'review', review: 'review/today', exams: 'exam', report: 'exam/quiz-1-1798268400000', project: 'project', diagrams: 'diagrams', settings: 'settings',
+  workspace: 't/arrays-2d/problem/p1', guide: 't/collections/guide', mistakes: 'review', review: 'review/today', exams: 'exam', report: 'exam/quiz-1-1798268400000', skills: 'skills', concept: 'skills/int-division', study: 'study', project: 'project', diagrams: 'diagrams', settings: 'settings',
 }
 
 /** Things a person would notice: sideways scrolling, text cut off by its button, controls without a name or too small to touch. */
@@ -129,6 +129,35 @@ const inspect = () => {
   return problems
 }
 
+/** Puts data in the database as an older version left it. Then the page loads again. */
+async function older(page, change = () => {}) {
+  const data = structuredClone(saved)
+  change(data)
+  await page.evaluate((d) => new Promise((resolve, reject) => {
+    const opening = indexedDB.open('cs102')
+    opening.onsuccess = () => {
+      const tx = opening.result.transaction(['attempts', 'drafts', 'exams', 'settings'], 'readwrite')
+      for (const name of ['attempts', 'drafts', 'exams', 'settings']) tx.objectStore(name).clear()
+      for (const a of d.attempts) tx.objectStore('attempts').put(a)
+      for (const x of d.drafts) tx.objectStore('drafts').put(x)
+      for (const e of d.exams) tx.objectStore('exams').put(e)
+      tx.objectStore('settings').put(d.settings, 'main')
+      tx.oncomplete = () => { opening.result.close(); resolve() }
+      tx.onerror = () => reject(tx.error)
+    }
+  }), data)
+  await page.reload()
+  await page.waitForSelector('main h1')
+  return data
+}
+const place = async (page) => (await page.locator('.session-bar p span').innerText()).trim()
+const startSession = async (page, minutes) => {
+  await visit(page, 'study')
+  if (minutes) await page.click(`.chips button:has-text("${minutes}")`)
+  await page.click('.plan + button')
+  await page.waitForSelector('.session-bar')
+}
+
 async function layout([width, height], lang, theme, full) {
   const name = `${width}x${height} ${lang} ${theme} ${full ? 'with progress' : 'empty'}`
   const { page, context, errors } = await open({ width, height, lang, theme, full })
@@ -139,6 +168,17 @@ async function layout([width, height], lang, theme, full) {
     if (await page.evaluate(() => document.documentElement.dir) !== (lang === 'ar' ? 'rtl' : 'ltr')) found.push(`${screen}: wrong direction`)
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${width}-${lang}-${theme}-${full ? 'full' : 'empty'}-${screen}.png`) })
   }
+  await startSession(page)
+  for (let i = 0; i < 5 && await page.locator('.session-bar').count(); i++) {
+    for (const p of await page.evaluate(inspect)) found.push(`session step ${i + 1}: ${p}`)
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${width}-${lang}-${theme}-${full ? 'full' : 'empty'}-session-${i + 1}.png`) })
+    await page.click('.session-bar button:first-of-type')
+    await page.waitForTimeout(60)
+  }
+  if (await page.locator('.session-bar').count()) await page.click('.session-bar button:last-of-type')
+  await page.waitForSelector('dl.numbers')
+  for (const p of await page.evaluate(inspect)) found.push(`session summary: ${p}`)
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${width}-${lang}-${theme}-${full ? 'full' : 'empty'}-summary.png`) })
   // CheerpJ is not wanted in this part. Its messages about aborted loading are not about the layout.
   found.push(...errors.filter((e) => !/cheerpj|leaningtech|ERR_|Failed to load resource/i.test(e)))
   check(name, !found.length, found.join('\n      '))
@@ -351,6 +391,184 @@ const uses = {
     expectEqual(now.exams[0].items.filter((i) => i.score === undefined).length, 0, 'without a grade after the second try')
     await context.close()
   },
+  async 'study session: pause, reload, go on, skip, end, and a summary of what really happened'() {
+    for (const [lang, width] of [['en', 1440], ['ar', 390]]) {
+      const { page, context, errors } = await open({ width, height: 844, lang })
+      await startSession(page, 15)
+      const total = +(await place(page)).match(/\d+$/)[0]
+      if (total < 3) throw new Error(`only ${total} steps`)
+      await page.click('.dock .primary')
+      if (!(await place(page)).startsWith('2')) throw new Error('the first step did not end')
+      await page.click('.session-bar a')
+      await page.waitForSelector('.call a.primary')
+      await page.reload()
+      await page.waitForSelector('.call a.primary')
+      await page.click('.call a.primary')
+      if (!(await place(page)).startsWith('2')) throw new Error(`it goes on at ${await place(page)}`)
+      await page.click('.session-bar button:first-of-type')
+      await page.click('.session-bar button:last-of-type')
+      await page.waitForSelector('dl.numbers')
+      const { attempts, learning } = await database(page)
+      expectEqual(attempts, [], 'nothing was answered')
+      expectEqual(learning.sessions.map((s) => [s.steps.map((x) => x.state).slice(0, 3), !!s.endedAt]), [[['done', 'skipped', undefined], true]], 'the session')
+      expectEqual((await page.locator('dl.numbers dd').allInnerTexts()).slice(0, 4).map((x) => x.trim()), ['0', '0', '0', '0'], 'the summary')
+      await picture(page, `session-summary-${lang}`)
+      if (errors.some((e) => !/cheerpj|leaningtech|ERR_|Failed to load/i.test(e))) throw new Error(errors.join())
+      await context.close()
+    }
+  },
+  async 'study session: an answer is saved with its session, and closing the page loses nothing'() {
+    const { page, context } = await open({ width: 390, height: 844 })
+    await startSession(page, 15)
+    for (let i = 0; i < 8 && !await page.locator('main .option').count(); i++) await page.click('.session-bar button:first-of-type')
+    const before = await place(page)
+    await page.click('main .option')
+    await page.waitForSelector('.option.right')
+    await page.waitForTimeout(100)
+    await page.reload()
+    await page.waitForSelector('.session-bar')
+    if (await place(page) === before) throw new Error('an answered step is asked again')
+    const { attempts, learning } = await database(page)
+    expectEqual(attempts.map((a) => [a.session === learning.sessions[0].id, typeof a.id, typeof a.seconds]), [[true, 'string', 'number']], 'the answer')
+    await context.close()
+  },
+  async 'advice: a reason, a link that works, and no to it brings something else'() {
+    for (const lang of ['en', 'ar']) {
+      const { page, context } = await open({ width: 390, height: 844, lang, full: true })
+      await visit(page, '')
+      const seen = new Set()
+      for (let i = 0; i < 3; i++) {
+        const text = await page.locator('.row.now .row-body h2').innerText()
+        if (seen.has(text)) throw new Error(`${text} comes again`)
+        seen.add(text)
+        if ((await page.locator('.row.now .row-body h2 + p').innerText()).length < 20) throw new Error('no reason')
+        await page.click('.advice-actions button')
+        await page.waitForTimeout(80)
+      }
+      await page.reload()
+      await page.waitForSelector('.advice-actions')
+      if (seen.has(await page.locator('.row.now .row-body h2').innerText())) throw new Error('the no is forgotten after a reload')
+      await page.click('.advice-actions .primary')
+      await page.waitForFunction(() => location.hash.length > 3)
+      await page.waitForSelector('main h1')
+      await context.close()
+    }
+  },
+  async 'mastery: a concept opens from the keyboard and says why it has this number'() {
+    const { page, context } = await open({ width: 1440, height: 900, full: true })
+    await visit(page, 'skills')
+    await page.locator('.skill-topic summary').first().focus()
+    await page.keyboard.press('Enter')
+    await page.locator('.skill-topic[open] .concepts button').first().focus()
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() => /^#\/skills\/./.test(location.hash))
+    await page.waitForSelector('.concepts .open button[aria-expanded=true]')
+    await context.close()
+  },
+  async 'own assessment: added, planned for, and removed again'() {
+    const { page, context } = await open({ width: 390, height: 844 })
+    await visit(page, 'exam')
+    await page.click('.own summary')
+    await page.fill('.own input[type=text]', 'Lab test')
+    await page.fill('.own input[type=date]', '2026-12-30')
+    await page.locator('.own input[type=checkbox]').first().check()
+    await page.click('.own button[type=submit]')
+    await page.waitForSelector('.row:has-text("Lab test")')
+    await visit(page, '')
+    if (!(await page.locator('main h1').innerText()).includes('Lab test')) throw new Error(await page.locator('main h1').innerText())
+    await visit(page, 'exam')
+    if (!await page.locator('button:has-text("Remove this assessment")').count()) await page.click('.row-link:has-text("Lab test")')
+    await page.click('button:has-text("Remove this assessment")')
+    await page.waitForFunction(() => !document.querySelector('main').textContent.includes('Lab test'))
+    expectEqual((await database(page)).settings.custom ?? [], [], 'the settings')
+    await context.close()
+  },
+  async 'update: data of Phase 1.1 keeps every answer, and the state before is a recovery copy'() {
+    const { page, context, errors } = await open({ width: 390, height: 844 })
+    const old = await older(page)
+    const now = await database(page)
+    expectEqual(sizes(now), [81, 11, 1], 'sizes')
+    const same = ({ at, kind, topic, item, correct, given }) => ({ at, kind, topic, item, correct, ...given !== undefined && { given } })
+    expectEqual(now.attempts.map(same), old.attempts.map(same), 'the answers')
+    expectEqual([now.drafts.map((d) => d.files), now.exams, now.settings], [[...old.drafts].sort((a, b) => (a.id < b.id ? -1 : 1)).map((d) => d.files), old.exams, old.settings], 'code, exams and settings')
+    await page.reload()
+    await page.waitForSelector('main h1')
+    expectEqual(await database(page), now, 'a second start changed something')
+    await visit(page, 'settings')
+    expectEqual(await page.locator('.copies li').count(), 1, 'recovery copies')
+    await picture(page, 'update-copy')
+    for (const route of ['', 'skills', 'study', 'review', 'exam', 'topics']) { await visit(page, route); if (await page.locator('main .raw').count()) throw new Error(`${route} failed`) }
+    if (errors.length) throw new Error(errors.join())
+    await context.close()
+  },
+  async 'update: when it can not be saved nothing changes, and the next start tries again'() {
+    const { page, context } = await open({ width: 390, height: 844 })
+    await older(page)
+    // Back to the old state, and this time the browser has no space for the copy.
+    await context.addInitScript(() => {
+      if (sessionStorage.space) return
+      const { put } = IDBObjectStore.prototype
+      IDBObjectStore.prototype.put = function (value, key) { if (key === 'recovery') throw new DOMException('full', 'QuotaExceededError'); return key === undefined ? put.call(this, value) : put.call(this, value, key) }
+    })
+    const old = await older(page)
+    const now = await database(page)
+    expectEqual([now.attempts.map(({ key: _, ...a }) => a), now.learning], [old.attempts, undefined], 'a failed update')
+    await visit(page, 'skills')
+    await page.waitForSelector('.skill-topic')
+    await page.evaluate(() => { sessionStorage.space = 1 })
+    await page.reload()
+    await page.waitForSelector('main h1')
+    if (!(await database(page)).learning) throw new Error('it did not try again')
+    await context.close()
+  },
+  async 'two tabs: an old tab can not write over restored progress, and answers of both are kept'() {
+    const { page, context } = await open({ width: 1440, height: 900 })
+    const other = await context.newPage()
+    // This tab never hears from the others, like a tab that slept. Only the check before it saves can protect the progress.
+    await other.addInitScript(() => { delete window.BroadcastChannel })
+    await other.clock.install({ time: NOW })
+    await other.goto(`${origin}#/t/arrays-2d/question`)
+    await other.waitForSelector('.option')
+    await visit(page, 't/arrays-2d/question')
+    await page.click('.option')
+    await other.waitForTimeout(600)
+    await other.click('.option')
+    await page.waitForTimeout(600)
+    expectEqual((await database(page)).attempts.length, 2, 'answers of two tabs')
+    await restore(page, 'en')
+    const restored = await database(page)
+    expectEqual(sizes(restored), [81, 11, 1], 'restored')
+    const reloaded = other.waitForEvent('load')
+    await other.click('.dock .primary')
+    await other.click('.option')
+    await reloaded
+    await other.waitForSelector('main h1')
+    expectEqual(await database(page), restored, 'the old tab changed the restored progress')
+    await visit(other, 'settings')
+    if (!(await other.textContent('main')).includes('81')) throw new Error('the old tab still shows the old progress')
+    await context.close()
+  },
+  async 'export and import: a used app comes back with everything'() {
+    const { page, context } = await open({ width: 1440, height: 900, full: true })
+    await startSession(page, 15)
+    for (let i = 0; i < 8 && !await page.locator('main .option').count(); i++) await page.click('.session-bar button:first-of-type')
+    if (await page.locator('main .option').count()) await page.click('main .option')
+    await page.click('.session-bar button:last-of-type')
+    await visit(page, 'settings')
+    const before = await database(page)
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Export progress")')])
+    const text = await readFile(await file.path(), 'utf8')
+    const { page: fresh, context: second } = await open({ width: 390, height: 844, lang: 'ar' })
+    await visit(fresh, 'settings')
+    await fresh.setInputFiles('input[type=file]', { name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(text) })
+    await fresh.click('.preview .primary')
+    await fresh.waitForSelector('main [role=status]')
+    const after = await database(fresh)
+    const plain = (all) => all.map(({ key: _, ...a }) => a)
+    expectEqual([plain(after.attempts), after.drafts, after.exams, after.learning.sessions], [plain(before.attempts), before.drafts, before.exams, before.learning.sessions], 'after the import')
+    await context.close()
+    await second.close()
+  },
   async 'works offline after the first visit'() {
     const { page, context } = await open({ width: 390, height: 844, worker: true, clock: false })
     await page.evaluate(() => navigator.serviceWorker.ready)
@@ -363,13 +581,16 @@ const uses = {
     await visit(page, 't/arrays-2d/problem/p1')
     await page.click('.actions .primary')
     await page.waitForSelector('.cm-content')
+    await visit(page, 'skills')
+    await page.waitForSelector('.skill-topic')
+    await startSession(page)
     await context.close()
   },
   async 'only the app itself is loaded before Java is needed'() {
     const { page, context } = await open({ width: 1440, height: 900, full: true })
     const others = new Set()
     page.on('request', (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.origin + '/' !== origin) others.add(u.origin) })
-    for (const route of ['', 'topics', 't/arrays-2d', 't/arrays-2d/lesson', 't/arrays-2d/question', 'review', 'exam', 'project', 'settings']) await visit(page, route)
+    for (const route of ['', 'topics', 't/arrays-2d', 't/arrays-2d/lesson', 't/arrays-2d/question', 'review', 'exam', 'skills', 'study', 'project', 'settings']) await visit(page, route)
     if (others.size) throw new Error([...others].join())
     await context.close()
   },
@@ -437,11 +658,12 @@ if (process.env.JAVA !== '0') {
 }
 
 const { ONLY } = process.env
+const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number)
 const jobs = [
   ...ONLY ? [] : SIZES.flatMap((size) => [() => layout(size, 'en', 'dark', false), () => layout(size, 'ar', 'light', true), () => layout(size, 'en', 'light', true), () => layout(size, 'ar', 'dark', false), () => layout(size, 'ar', 'dark', true), () => layout(size, 'en', 'light', false)]),
   ...Object.entries(uses).filter(([name]) => !ONLY || name.includes(ONLY)).map(([name, run]) => () => run().then(() => check(name, true), (e) => check(name, false, String(e.message).split('\n').slice(0, 3).join(' ')))),
-].reverse()
-await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.pop()() }))
+].filter((_, i) => i % parts === part - 1).reverse()
+await Promise.all(Array.from({ length: parts > 1 ? 2 : 4 }, async () => { while (jobs.length) await jobs.pop()() }))
 await browser.close()
 server.close()
 const failed = results.filter((ok) => !ok).length

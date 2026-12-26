@@ -15,7 +15,7 @@ Order, weeks and weights come from the syllabus (`content/course.ts`). Which top
 | 9 | Generics | 8 | 12-13 | 10 | 5 | 4 | 8 |
 | 10 | Exceptions, files and lambdas | 5, 8 | Not in the weekly schedule | 10 | 5 | 5 | 9 |
 
-Questions include the three checkpoints of each lesson. Learning goals of each topic: `content/guide-to-topics.ts`.
+Questions include the three checkpoints of each lesson. Learning goals of each topic: `content/guide-to-topics.ts`. Concepts and concepts with few exercises: [concept-taxonomy.md](concept-taxonomy.md).
 
 ## Quiz 1 gaps
 

@@ -1,67 +1,55 @@
 # Model
 
-Simple on purpose: a student can check it with a calculator. The constants are starting values to tune with real use.
+The app calculates this in `src/lib`. The rules, with reasons and limits, are in `docs/mastery-engine.md`. Use the same rules when you calculate by hand, so that your numbers and those of the app agree. The constants are design decisions.
 
-## Score of one attempt
+## Credit of a right answer
 
-| Attempt | Score |
+| Answer | Credit |
 |---|---|
-| Right, no help | 1.0 |
-| Right after 1 or 2 hints | 0.7 |
-| Right after 3 hints | 0.5 |
-| Right after the solution was opened | 0.2 |
+| No help | 1.0 |
+| Help not recorded (old answers) | 0.8 |
+| First hints | 0.7 |
+| Third hint or more | 0.5 |
+| Solution opened on that day | 0.2 |
+| Right within 3 days after a miss or after reading the solution | at most 0.7 |
 | Wrong | 0 |
 
-If hints are not recorded, use 1.0 for right answers and write "without hint data".
+One observation for each exercise and day. For code, failed runs before a success on the same day do not count. Failures of Java never count.
 
-## Item, topic, readiness
+## Strength, mastery, confidence
 
-- **Item strength** = average of the last three attempts, weighted 3 for the newest, 2 and 1. With fewer attempts, use the weights that exist: two attempts use 3 and 2.
-- **Topic estimate** = average strength of attempted items, weighted by the kind weights in `src/lib/progress.ts`.
-- **Coverage** = attempted items divided by all items of the topic.
-- **Confidence** = low under 5 attempted items, medium from 5 to 11, high from 12, if they are spread over at least 2 days (otherwise one step lower).
-- **Need** = 1 − estimate × coverage.
-- **Relevance** = 1 if the next assessment covers the topic, 0.5 if it is a prerequisite of a covered topic, 0.1 otherwise.
-- **Priority** = need × relevance. For equal values the earlier topic wins.
-- **Prerequisite rule**: if a prerequisite has an estimate under 0.6 with at least medium confidence, it goes first.
-- **Readiness band** for an assessment, from the average of estimate × coverage over its topics: under 0.4 "starting", under 0.7 "building", from 0.7 "on track". Always show coverage and confidence with it. If a preset exam was taken, show its score separately.
+- **Strength of an exercise**: last three observations, weighted 3, 2, 1.
+- **Mastery of a concept**: `0.9 × Σ(share × quality × enough) / Σ(share) + 0.1 × kept × enough`, with the shares question 15, trace 20, bug 15, own code 40, kept 10. Enough is 2 questions, 1 trace, 1 bug, 2 problems, 2 answers after a pause, or all there are.
+- **Mastery of a topic**: average of its main concepts. Mastered needs 80%, 60% of the code alone (out of at least 5 problems), evidence for every main concept, no weak prerequisite, and answers after a pause.
+- **Confidence**: none, little, some, strong. Say it next to the number.
+- **Missing is not wrong**: say "not tried yet".
 
-This topic estimate is not `topicProgress` in the app, which counts items that were never tried as not done. Name the one you use.
+## Readiness
+
+`docs/exam-readiness.md`. Under 40% "at the beginning", under 70% "building up", from 70% "well prepared", but only with own code, no untouched topic and some evidence for each. Never call it a grade.
 
 ## Difficulty
 
-Look at the last 5 different items at the current level in the topic:
-
-- 4 or 5 right without hints: one level up.
-- 2 or 3 right: stay.
-- 0 or 1 right: one level down, and look at the prerequisite.
+One level above what was solved, never two. After misses, go one level down and look at the prerequisite.
 
 ## Recurring mistake
 
-The same misconception in at least 2 different items, or the same item wrong on at least 2 days. It is solved after 2 right answers without help on different days, one of them on a new item.
-
-## Retention
-
-Of the items that were right once, the share that was right again after at least 7 days. With fewer than 5 such items write "not enough data".
+The same concept missed in at least two exercises. Questions of the same misconception are a better group than the same topic.
 
 ## Worked example
 
-Topic with 25 items. Attempts, oldest first (question weight 3, trace 4, bug 2, problem 6):
+Concept "Method overriding", with 2 questions, 1 trace, 1 bug and 2 problems needed. Observations:
 
-| Item | Kind | Scores | Strength |
-|---|---|---|---|
-| q1 | question | 0, 1 | (1×3 + 0×2) / 5 = 0.60 |
-| q2 | question | 1 | 1.00 |
-| t1 | trace | 0, 0, 1 | (1×3 + 0×2 + 0×1) / 6 = 0.50 |
-| b1 | bug | 0 | 0.00 |
-| p1 | problem | 0.7 | 0.70 |
+| Exercise | Observations | Strength |
+|---|---|---|
+| Question | wrong, then right without help 4 days later | (1×3 + 0×2) / 5 = 0.60 |
+| Trace | right | 1.00 |
+| Problem, easy | right after the first hint | 0.70 |
 
-- Estimate = (3×0.60 + 3×1.00 + 4×0.50 + 2×0 + 6×0.70) / (3+3+4+2+6) = 11.0 / 18 = 0.61
-- Coverage = 5 / 25 = 0.20, confidence medium (5 items, if on 2 days)
-- Need = 1 − 0.61 × 0.20 = 0.88
+- Question: 0.15 × 0.60 × 1/2 = 0.045
+- Trace: 0.20 × 1.00 × 1 = 0.200
+- Bug: not tried = 0
+- Problem: 0.40 × 0.70 × 1/2 = 0.140
+- Mastery = 0.9 × 0.385 / 0.9 = 0.385. No exercise was right before a pause, so nothing is known about memory yet.
 
-In words: "What you tried is going fairly well, but you have seen only a fifth of the topic."
-
-## Data the app does not save yet
-
-Proposals that need approval: `seconds` and `hints` on `Attempt`, and a `belief` tag on questions and bugs for grouping mistakes. New fields must be optional, so that old backups still import (`readBackup` in `src/lib/store.ts`). Everything stays on the device.
+In words: "39% shown so far. What you tried goes mostly well. Missing: a bug, and a problem without hints."

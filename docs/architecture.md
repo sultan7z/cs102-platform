@@ -15,7 +15,7 @@ Browser
    |- src/pages/*      one file for each screen
    |- src/ui/*         parts used by several screens
    |- src/lib/store    state in memory, saved to IndexedDB
-   |- src/lib/*        pure functions: progress, review, exam, stats, search
+   |- src/lib/*        pure functions: learning engine, exam, stats, search
    |- content/*        the course: lessons, questions, programs, recorded output
    '- src/java/*       talks to CheerpJ (Java in WebAssembly, from its own CDN)
 ```
@@ -34,9 +34,33 @@ The only outside server is CheerpJ's CDN. It delivers the Java runtime and recei
 
 Calculations live in `src/lib` as pure functions with tests. Pages only show them.
 
+## Learning engine
+
+```
+attempts (IndexedDB)
+  evidence    answers become observations, with the help they had
+  mastery     concepts and topics: number, confidence, word
+  review      repeats, with a limit for each day
+  recommend   what comes next, and why
+  learn       puts it together once for all pages
+  session, readiness     used by their pages
+```
+
+Nothing of this is saved. `learn` remembers its last result, so pages share one calculation until an answer is added or a new day starts.
+
+| About | Document |
+|---|---|
+| Concepts | [concept-taxonomy.md](concept-taxonomy.md) |
+| What is saved | [learning-events.md](learning-events.md) |
+| Mastery | [mastery-engine.md](mastery-engine.md) |
+| Advice | [recommendation-engine.md](recommendation-engine.md) |
+| Repeats | [spaced-repetition.md](spaced-repetition.md) |
+| Sessions | [study-planner.md](study-planner.md) |
+| Exams | [exam-readiness.md](exam-readiness.md) |
+
 ## Routes
 
-`#/` Today, `#/topics` Path, `#/t/<topic>` topic, `#/t/<topic>/<lesson|question|trace|bug|problem|play|guide>/<item>`, `#/review`, `#/review/today`, `#/exam`, `#/exam/<id>`, `#/project`, `#/diagrams`, `#/settings`. The part after `lesson` is a section number, so search can open one section. Old links still work.
+`#/` Today, `#/topics` Path, `#/t/<topic>` topic, `#/t/<topic>/<lesson|question|trace|bug|problem|play|guide>/<item>`, `#/review`, `#/review/today`, `#/exam`, `#/exam/<id>`, `#/skills`, `#/skills/<concept>`, `#/study`, `#/study/new/<concept>`, `#/study/run`, `#/study/<id>`, `#/project`, `#/diagrams`, `#/settings`. The part after `lesson` is a section number, so search can open one section. Old links still work.
 
 ## Layouts
 
@@ -61,4 +85,4 @@ The specification asks for some documents under names that already existed here 
 | skills-inventory, skills-validation | [SKILLS_INVENTORY.md](SKILLS_INVENTORY.md), [SKILLS_VALIDATION.md](SKILLS_VALIDATION.md) |
 | educational-methodology | [EDUCATIONAL_PRINCIPLES.md](EDUCATIONAL_PRINCIPLES.md) |
 | security | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) |
-| data-migration | [data-model.md](data-model.md), last part |
+| data-migration | [data-migration.md](data-migration.md), and the rules in [data-model.md](data-model.md) |

@@ -21,9 +21,9 @@ None.
 Evidence: `WEIGHTS` and `READY` in `src/lib/progress.ts`. Lesson 1, questions 3, traces 4, bugs 2 and problems 6 make 16. Everything except problems is 10 of 16, which is 62.5%, and `READY` is 60%.
 Behaviour: the dashboard then recommends the next topic.
 Impact: the exams ask for written code. The student is told to move on without that skill.
-Correction: Phase 2, see [mastery-engine.md](mastery-engine.md).
-Verification: `src/lib/progress.test.ts`, "progress without writing any code", documents all 10 topics.
-Status: **open on purpose**. The screens now say "finished work, not an expected grade" and show the five parts separately, so empty code bars are visible.
+Correction: mastery is a number of its own that needs own code, see [mastery-engine.md](mastery-engine.md).
+Verification: `src/lib/progress.test.ts`, "progress without writing any code", checks all 10 topics.
+Status: fixed in Phase 2. Finished work is still 62.5%, and it no longer decides anything.
 
 ## Medium
 
@@ -44,7 +44,7 @@ Status: **open on purpose**. The screens now say "finished work, not an expected
 | L1 | Exam page showed an empty "Later" sentence, because every topic exists | Fixed |
 | L2 | Class diagram arrows had fixed colours | Fixed |
 | L3 | Every page had the same browser title | Fixed |
-| L4 | Two open tabs do not see each other's changes. Each answer is still saved | Open |
+| L4 | Two open tabs do not see each other's changes. Each answer is still saved | Fixed in Phase 2 |
 | L5 | IndexedDB `blocked` events are not handled. It matters only when the version changes | Open, before the first migration |
 | L6 | Import does not check `kind` of an answer. An unknown one is ignored | Fixed in Phase 1.1 |
 

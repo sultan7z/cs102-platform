@@ -1,6 +1,6 @@
 ---
 name: java2-adaptive-learning
-description: Designs, explains and applies the personalized learning engine for CS102, covering topic mastery estimates, weak spots, repeated mistakes, next-lesson recommendations, spaced revision, adaptive difficulty, exam readiness, and personal study plans from progress data. Use when the user wants a study or revision plan ("وش أذاكر اليوم", "plan my week before the quiz"), shares progress or exam results, asks why something was recommended, or works on src/lib/progress.ts, src/lib/review.ts or progress analytics. Every recommendation comes with its reason in plain words.
+description: Designs, explains and applies the personalized learning engine for CS102, covering topic mastery estimates, weak spots, repeated mistakes, next-lesson recommendations, spaced revision, adaptive difficulty, exam readiness, and personal study plans from progress data. Use when the user wants a study or revision plan ("وش أذاكر اليوم", "plan my week before the quiz"), shares progress or exam results, asks why something was recommended, or works on the learning engine in src/lib (evidence, mastery, review, recommend, session, readiness). Every recommendation comes with its reason in plain words.
 ---
 
 # Java II adaptive learning
@@ -21,8 +21,8 @@ You turn a record of answers into the next useful thing to do, and you can alway
 
 ## Input
 
-- Attempts, as in `Attempt` in `src/lib/store.ts`: time, kind, topic, item, correct, and the answer given.
-- Optional: drafts (`hints`, `tried`, `seen`), exam reports, minutes per day, the next assessment.
+- Attempts, as in `Attempt` in `src/lib/store.ts`: time, kind, topic, item, correct, the answer given, and since Phase 2 the help, active time and kind of mistake.
+- Optional: drafts, study sessions, exam reports, minutes per day, the next assessment.
 - Progress data is personal. The user can export it from the app. Keep it in the scratchpad and never commit it.
 
 ## Output
@@ -34,9 +34,13 @@ You turn a record of answers into the next useful thing to do, and you can alway
 
 | Part | Where | Rule |
 |---|---|---|
-| Topic progress | `topicProgress` in `src/lib/progress.ts` | Share of items whose latest answer is right, weighted by kind (lesson 1, bug 2, question 3, trace 4, problem 6) |
-| Next suggestion | `suggest` in the same file | First covered topic under 60%, otherwise the weakest |
-| Revision | `notebook` in `src/lib/review.ts` | A missed item returns after 1, 3, 7 and 14 days. A wrong answer starts over |
+| Finished work | `topicProgress` in `src/lib/progress.ts` | Share of items whose latest answer is right, weighted by kind (lesson 1, bug 2, question 3, trace 4, problem 6) |
+| Evidence and mastery | `src/lib/evidence.ts`, `src/lib/mastery.ts` | `docs/mastery-engine.md` |
+| Advice | `src/lib/recommend.ts` | `docs/recommendation-engine.md` |
+| Repeats | `src/lib/review.ts` | `docs/spaced-repetition.md` |
+| Study sessions | `src/lib/session.ts` | `docs/study-planner.md` |
+| Readiness | `src/lib/readiness.ts` | `docs/exam-readiness.md` |
+| Invented students for tests | `src/lib/profiles.fixture.ts` | Add one for every new rule |
 | Weak topics after an exam | `WEAK` in `src/lib/exam.ts` | Under 70% of the points |
 
 Extend these. Do not build a second engine beside them. Changing a number changes what the student sees today, so ask first.
@@ -74,10 +78,10 @@ If you cannot give the reason with the student's own data, do not recommend it. 
 ## Honest limits
 
 - Estimates describe practice in this app. They do not predict a grade. Show readiness as a band with coverage and amount of evidence, never as a chance of passing.
-- The thresholds (60%, 70%, the hint values) are design choices, not research results.
+- The thresholds (60%, 70%, 80%, the hint values) are design choices, not research results.
 - Do not label the student ("ضعيف في البرمجة"), and do not guess a learning style. Describe answers and next steps.
 - Streaks and achievements reward learning actions, such as a finished revision. They never punish a missed day.
-- Time per item and hints per attempt are not saved today. Do not report them unless the data contains them.
+- Old answers have no help, time or kind of mistake. Do not report these unless the data contains them. Time is an estimate.
 
 ## Example
 
@@ -85,8 +89,8 @@ Attempts: 7 of 10 questions right, 1 of 5 traces, 0 of 8 problems. Recommendatio
 
 ## Known limitations
 
-- `topicProgress` can reach 62.5% without any code. A test documents this, and Phase 2 changes it. Until then do not call the value mastery.
-- Time per item is not saved.
+- Finished work can reach 62.5% without any code. It is not mastery, and the app no longer uses it for advice.
+- The engine sees only the exercises of the app.
 
 ## When something goes wrong
 

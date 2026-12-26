@@ -66,6 +66,18 @@ The coverage test found two gaps in the topics before Quiz 1. They are not fixed
 1. Method overloading is explained only for constructors, and no exercise asks which overload runs.
 2. All four access levels are taught, but only `private` is tested.
 
+## After Phase 2
+
+26 December 2026. `java2-adaptive-learning` now describes the learning engine that exists, and one old path in `java2-visualizer` was corrected.
+
+| Check | Status |
+|---|---|
+| `quick_validate.py` for all 8 skills | PASS |
+| Only Markdown, no `allowed-tools`, no hooks | PASS |
+| 194 links and paths in documents and skills | PASS |
+| The worked example gives the same number as the app | PASS, 0.385 |
+| Scenarios of `evals.md` in a new session | NOT TESTED |
+
 ## Repeating the checks
 
 1. `claude plugin validate .claude`

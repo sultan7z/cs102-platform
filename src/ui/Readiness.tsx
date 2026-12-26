@@ -28,7 +28,7 @@ export function ReadinessPanel({ exam, choice, learned }: { exam: Pick<Assessmen
     <section className="readiness">
       <h3>{t('Readiness')}: {t(BANDS[r.band])}</h3>
       <span className={`track ${r.band}`} role="img" aria-label={t('About {n}', { n: percent(r.estimate) })}><span style={{ width: percent(r.estimate) }} /></span>
-      <p>{t('About {n}', { n: percent(r.estimate) })}{t.comma}{t(CONFIDENCE[r.confidence])}. {t('An estimate from your practice here, not an expected grade.')}</p>
+      <p>{t('About {n}', { n: percent(r.estimate) })}. {t(CONFIDENCE[r.confidence])}. {t('An estimate from your practice here, not an expected grade.')}</p>
       {r.weakest && <p>{t('Strongest:')} <a href={`#/t/${r.strongest!.topic.id}`} lang="en"><bdi>{topicInfo(r.strongest!.topic.id).title}</bdi></a>. {t('Weakest:')} <a href={`#/t/${r.weakest.topic.id}`} lang="en"><bdi>{topicInfo(r.weakest.topic.id).title}</bdi></a>.</p>}
       <details>
         <summary>{t('Where this number comes from')}</summary>

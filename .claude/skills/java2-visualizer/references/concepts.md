@@ -23,7 +23,7 @@
 
 ## Colour and layout
 
-- Take the colours from the variables in `src/styles.css`, and add a second sign to each state: a word, a border style or an icon.
+- Take the colours from the variables in `src/styles/tokens.css`, and add a second sign to each state: a word, a border style or an icon.
 - Code left or on top, memory right or below. The code does not move between steps.
 - One movement at a time, 200 to 400 ms, only for what changed.
 - Right-to-left pages keep code, memory and array order left-to-right.

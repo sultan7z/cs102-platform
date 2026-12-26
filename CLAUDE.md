@@ -1,10 +1,10 @@
 # CS102 study platform (JavaLab)
 
-A personal, phone-first study app for CS102 (object-oriented programming in Java). It is **already live** with all 10 course topics. "JavaLab" is its next stage, not a new project: extend this code, do not start again.
+A free, phone-first study app for students of CS102 (object-oriented programming in Java). Many students use the same public site, each with an own progress in the own browser. It is **already live** with all 10 course topics. "JavaLab" is its next stage, not a new project: extend this code, do not start again. It is an independent initiative: no names, no university logo, no claim of an official approval.
 
 **Fixed rule from the owner:** the app stays a static, client-side website on GitHub Pages. No backend, account, cloud database, analytics, external AI or paid service. Student data stays in IndexedDB and is never sent anywhere. If a feature conflicts with this, redesign it to work locally or document the limit.
 
-Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full specification, [docs/architecture.md](docs/architecture.md) for structure and an index of all documents, [docs/design-system.md](docs/design-system.md) before any visual change, [docs/decisions.md](docs/decisions.md) for why, [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) for goals and what is missing, [docs/plan.md](docs/plan.md) for structure and assumptions, [docs/java-execution.md](docs/java-execution.md) for Java in the browser, [docs/EDUCATIONAL_PRINCIPLES.md](docs/EDUCATIONAL_PRINCIPLES.md) for teaching rules.
+Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full specification, [docs/architecture.md](docs/architecture.md) for structure and an index of all documents, [docs/design-system.md](docs/design-system.md) before any visual change, [docs/decisions.md](docs/decisions.md) for why, [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) for goals and what is missing, [docs/plan.md](docs/plan.md) for structure and assumptions, [docs/mastery-engine.md](docs/mastery-engine.md) before any change to the learning engine, [docs/java-execution.md](docs/java-execution.md) for Java in the browser, [docs/EDUCATIONAL_PRINCIPLES.md](docs/EDUCATIONAL_PRINCIPLES.md) for teaching rules.
 
 ## Teaching rules
 
@@ -21,7 +21,7 @@ Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full sp
 | `npm run record -- <topic>` | Run a topic's Java on JDK 8 and save the output. Read the diff before you commit |
 | `npm run verify` | Check all course programs against JDK 8. Must pass |
 | `npm test`, `npm run build` | Unit tests; type check and build |
-| `npm run ui` | Open every screen in 8 sizes, both languages and themes, then use the app. Needs Playwright. `ONLY=<text>`, `SHOTS=<folder>` |
+| `npm run ui` | Open every screen in 8 sizes, both languages and themes, then use the app. Needs Playwright. `ONLY=<text>`, `PART=1/3`, `SHOTS=<folder>` |
 | `npm run browser` | Compare Java in the browser with JDK 8. Needs network access to the CheerpJ hosts |
 
 JDK 8 is expected in `/usr/lib/jvm/java-8-openjdk-amd64`, or set `JDK8_HOME`. If it is missing, ask before installing it. Do not replace it with Java 21, because results differ. To run one program outside the content pipeline, follow `.claude/skills/java2-code-reviewer/references/safe-run.md`.
@@ -59,6 +59,8 @@ When instructions conflict, this order counts: the user's current request, this 
 - Java 8 only in all course content.
 - Never rename or reuse ids of topics and items. Saved progress depends on them.
 - New stored fields are optional, and old backups must still import. Never delete `src/lib/backup-v1.json` or its test.
+- A new exercise needs an entry in `content/concept-map.ts`. Ids of concepts never change.
+- Finished work, mastery and readiness are different numbers. Never show one as another. They are calculated and never saved.
 - Interface texts go through `t('English text')` with Arabic in `src/lib/ar.ts`, titles of course content in `content/arabic.ts`. A test fails when one is missing.
 - Colours only from `src/styles/tokens.css`. CSS uses logical properties, so right-to-left works.
 - No new dependency without the user's approval.
@@ -95,4 +97,4 @@ When instructions conflict, this order counts: the user's current request, this 
 
 ## Phases
 
-Phases 0 and 1 are done and reviewed. Phase 1.1, the corrections after that review, is done and waits for the owner's review. Do not start Phase 2, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
+Phases 0, 1 and 1.1 are done and reviewed. Phase 2, the learning engine, is done and waits for the owner's review. Do not start Phase 3, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.

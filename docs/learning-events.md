@@ -1,0 +1,60 @@
+# Learning events
+
+Every answer is saved once, in the store `attempts` of IndexedDB on the student's device. All numbers are calculated from these answers again and again. No result is stored, so a better formula also corrects the past.
+
+## What is saved
+
+| Field | Since | Content |
+|---|---|---|
+| `at`, `kind`, `topic`, `item`, `correct` | Start | When, which exercise, right or not |
+| `given` | Start | The chosen option or the typed output. Never the program |
+| `exam` | Start | Id of the practice exam |
+| `id` | Phase 2 | Marks an answer with full details |
+| `hints` | Phase 2 | How many hints of a problem were open |
+| `shown` | Phase 2 | When the solution was last open before the answer |
+| `again` | Phase 2 | The same code had already passed |
+| `seconds` | Phase 2 | Active time on this exercise, an estimate |
+| `error` | Phase 2 | Kind of mistake |
+| `review`, `session` | Phase 2 | Answered as a repeat, or in a study session |
+
+`learningEvents` in `src/lib/evidence.ts` adds the rest when it is needed: concepts, difficulty, number of the try, first answer or not, kind of help, day in Riyadh. This follows from the exercise and the order of the answers, so saving it would only create a second truth.
+
+The format of what Phase 2 saves beside the answers has its own version (`LEARNING_VERSION`, now 2).
+
+## What is not saved
+
+No name, no email, no key strokes, no mouse positions, no list of opened pages, no copy of a program inside an answer. The current code of a problem is in `drafts`, as before.
+
+## Missing is not zero
+
+Old answers have none of the new fields. The app never fills them with guesses:
+
+- Unknown help is "unknown". It counts 0.8 and is left out of the part "code alone".
+- The update adds two things that the saved code proves. A draft without opened hints proves 0 hints. A draft whose solution was opened before the answer proves when.
+- Time, kind of help and sessions of old answers stay unknown.
+
+## Active time
+
+`src/lib/clock.ts`. Time runs while the page is visible. It stops when the page is hidden, while Java loads or runs, and in a pause: a gap without touch, key or scroll counts for 2 minutes at most. It is an estimate, because nobody can know whether a quiet page is being read. The app says so next to every time.
+
+## Kinds of mistakes
+
+`src/lib/errors.ts`. A kind is saved only when a fact shows it.
+
+| Kind | Fact |
+|---|---|
+| Did not compile | `javac` reports an error without a better match |
+| Method header | Only the test file fails to compile |
+| Constructor, inheritance, overriding, exception handling | The error code of `javac` |
+| Cast | `ClassCastException` |
+| Use of a collection | `NoSuchElementException`, `ConcurrentModificationException` and similar |
+| Crashed while running | Any other exception |
+| Output or its format | Same letters and digits, different signs or spaces. Also a wrong prediction |
+| Special case | At most half of the tests fail |
+| Logic | More fail, or the program never ends |
+| Concept | A wrong answer to a question |
+| Unknown | Everything else, for example a wrong line in "find the bug" |
+
+These describe the answer, not the student. The app never guesses a reason such as "not concentrated".
+
+Failures of Java itself, such as no connection or a lost runtime, are not answers. They are not saved anywhere.

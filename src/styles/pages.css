@@ -99,7 +99,7 @@
 
 /* Mistakes */
 .call { margin: 0 0 1.75rem; padding: 1.2rem 1.25rem 1.3rem; border-inline-start: 4px solid var(--now); border-radius: 4px; background: var(--now-band); }
-.call .primary { margin-top: .4rem; }
+.call > .primary { margin-top: .4rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chips button { min-height: 40px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 20px; background: none; color: var(--soft); font-size: .92rem; }
 .chips button[aria-pressed='true'] { border-color: var(--act); background: var(--raised); color: var(--ink); }

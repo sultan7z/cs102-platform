@@ -1,16 +1,16 @@
 # Project vision
 
-JavaLab is a personal Java II learning platform for CS102. It should take the student from reading code to designing classes with confidence, and prepare for each assessment without promising a grade.
+JavaLab is a free, independent Java II learning platform for students of CS102. Everybody opens the same website and has an own progress on the own device, without an account. It should take a student from reading code to designing classes with confidence, and prepare for each assessment without promising a grade. It is not an official product of a university.
 
 The app in this repository is the starting point. JavaLab grows from it, because the course content, the Java runner, the exam mode and the revision system already exist and are verified against JDK 8.
 
 ## Requirements and current state
 
-Checked in the code on 25 December 2026, after Phase 1.
+Checked in the code on 25 December 2026, after Phase 2.
 
 | Requirement | State | Now | Gap |
 |---|---|---|---|
-| Personalized dashboard | Have | Countdown, next step with a reason, last 7 days, mistakes, grades | Mastery instead of finished work |
+| Personalized dashboard | Have | Countdown, next step with a reason, mastery and finished work, study sessions, last 7 days, mistakes, grades | - |
 | Interactive chapters | Partly | Lesson, checkpoints and practice for 10 topics | Sections are mostly for reading |
 | Java editor | Have | CodeMirror with Java | - |
 | Real compilation and execution | Have | OpenJDK 8 `javac` on CheerpJ, in the browser | Needs a connection |
@@ -20,8 +20,8 @@ Checked in the code on 25 December 2026, after Phase 1.
 | Java visualizer | Partly | Line by line with output, generated class diagrams | Variables, stack, heap, Run, Restart, speed |
 | Practice problems | Have | 8 to 10 for each topic | - |
 | Exam simulator | Have | Five timed presets with reports | Formats are assumptions |
-| Revision system, mistake notebook | Have | 1, 3, 7, 14 days | Grouping by misconception |
-| Progress analytics | Partly | Topic progress, exam reports | Time, hint use, retention |
+| Revision system, mistake notebook | Have | Waits that follow the student, kinds of mistakes, grouping by concept | - |
+| Progress analytics | Partly | Mastery of 90 concepts, readiness, exam reports | Trends over time |
 | Daily goals, achievements | Partly | Daily goal | Must reward learning, not clicks |
 | Optional AI tutor | Missing | - | Separate module, off by default |
 | Dark and light mode | Have | Both, or as on the device | - |

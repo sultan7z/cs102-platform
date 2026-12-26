@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased: Phase 2, learning engine
+
+**New**
+- Mastery for 90 concepts and 10 topics, separate from finished work, with the reason for every number and how sure it is. Page "Skills".
+- One next step with a reason, other good steps, and "Not today".
+- Study sessions for the time you have. Pause, skip, end, go on later, summary.
+- Readiness for every assessment, with what is missing. It is not an expected grade.
+- Own assessments, such as a lab test.
+- Mistakes show what happened on each day, their kind and their concepts. Solved mistakes stay visible.
+- Repeats of what went well, and of problems that were solved with help.
+- Two open tabs see each other's answers.
+
+**Changed**
+- A topic no longer counts as ready without own code. The finished percentage is the same as before.
+- Repeats come sooner after three misses, do not advance with help, and have a limit for each day.
+
+**Fixed**
+- A recovery copy is also saved when only settings were changed.
+- An old tab can no longer write over restored progress.
+
+**Data**
+- Same database version and backup format. The first start saves a recovery copy. Backups of all earlier versions still work.
+
 ## Unreleased: Phase 1.1, corrections after the independent review
 
 **New**

@@ -4,11 +4,13 @@ IndexedDB database `cs102`, version 1, only in the student's browser. Nothing is
 
 | Store | Key | Content |
 |---|---|---|
-| `attempts` | Counter | `at`, `kind`, `topic`, `item`, `correct`, `given?`, `exam?`. Only added, never changed |
-| `drafts` | `topic/item` | Code, opened hints, fingerprints of tried versions, `seen?` (solution opened) |
+| `attempts` | Counter | `at`, `kind`, `topic`, `item`, `correct`, `given?`, `exam?`, and since Phase 2 the details in [learning-events.md](learning-events.md). Only added, never changed |
+| `drafts` | `topic/item` | Code, opened hints, fingerprints of tried versions, `seen?` and `looked?` (solution opened first and last), `passed?` |
 | `exams` | id | Preset, start, minutes, items with answers and scores, `finishedAt?` |
 | `settings` | `main` | One object, see `Settings` in `src/lib/store.ts` |
-| `settings` | `recovery` | At most 3 recovery copies: everything that an import or a restore replaced |
+| `settings` | `recovery` | At most 3 recovery copies: everything that an import, a restore or the update replaced |
+| `settings` | `learning` | `version`, study sessions (the last 40), advice the student did not want, unknown parts of an imported file |
+| `settings` | `epoch` | Changes when all progress is replaced. Protects against old tabs |
 
 Progress, notebook and statistics are calculated from `attempts`. No total is stored, so a corrected formula also corrects the past.
 
@@ -27,9 +29,15 @@ Optional fields in `settings`: `ui`, `theme`, `daily`, `codeSize`, `rail`, `pane
 
 `src/lib/backup-v1.json` is such an old backup. Its data is invented.
 
+## New in Phase 2
+
+Optional details of an answer, the keys `learning` and `epoch`, and in `main` the optional fields `minutes` (length of a session) and `custom` (own assessments). How old data is updated: [data-migration.md](data-migration.md).
+
+Mastery, repeats, advice and readiness are calculated and never saved.
+
 ## Backup file
 
-JSON with `format: "cs102-progress"`, `version: 1`, `savedAt` and the four stores. It never contains the recovery copies.
+JSON with `format: "cs102-progress"`, `version: 1`, `savedAt`, `attempts`, `drafts`, `exams`, `settings` and, when used, `learning`. It never contains the recovery copies.
 
 ## Import
 
@@ -38,7 +46,7 @@ JSON with `format: "cs102-progress"`, `version: 1`, `savedAt` and the four store
 3. After the confirmation, `replaceWith` in `src/lib/store.ts` reads the current data, saves it as a recovery copy and writes the new data, **all in one transaction**. If the copy or anything else can't be saved, the browser keeps the old data. Without IndexedDB nothing is replaced.
 4. "Restore previous progress" uses the same function, so the way back also makes a copy and can be undone.
 
-What older backups may lack (`savedAt`, `grades`, `goal`, `plan`, display settings) and unknown extra fields are accepted. An unknown topic or item is refused, because the file would lose data without a word.
+What older backups may lack (`savedAt`, `grades`, `goal`, `plan`, display settings) and unknown extra fields are accepted. Unknown parts of the file are kept and are in the next export again. An unknown topic or item is refused, because the file would lose data without a word.
 
 Reading is just as careful: `readSettings` drops impossible settings, and saved answers, drafts or exams that can't be read are left out of the pages, counted in Settings and never deleted. This also repairs a browser where an earlier version already accepted a damaged file. What that import replaced can't be brought back, because no copy existed.
 

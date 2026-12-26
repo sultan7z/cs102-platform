@@ -21,3 +21,13 @@
 | 17 | Recovery copies are a second key in the `settings` store | Database version 1 stays, so an older copy of the app still works | Progress takes up to four times the space |
 | 18 | Import refuses the whole file when one entry is wrong or unknown | A partial import loses data without a word | A backup of a newer app needs an updated app |
 | 19 | A doubtful Java failure is not counted | A wrong mark for right code does more harm than a missing answer | A program that stops CheerpJ itself never gets a grade |
+| 20 | Finished work and mastery are two numbers (replaces 13) | Nobody loses something they finished, and mastery can be strict | Two numbers need an explanation |
+| 21 | Everything is calculated from the answers, nothing is stored | One truth, a better formula also corrects the past | Calculated again after each answer, see [performance.md](performance.md) |
+| 22 | 90 concepts written by hand from the content | Topics are too coarse for advice | A new exercise needs an entry in the map. A test asks for it |
+| 23 | Missing code counts as 0 in mastery, and is shown as "not tried" | Otherwise a student without code looks ready | A new student sees low numbers for some time |
+| 24 | Rules and fixed ranks, no learned model | The reason can always be shown, and there is no data of other students | It does not improve by itself |
+| 25 | Missing details of old answers stay unknown | Guessing would create wrong advice | Old progress has less certain numbers |
+| 26 | At most 12 repeats on a day | After a break nobody should face a hundred | Some repeats come later than planned |
+| 27 | Readiness without a practice exam leaves that part out, but shows it as missing | It is not a failure not to have taken one | The estimate rests on less |
+| 28 | An old tab loses its last answer when progress was replaced elsewhere | Otherwise it would write old progress over the restored one | One answer |
+| 29 | Database version stays 1, new keys in `settings` | The old app still works after a way back | `settings` holds more than settings |

@@ -41,6 +41,20 @@ Arabic has more line height, larger small text and no letter spacing. A paragrap
 
 Logical properties only (`margin-inline-start`, not `margin-left`), except inside code. Back and next arrows turn around. Code, output, diagrams and exercises are always left to right. English words inside Arabic text are isolated, so punctuation stays in place.
 
+## Progress, mastery and readiness
+
+Three numbers with three looks, so that nobody mixes them up.
+
+| Number | Look | Always with it |
+|---|---|---|
+| Finished | Green bar in five parts and a percentage | The word "finished" |
+| Mastery | One bar, and a word such as "On the way" | The way to the reason, page Skills |
+| Readiness | Bar in the colour of its word, on the exam page | "Not an expected grade", and what is missing |
+
+"Needs work" is red text, "mastered" is green with a check. The others are quiet, because they are not bad. Details are closed at first, and one press opens the reason.
+
+The next step is the only place in `now` colour on Today. In a study session the bar at the top shows the place, and Skip, Pause and End stay visible.
+
 ## Words
 
 - A button says what happens: "Read the lesson", "Run tests".
