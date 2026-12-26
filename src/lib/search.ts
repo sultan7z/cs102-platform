@@ -6,7 +6,7 @@ import type { Kind } from './store.ts'
 
 export interface Hit { href: string; title: string; note: string; kind: Kind | 'topic' | 'page'; text: string }
 
-const PAGES = [['', 'Today'], ['topics', 'Path'], ['review', 'Mistakes'], ['exam', 'Exams'], ['project', 'Course project'], ['diagrams', 'Class diagrams'], ['settings', 'Settings']]
+const PAGES = [['', 'Today'], ['topics', 'Path'], ['review', 'Mistakes'], ['exam', 'Exams'], ['visualizer', 'Visualizer'], ['project', 'Course project'], ['diagrams', 'Class diagrams'], ['settings', 'Settings']]
 
 /** Ignores case, Arabic vowel signs and the different forms of alef, so both spellings are found. */
 const plain = (s: string) => s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')

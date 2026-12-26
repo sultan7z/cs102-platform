@@ -87,7 +87,7 @@ export function TopicsPage() {
         </Program>
         {wide && shown && <aside className="panel-side" aria-live="polite"><h2 lang="en" dir="ltr">{topicInfo(shown).title}</h2><Details key={shown} id={shown} /></aside>}
       </div>
-      <p className="fine">{t('The lessons also have')} <a href="#/diagrams">{t('class diagrams')}</a>.</p>
+      <p className="fine">{t('The lessons also have')} <a href="#/diagrams">{t('class diagrams')}</a>. {t('See programs run step by step in the')} <a href="#/visualizer">{t('visualizer')}</a>.</p>
     </>
   )
 }

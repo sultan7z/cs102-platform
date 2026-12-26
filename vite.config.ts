@@ -19,8 +19,8 @@ function offline(): Plugin {
   }
 }
 
-/** The course content is large and changes on its own schedule, so it is a file of its own. */
-const groups = [{ name: 'content', test: /\/content\// }, { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// }]
+/** The course content is large and changes on its own schedule, so it is a file of its own. The examples of the visualizer load one by one when they are opened. */
+const groups = [{ name: 'content', test: /\/content\/(?!visualizer\/)/ }, { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// }]
 
 export default defineConfig({
   base: './',

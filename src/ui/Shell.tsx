@@ -19,6 +19,7 @@ const PAGES: { path: string; label: string; icon: IconName }[] = [
 const TOOLS: typeof PAGES = [
   { path: 'skills', label: 'Skills', icon: 'skills' },
   { path: 'study', label: 'Study session', icon: 'study' },
+  { path: 'visualizer', label: 'Visualizer', icon: 'memory' },
   { path: 'project', label: 'Course project', icon: 'project' },
   { path: 'diagrams', label: 'Class diagrams', icon: 'diagram' },
 ]
@@ -75,7 +76,7 @@ export function SideBar({ route }: { route: string[] }) {
 export function Tabs({ route }: { route: string[] }) {
   const t = useT()
   const due = useDue()
-  const section = ['t', 'diagrams'].includes(route[0]) ? 'topics' : ['project', 'skills', 'study'].includes(route[0]) ? '' : route[0] ?? ''
+  const section = ['t', 'diagrams', 'visualizer'].includes(route[0]) ? 'topics' : ['project', 'skills', 'study'].includes(route[0]) ? '' : route[0] ?? ''
   return (
     <nav className="dock tabs" aria-label={t('Main')}>
       {PAGES.map(({ path, label, icon }) => (

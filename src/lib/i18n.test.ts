@@ -4,6 +4,7 @@ import { phrases } from '../../content/arabic.ts'
 import { compileErrors } from '../../content/compile-errors.ts'
 import { assessments, gradeParts, outline } from '../../content/course.ts'
 import { legend } from '../../content/diagrams.ts'
+import { catalog, entries } from '../../content/visualizer/catalog.ts'
 import { topicGuides } from '../../content/guide-to-topics.ts'
 import { topics } from '../../content/index.ts'
 import { project } from '../../content/project.ts'
@@ -20,6 +21,7 @@ import { BANDS, LIMITS, PART_TEXTS } from '../ui/Readiness.tsx'
 import { CONFIDENCE, STANDING } from '../ui/Standing.tsx'
 import { REASONS } from '../pages/ReviewPage.tsx'
 import { LEGEND } from '../pages/SkillsPage.tsx'
+import { COPIES, EVENTS } from '../visualizer/describe.ts'
 
 const root = new URL('..', import.meta.url).pathname
 const sources = (readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')).map((f) => readFileSync(root + f, 'utf8'))
@@ -32,7 +34,7 @@ const inCode = sources.flatMap((s) => [
   ...[...s.matchAll(/new BackupError\((?:'([^']*)'|"([^"]*)")/g)].map((m) => m[1] ?? m[2]),
 ])
 const lists = [...Object.values(ACTIONS), ...Object.values(PART_NAMES), ...Object.values(LEVELS), ...KINDS.map((k) => k[2]), ...Object.values(FAILURES).flat(),
-  ...[ERRORS, ROLES, ADVICE, BANDS, LIMITS, PART_TEXTS, CONFIDENCE, STANDING, REASONS].flatMap((x): string[] => Object.values(x)), ...LEGEND.map((l) => l[1])]
+  ...[ERRORS, ROLES, ADVICE, BANDS, LIMITS, PART_TEXTS, CONFIDENCE, STANDING, REASONS, EVENTS, COPIES].flatMap((x): string[] => Object.values(x)), ...LEGEND.map((l) => l[1])]
 
 const inContent = [
   ...[...Object.values(compileErrors), ...Object.values(runtimeErrors)].map((e) => e.title),
@@ -40,6 +42,7 @@ const inContent = [
   ...assessments.flatMap((a) => [a.title, a.timeNote]),
   ...gradeParts.map((p) => p.title),
   ...topics.flatMap((t) => [...t.lesson.sections.map((s) => s.title), t.lesson.example.title, ...t.guide ? [t.guide.title, ...t.guide.steps.map((s) => s.ask), ...t.guide.cards.map((c) => c.facts)] : []]),
+  ...[...catalog, ...entries].map((e) => e.title),
   ...legend.flatMap((l) => [l.title, ...(l.signs ?? []).map((s) => s[1])]),
   ...project.flatMap((p) => [p.title, ...(p.notes ?? []).flatMap((n) => [n.label, ...n.hint ? [n.hint] : []]), ...(p.checks ?? []).map((c) => c.text)]),
 ]

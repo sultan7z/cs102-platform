@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { topicContent } from './lib/content.ts'
 import { setFocus, useFocus } from './lib/focus.ts'
 import { LanguageProvider, translator } from './lib/i18n.tsx'
@@ -31,6 +31,8 @@ import { Icon } from './ui/Icon.tsx'
 import { Safe } from './ui/Safe.tsx'
 import { SideBar, Tabs, TopBar } from './ui/Shell.tsx'
 import { Shortcuts } from './ui/Shortcuts.tsx'
+
+const VisualizerPage = lazy(() => import('./pages/VisualizerPage.tsx').then((m) => ({ default: m.VisualizerPage })))
 
 function useUpdate() {
   const [waiting, setWaiting] = useState<ServiceWorker>()
@@ -72,6 +74,7 @@ function Screen({ route }: { route: string[] }) {
   }
   if (section === 'project') return <ProjectPage />
   if (section === 'diagrams') return <DiagramsPage />
+  if (section === 'visualizer') return <Suspense fallback={null}><VisualizerPage key={id} id={id || undefined} /></Suspense>
   if (section === 'topics') return <TopicsPage />
   if (section === 'exam' && id) {
     const exam = exams.find((e) => e.id === id)
@@ -118,7 +121,7 @@ export function App() {
   useEffect(() => { if (stale) location.reload() }, [stale])
   if (!ready || stale) return null
   const t = translator(lang)
-  const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1) || (route[0] === 'study' && route.length === 2)
+  const focused = (route[0] === 't' && route.length > 2) || (['exam', 'review'].includes(route[0]) && route.length > 1) || (['study', 'visualizer'].includes(route[0]) && route.length === 2)
   const inExam = route[0] === 'exam' && exams.some((e) => e.id === route[1] && !e.finishedAt)
   const chrome = !inExam && !(focus && focused)
   const layout = !chrome ? 'bare' : wide ? (settings.rail ? 'with-side rail' : 'with-side') : focused ? 'bare' : 'with-tabs'
