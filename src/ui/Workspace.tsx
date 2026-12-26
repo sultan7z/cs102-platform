@@ -5,7 +5,7 @@ import { preload, useJava } from '../java/service.ts'
 import { setFocus, useFocus } from '../lib/focus.ts'
 import { useT } from '../lib/i18n.tsx'
 import { useDesk } from '../lib/media.ts'
-import { CODE_SIZE, saveSettings, useStore } from '../lib/store.ts'
+import { CODE_SIZE, progressId, saveSettings, useStore } from '../lib/store.ts'
 import { Icon } from './Icon.tsx'
 import { Dock } from './Layout.tsx'
 import { DEFAULT_SIZES, Panes, type Sizes } from './Panes.tsx'
@@ -82,11 +82,13 @@ export function Workspace({ files, onFiles, problem, expected, suggestions, exam
     setLastTests(tests)
     window.scrollTo(0, 0)
     const sent = files
+    const progress = progressId()
     const say: OnStage = (text, vars) => setDoing(t(text, vars))
     const result = tests && problem && expected ? await runTests(sent, problem, expected, say) : await runMain(sent, input, say)
     setDoing(undefined)
     setOutcome(result)
-    onOutcome?.(result, sent, tests)
+    // The student may have left this page and imported other progress, which this run does not belong to.
+    if (progressId() === progress) onOutcome?.(result, sent, tests)
   }
   const shortcut = useRef<() => void>(undefined)
   shortcut.current = () => { if (!running && (problem || hasMain)) void start(!!problem) }

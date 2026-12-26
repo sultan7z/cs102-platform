@@ -193,6 +193,11 @@ const readLearning = (stored: Learning = EMPTY): Learning => (stored.version > L
   : { ...stored, version: LEARNING_VERSION, sessions: (stored.sessions ?? []).filter((x) => passes(sessionCheck, x)), skipped: stored.skipped ?? {} })
 
 let epoch = 0
+/** This page is replacing all progress. What it shows until the end is the old one. */
+let replacing = false
+
+/** Which progress this page shows. Work that waits for Java takes it at the start, because an import can replace everything meanwhile. */
+export const progressId = () => epoch
 
 /** Oldest first. The code of an exam may be graded after newer answers were saved. */
 const inOrder = (all: Attempt[]) => (all.every((a, i) => !i || all[i - 1].at <= a.at) ? all : [...all].sort((a, b) => a.at - b.at))
@@ -249,7 +254,7 @@ export async function openStore() {
     })
     await migrate(db)
     await load(db)
-    set({ ready: true })
+    set({ ready: true, storageError: undefined })
     listen(db)
     void navigator.storage?.persist?.()
   } catch (e) {
@@ -278,17 +283,21 @@ interface Store { put: (value: unknown, key?: string) => Promise<unknown>; get: 
  * `write` returns false when another tab was faster. Then this one shows what is saved.
  */
 async function save(names: (typeof STORES)[number][], write: (...stores: Store[]) => Promise<unknown>) {
+  const mine = epoch
   if (!db || state.stale) return
   try {
     const tx = db.transaction([...new Set([...names, 'settings'])], 'readwrite')
     tx.done.catch(() => {})
-    if ((await tx.objectStore('settings').get(EPOCH) ?? 0) !== epoch) {
+    if ((await tx.objectStore('settings').get(EPOCH) ?? 0) !== mine) {
       tx.abort()
-      return set({ stale: true })
+      // After an import of this page the new progress is already here, or comes at once.
+      if (mine === epoch && !replacing) set({ stale: true })
+      return
     }
     const behind = await write(...names.map((name) => tx.objectStore(name))) === false
     await tx.done
-    if (behind) return await load(db)
+    // Without space for saving, only this page has the newest answers.
+    if (behind) return state.storageError ? undefined : await load(db)
     channel?.postMessage('changed')
   } catch (e) {
     set({ storageError: e instanceof Error ? e.message : String(e) })
@@ -328,9 +337,11 @@ export function saveExam(exam: Exam) {
 
 /**
  * Changes an exam and saves the answers that belong to the change, both or neither. The answers get the time when the exam ended.
- * `change` runs on what this page knows and again on what is saved. It returns nothing when somebody has already done it.
+ * `change` runs on what this page knows and again on what is saved. It returns nothing when it does not fit, for example because somebody has already done it.
+ * `from` is the progress that the change belongs to. In any other one nothing happens.
  */
-export function updateExam(id: string, change: (saved: Exam) => Exam | undefined, answers: NewAttempt[] = []) {
+export function updateExam(id: string, change: (saved: Exam) => Exam | undefined, answers: NewAttempt[] = [], from = epoch) {
+  if (from !== epoch || state.stale) return
   const known = state.exams.find((e) => e.id === id)
   const next = known && change(known)
   if (!next) return
@@ -339,7 +350,9 @@ export function updateExam(id: string, change: (saved: Exam) => Exam | undefined
   const added = answers.filter((a) => !there.has(`${a.topic}/${a.item}`)).map((a) => complete({ ...a, exam: id }, next.finishedAt))
   set({ exams: withExam(next), attempts: inOrder([...state.attempts, ...added]) })
   void save(['exams', 'attempts'], async (exams, attempts) => {
-    const now = change(await exams.get(id) as Exam | undefined ?? known)
+    const saved = await exams.get(id) as Exam | undefined
+    // Closing an exam also saves one that could not be saved before. A grade never brings one back.
+    const now = saved ? change(saved) : known.finishedAt ? undefined : next
     if (!now) return false
     await exams.put(now)
     for (const a of added) await attempts.put(a)
@@ -385,6 +398,12 @@ const worthKeeping = ({ attempts, drafts, exams, settings, learning }: Stored) =
  */
 async function replaceWith(choose: (copies: Copy[]) => { next: Stored; others: Copy[] }) {
   if (!db) throw new BackupError("Progress can't be saved on this device, so nothing was replaced.")
+  replacing = true
+  try { await replaceAll(db, choose) } finally { replacing = false }
+  channel?.postMessage('replaced')
+}
+
+async function replaceAll(db: IDBPDatabase, choose: (copies: Copy[]) => { next: Stored; others: Copy[] }) {
   const tx = db.transaction(STORES, 'readwrite')
   tx.done.catch(() => {})
   const [attempts, drafts, exams, settings] = STORES.map((name) => tx.objectStore(name))
@@ -393,9 +412,11 @@ async function replaceWith(choose: (copies: Copy[]) => { next: Stored; others: C
     const copies: Copy[] = await settings.get(RECOVERY) ?? []
     const { next, others } = choose(copies)
     const savedAt = Math.max(Date.now(), ...copies.map((c) => c.savedAt + 1))
+    // Never the same twice, also when there was nothing to copy.
+    const epochNow = Math.max(savedAt, (await settings.get(EPOCH) ?? 0) + 1)
     await settings.put((worthKeeping(now) ? [{ savedAt, ...now }, ...others] : others).slice(0, KEEP_COPIES), RECOVERY)
     await Promise.all([attempts.clear(), drafts.clear(), exams.clear()])
-    await Promise.all([...next.attempts.map((a) => attempts.add(a)), ...next.drafts.map((d) => drafts.put(d)), ...next.exams.map((e) => exams.put(e)), settings.put(next.settings, 'main'), settings.put(next.learning ?? EMPTY, LEARNING), settings.put(savedAt, EPOCH)])
+    await Promise.all([...next.attempts.map((a) => attempts.add(a)), ...next.drafts.map((d) => drafts.put(d)), ...next.exams.map((e) => exams.put(e)), settings.put(next.settings, 'main'), settings.put(next.learning ?? EMPTY, LEARNING), settings.put(epochNow, EPOCH)])
     await tx.done
   } catch (e) {
     try { tx.abort() } catch { /* It has already ended. */ }
@@ -403,7 +424,6 @@ async function replaceWith(choose: (copies: Copy[]) => { next: Stored; others: C
     throw new BackupError('The recovery copy or the new progress could not be saved, so nothing was changed. This device may be out of space.')
   }
   await load(db)
-  channel?.postMessage('replaced')
 }
 
 /** Replaces all progress with the backup, or changes nothing if the file is not valid. */
