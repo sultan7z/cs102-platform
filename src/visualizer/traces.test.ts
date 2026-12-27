@@ -272,6 +272,31 @@ describe('meaning of the examples', () => {
     expect(read([24, 18, 10, 19, 17, 20, 18, 12, 19, 11, 21, 13, 14, 15, 16])).toEqual(wanted)
     for (const n of steps) expect([n, reachable(s.timeline.at(n - 1)).has(id)]).toEqual([n, wanted[n].length > 0])
   })
+  it('exception-path: step 20 tells the printing apart from the end of the block', () => {
+    const s = sample('exception-path')
+    const event = s.trace.events[19]
+    expect(event).toMatchObject({ kind: 'output', text: 'too young\n', gone: ['e'] })
+    const said = explain(event, s.timeline.at(18), s.timeline.at(19))
+    expect(said.what.en).toBe('The program prints `too young`. The block ends right after that, so `e` leaves its scope.')
+    expect(said.what.ar).toBe('يطبع البرنامج `too young`. وتنتهي الكتلة بعد ذلك مباشرة، فيخرج `e` من نطاقه (scope).')
+    expect(said.why?.en).toContain('`e` disappears because its block is over, not because of the printing.')
+    expect(said.why?.ar).toContain('يختفي `e` لأن كتلته انتهت، وليس بسبب الطباعة.')
+  })
+  it('names a variable that leaves its scope in a print step, and only there', () => {
+    for (const s of all) s.trace.events.forEach((event, i) => {
+      if (event.kind !== 'output') return
+      const { what } = explain(event, s.timeline.at(i - 1), s.timeline.at(i))
+      expect([s.id, i, /leaves? (its|their) scope/.test(what.en), /نطاق/.test(what.ar)]).toEqual([s.id, i, !!event.gone, !!event.gone])
+    })
+  })
+  it('never says that a print statement cannot change memory: println(i++) does', () => {
+    for (const s of all) s.trace.events.forEach((event, i) => {
+      if (event.kind !== 'output') return
+      const { why } = explain(event, s.timeline.at(i - 1), s.timeline.at(i))
+      expect(why?.en).not.toMatch(/changes nothing/)
+      expect(why?.ar).not.toMatch(/لا تغيّر شيئًا/)
+    })
+  })
   it('exception-path: catch creates no variable, no object and no frame', () => {
     const s = sample('exception-path')
     const [before, caught, bound] = [16, 17, 18].map((i) => s.timeline.at(i))

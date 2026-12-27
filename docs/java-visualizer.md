@@ -61,7 +61,7 @@ Every event is **complete** when its state is shown. The marked code is what has
 | `collection` | A method of `ArrayList` or `LinkedList` ended | The list and its nodes |
 | `branch` | The condition of an `if` is known | - |
 | `loop` | One check of a loop condition is done, also the last one, which is `false` | Variables of a loop that ended disappear |
-| `output` | The text is printed | Console |
+| `output` | The text is printed | Console. If the block ends right after it, its variables disappear too, and the text says that this is not because of the printing |
 | `method-return` | The result is known, the frame is still there | The result appears in the frame |
 | `constructor-exit` | The constructor is done | - |
 | `frame-pop` | The call is over, normally or because of an exception | The frame disappears |

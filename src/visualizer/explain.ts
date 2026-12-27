@@ -177,9 +177,18 @@ function explainKind(event: ExecutionEvent, before: ExecutionState, after: Execu
             ? text('So the body of the loop runs now. After it, the condition is checked again.', 'لذلك يعمل جسم الحلقة الآن. ثم يُفحص الشرط من جديد.')
             : text(`The loop ends, and the program goes on below it.${event.gone?.length ? ` ${event.gone.map(code).join(', ')} existed only inside.` : ''}`, `تنتهي الحلقة ويكمل البرنامج بعدها.${event.gone?.length ? ` وكان ${event.gone.map(code).join(' و')} موجودًا داخلها فقط.` : ''}`),
         }
-    case 'output': return {
-      what: text(`The program prints ${code(event.text.replace(/\n$/, '') || ' ')}.`, `يطبع البرنامج ${code(event.text.replace(/\n$/, '') || ' ')}.`),
-      why: text('First Java works out the value between the parentheses, then `System.out` prints it. Printing changes nothing in memory.', 'تحسب Java القيمة الموجودة بين القوسين أولًا، ثم تطبعها `System.out`. والطباعة لا تغيّر شيئًا في الذاكرة.'),
+    case 'output': {
+      const printed = code(event.text.replace(/\n$/, '') || ' ')
+      const gone = (event.gone ?? []).map(code)
+      const [one, list] = [gone.length === 1, gone.join(', ')]
+      return {
+        what: gone.length
+          ? text(`The program prints ${printed}. The block ends right after that, so ${list} ${one ? 'leaves its' : 'leave their'} scope.`, `يطبع البرنامج ${printed}. وتنتهي الكتلة بعد ذلك مباشرة، ${one ? `فيخرج ${list} من نطاقه` : `فتخرج المتغيرات ${gone.join('، ')} من نطاقها`} (scope).`)
+          : text(`The program prints ${printed}.`, `يطبع البرنامج ${printed}.`),
+        why: gone.length
+          ? text(`Two things happen here. First \`System.out\` prints the value between the parentheses. Then the block is over. ${list} ${one ? 'disappears because its' : 'disappear because their'} block is over, not because of the printing.`, `يحدث هنا أمران. أولًا تطبع \`System.out\` القيمة الموجودة بين القوسين. ثم تنتهي الكتلة. ${one ? `يختفي ${list} لأن كتلته انتهت` : `تختفي ${gone.join('، ')} لأن كتلتها انتهت`}، وليس بسبب الطباعة.`)
+          : text('First Java works out the value between the parentheses. This can change memory, as in `println(i++)`. Then `System.out` prints the result, and that only adds text to the output.', 'تحسب Java القيمة الموجودة بين القوسين أولًا. وقد يغيّر هذا الحساب الذاكرة، كما في `println(i++)`. ثم تطبع `System.out` النتيجة، وهذا يضيف نصًا إلى المخرجات فقط.'),
+      }
     }
     case 'method-return': return event.value
       ? {
