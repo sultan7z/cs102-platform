@@ -1,7 +1,7 @@
 import type { ExecutionTrace } from '../../content/visualizer/types.ts'
 import type { Files } from '../../content/types.ts'
-import { apply, START, TraceError, type ExecutionState } from './engine.ts'
-import { references } from './memory.ts'
+import { apply, START, TraceError, type ExecutionState, type Timeline } from './engine.ts'
+import { reachable, references } from './memory.ts'
 
 const creates = ['allocate', 'allocate-array', 'collection']
 
@@ -14,6 +14,27 @@ export function checkState(state: ExecutionState): string[] {
   if (state.flying && !ids.includes(state.flying)) problems.push(`the exception ${state.flying} does not exist`)
   state.frames.forEach((f, i) => { if (i && f.id <= state.frames[i - 1].id) problems.push('the frames are not in the order of the calls') })
   for (const m of state.moving) if (!state.frames.some((f) => f.id === m.frame)) problems.push('a value waits for a call that is over')
+  return problems
+}
+
+/**
+ * Objects that nothing led to, and that something leads to again. No program in a trace can do that:
+ * without a reference there is no way to get one. So the state in between has lost a reference that Java still had.
+ */
+export function comeBack({ length, at }: Timeline): string[] {
+  const lost = new Map<string, number>()
+  const problems: string[] = []
+  for (let step = 0; step < length; step++) {
+    const state = at(step)
+    const alive = reachable(state)
+    for (const { id } of state.heap) {
+      if (!alive.has(id)) lost.set(id, lost.get(id) ?? step)
+      else if (lost.has(id)) {
+        problems.push(`${id} is lost at event ${lost.get(id)} and back at event ${step}`)
+        lost.delete(id)
+      }
+    }
+  }
   return problems
 }
 

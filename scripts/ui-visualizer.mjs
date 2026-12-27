@@ -16,10 +16,12 @@ const look = () => {
   const box = (el) => el.getBoundingClientRect()
   for (const slot of document.querySelectorAll('.slot')) {
     const name = box(slot.querySelector('.name')), value = box(slot.querySelector('.value')), all = box(slot)
-    if (name.right > value.left + 1) problems.push(`the name covers the value: ${slot.innerText}`)
+    // A long value stands on the line below its name. That is no overlap.
+    if (name.right > value.left + 1 && name.bottom > value.top + 1) problems.push(`the name covers the value: ${slot.innerText}`)
     if (value.right > all.right + 1 || value.bottom > all.bottom + 1 || name.bottom > all.bottom + 1) problems.push(`text leaves its row: ${slot.innerText}`)
-    if (slot.querySelector('.name').scrollWidth > slot.querySelector('.name').clientWidth + 1) problems.push(`name cut off: ${slot.innerText}`)
+    for (const part of slot.querySelectorAll('.name, .value')) if (part.scrollWidth > part.clientWidth + 1) problems.push(`${part.className} cut off: ${slot.innerText}`)
   }
+  for (const el of document.querySelectorAll('.inspector h4, .inspector dd')) if (el.scrollWidth > el.clientWidth + 1) problems.push(`text leaves the details: ${el.innerText}`)
   for (const title of document.querySelectorAll('.object .title')) if (title.scrollWidth > title.clientWidth + 1) problems.push(`title cut off: ${title.innerText}`)
   const cards = [...document.querySelectorAll('.frame, .object, .class-area')].map((el) => [el, box(el)])
   cards.forEach(([a, p], i) => cards.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) problems.push(`two cards overlap: ${a.innerText.slice(0, 20)} and ${b.innerText.slice(0, 20)}`) }))
@@ -86,12 +88,19 @@ export function visualizerUses({ open, visit, inspect, database, expectEqual, pi
       for (const id of examples) {
         await show(page, id)
         const last = await total(page)
-        for (const step of [Math.round(last * 0.35), Math.round(last * 0.7), last - 3]) {
+        // The names of exceptions are the longest ones, and they are in the stack only for a moment.
+        const catching = id === 'exception-path' ? [18, 19] : []
+        for (const step of [Math.round(last * 0.35), Math.round(last * 0.7), last - 3, ...catching]) {
           await jump(page, step)
           await settle(page)
-          if (await page.locator('.viz.wide').count()) { await note(`${id} ${step}`); continue }
+          if (await page.locator('.viz.wide').count()) {
+            if (step === catching[0]) await page.locator('.object .title').click()
+            await note(`${id} ${step}`)
+            continue
+          }
           for (const tab of TABS) {
             await page.locator(`#tab-${tab}`).click()
+            if (step === catching[0] && tab === 'heap') await page.locator('.object .title').click()
             await settle(page)
             await note(`${id} ${step} ${tab}`)
             must(await place(page) === step, `${id}: the step is lost when the view changes`)
@@ -247,6 +256,50 @@ export function visualizerUses({ open, visit, inspect, database, expectEqual, pi
       await page.getByLabel('Only the running call').check()
       must(rows === 4 && await page.locator('.frame .slot').count() === 1 && await page.locator('.frame').count() === 5, 'only the running call is open')
       await context.close()
+    },
+    async 'visualizer: a caught exception is never shown as lost before its block is over, in both languages'() {
+      const words = {
+        en: { lost: 'Nothing leads here any more', flying: 'only the exception that is on its way', caught: 'main(): caught exception, not stored yet', stack: 'operand stack', no: 'It is not a variable of the program', e: 'main(): e', gone: 'garbage collection', badge: ['thrown', 'caught'] },
+        ar: { lost: 'لا يقود إليه أي مرجع الآن', flying: 'الاستثناء الذي في طريقه الآن فقط', caught: 'main(): استثناء مُلتقَط لم يُحفظ في متغير بعد', stack: 'operand stack', no: 'وهو ليس متغيرًا في البرنامج', e: 'main(): e', gone: 'garbage collection', badge: ['مرمي', 'مُلتقَط'] },
+      }
+      for (const [width, height] of [[1440, 900], [390, 844]]) for (const lang of ['en', 'ar']) {
+        const { page, context } = await start({ width, height, lang, full: lang === 'ar' }, 'exception-path', 17)
+        const w = words[lang], phone = width < 1024
+        if (phone) await page.locator('#tab-heap').click()
+        await page.locator('.object .title').click()
+        const plain = (s) => s.replace(/[\u2066-\u2069\u200b]/g, '').replace(/\s+/g, ' ')
+        const seen = async () => ({ card: plain(await page.locator('.object').innerText()), facts: plain(await page.locator('.inspector').innerText()), lost: await page.locator('.object.lost').count() })
+        const expected = {
+          17: ({ card, facts, lost }) => !lost && card.includes(w.badge[0]) && facts.includes(w.flying) && !facts.includes(w.gone),
+          18: ({ card, facts, lost }) => !lost && !card.includes(w.lost) && card.includes(w.badge[1]) && (!phone || card.includes(w.caught)) && facts.includes(w.caught) && facts.includes(w.stack) && facts.includes(w.no) && !facts.includes(w.gone),
+          19: ({ card, facts, lost }) => !lost && (!phone || card.includes(w.e)) && facts.includes(w.e) && !facts.includes(w.stack) && !facts.includes(w.gone),
+          20: ({ card, facts, lost }) => lost === 1 && card.includes(w.lost) && facts.includes(w.gone),
+        }
+        const check = async (step, way) => {
+          await settle(page)
+          must(await place(page) === step, `${way}: at ${await place(page)}`)
+          const now = await seen()
+          must(expected[step](now), `${width} ${lang}, step ${step}, ${way}: ${JSON.stringify(now)}`)
+        }
+        const [restart, back, next] = [0, 1, 2].map((i) => page.locator('.transport .tool').nth(i))
+        for (const step of [18, 19, 20]) { await next.click(); await check(step, 'forward') }
+        for (const step of [19, 18, 17]) { await back.click(); await check(step, 'back') }
+        for (const step of [20, 18, 19, 17, 18]) { await jump(page, step); await check(step, 'jump') }
+        await restart.click()
+        await jump(page, 18)
+        await check(18, 'after a restart')
+        await picture(page, `visualizer-caught-${width}-${lang}`)
+        // The place in the call is named by words and has no type, so nobody takes it for a variable.
+        if (phone) await page.locator('#tab-stack').click()
+        const row = page.locator('.frame.active .slot')
+        must(await row.count() === 1 && plain(await row.innerText()).includes(w.caught.slice(8)), `the row in the call: ${await row.allInnerTexts()}`)
+        await row.click()
+        const slot = plain(await page.locator('.inspector').innerText())
+        must(slot.includes(w.caught.slice(8)) && slot.includes(w.stack) && !/Declared type|النوع المعلن/.test(slot), slot)
+        must(await page.locator('.inspector h4 code').count() === 0, 'words are shown as code')
+        if (!phone) must(await page.locator('.wires .lit').count() === 1, 'no arrow to the exception')
+        await context.close()
+      }
     },
     async 'visualizer: the console adds the new output, marks it and takes it back'() {
       const { page, context } = await start({}, 'constructor-order', 16)

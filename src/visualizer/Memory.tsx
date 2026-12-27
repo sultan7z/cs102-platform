@@ -2,8 +2,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import type { HeapObject, JavaValue, StackFrame, Variable } from '../../content/visualizer/types.ts'
 import { useT } from '../lib/i18n.tsx'
 import { Pointer } from '../ui/Icon.tsx'
-import { valueText } from './describe.ts'
-import type { ExecutionState } from './engine.ts'
+import { MOVING, valueText } from './describe.ts'
+import type { ExecutionState, Moving } from './engine.ts'
 import { wires, type Box, type Port, type Wire } from './layout.ts'
 import { keys, references, shortMethod, type Reference } from './memory.ts'
 
@@ -20,17 +20,19 @@ export interface View {
 
 const pointsAt = (list: Reference[], selected?: Selected) => (selected && 'slot' in selected ? list.find((r) => r.key === selected.slot)?.to : undefined)
 
-/** How a holder of a reference is named in a list, such as "main: s1" or "Node#1: next". */
-const holderName = ({ slot }: Reference) => {
+/** How a holder of a reference is named in a list, such as "main(): s1" or "Node#1: next". */
+function Holder({ slot }: Reference) {
+  const t = useT()
   const { holder } = slot
-  if (holder.in === 'frame') return `${shortMethod(holder.frame.method)}: ${slot.name}`
-  return `${holder.in === 'class' ? holder.name : holder.object.id}: ${slot.name}`
+  const place = holder.in === 'frame' ? shortMethod(holder.frame.method) : holder.in === 'class' ? holder.name : holder.object.id
+  if (slot.kind === 'moving') return <><code dir="ltr">{place}:</code> {t(MOVING[slot.name as Moving['from']])}</>
+  return <code dir="ltr">{place}: {slot.name}</code>
 }
 
 export function Holders({ list, flying }: { list: Reference[]; flying: boolean }) {
   const t = useT()
   if (!list.length) return flying ? t('only the exception that is on its way') : t('the running expression')
-  return list.map((r, i) => <span key={r.key}>{i > 0 && t.comma}<code dir="ltr">{holderName(r)}</code></span>)
+  return list.map((r, i) => <span key={r.key}>{i > 0 && t.comma}<Holder {...r} /></span>)
 }
 
 function Row({ view, id, name, type, value, note }: { view: View; id: string; name: string; type?: string; value: JavaValue; note?: ReactNode }) {
@@ -92,7 +94,7 @@ function Frame({ view, frame, active, closed }: { view: View; frame: StackFrame;
           {frame.variables.map((v: Variable) => <Row key={v.name} view={view} id={keys.variable(frame.id, v.name)} name={v.name} type={v.type} value={v.value} />)}
           {!frame.self && !frame.variables.length && !frame.returns && !moving && <p className="nothing" dir="auto">{t('no variables yet')}</p>}
           {frame.returns && <Row view={view} id={keys.returns(frame.id)} name="return" value={frame.returns} />}
-          {moving && <Row view={view} id={keys.moving(frame.id)} name={moving.from === 'new' ? t('new object, not stored yet') : t('result of the call')} value={moving.value} />}
+          {moving && <Row view={view} id={keys.moving(frame.id)} name={t(MOVING[moving.from])} value={moving.value} />}
         </>
       )}
     </section>
@@ -105,13 +107,14 @@ function Card({ view, object, incoming }: { view: View; object: HeapObject; inco
   const chosen = selected && 'object' in selected && selected.object === object.id
   const target = pointsAt(references(state), selected) === object.id
   const lost = !alive.has(object.id)
+  const caught = state.moving.some((m) => m.from === 'caught' && m.value.kind === 'reference' && m.value.id === object.id)
   // References stand in rows, so that each has room for its arrow. Plain values stand side by side, like the cells of an array.
   const inRows = object.shape === 'list' || object.elements?.some((v) => v.kind === 'reference')
   return (
     <section className={`object ${object.shape}${changed.has(object.id) ? ' fresh' : ''}${chosen || target ? ' linked' : ''}${lost ? ' lost' : ''}${state.flying === object.id ? ' flying' : ''}`} data-object={object.id}>
       <button type="button" className="title" aria-pressed={!!chosen} onClick={() => onSelect(chosen ? undefined : { object: object.id })}>
         {changed.has(object.id) && <Pointer />}<code>{object.id}</code>
-        <small dir="auto">{state.flying === object.id ? t('thrown') : object.internal ? t('inside the list') : object.library ? t('Java library') : object.shape === 'array' ? t('array') : t('object')}</small>
+        <small dir="auto">{state.flying === object.id ? t('thrown') : caught ? t('caught') : object.internal ? t('inside the list') : object.library ? t('Java library') : object.shape === 'array' ? t('array') : t('object')}</small>
       </button>
       {object.fields?.map((f) => <Row key={f.name} view={view} id={keys.field(object.id, f.name)} name={f.name} type={f.type} value={f.value} note={f.owner && f.owner !== object.type ? <small dir="auto">{t('from {name}', { name: f.owner })}</small> : undefined} />)}
       {!object.fields?.length && !object.elements && <p className="nothing" dir="auto">{t('no fields')}</p>}

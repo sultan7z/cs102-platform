@@ -16,7 +16,7 @@ import type { Text } from '../content/types.ts'
 import { createTimeline, type ExecutionState } from '../src/visualizer/engine.ts'
 import { references } from '../src/visualizer/memory.ts'
 import { answer, locate } from '../src/visualizer/questions.ts'
-import { validateTrace } from '../src/visualizer/validate.ts'
+import { comeBack, validateTrace } from '../src/visualizer/validate.ts'
 import { jdk, jdkEnv, runOnJdk8 } from './jdk.ts'
 
 interface Memory {
@@ -194,6 +194,7 @@ for (const { id, example } of examples) {
   if (broken.length) continue
   const wrong = compare(trace.events, recording)
   if (wrong) { fail(id, wrong); continue }
+  comeBack(createTimeline(trace)).forEach((p) => fail(id, p))
   const disorder = lineOrder(trace.events, plain.get(`${id}/lines`)!.runs[0].events)
   if (disorder) fail(id, disorder)
   const { planted, missed } = plantMistakes(trace, example, recording)

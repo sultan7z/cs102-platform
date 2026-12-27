@@ -9,7 +9,7 @@ import { explain } from './explain.ts'
 import { prepare } from './load.ts'
 import { reachable, references, slots } from './memory.ts'
 import { all, files, sample } from './samples.ts'
-import { checkState } from './validate.ts'
+import { checkState, comeBack } from './validate.ts'
 
 type Sample = (typeof all)[number]
 const of = <K extends EventKind>(s: Sample, kind: K) => s.trace.events.filter((e): e is Extract<ExecutionEvent, { kind: K }> => e.kind === kind)
@@ -78,6 +78,13 @@ describe.each(all.map((s) => [s.id, s] as const))('%s', (_, s) => {
       if (e.kind === 'frame-pop') expect(open.pop()).toBe(e.id)
     }
     expect(open).toEqual([])
+  })
+  it('never leads again to an object that nothing led to', () => expect(comeBack(s.timeline)).toEqual([]))
+  it('leads to every new object from its first step on', () => {
+    states.forEach((state, i) => {
+      const known = new Set(states[i - 1]?.heap.map((o) => o.id))
+      for (const o of state.heap) if (!known.has(o.id)) expect(reachable(state)).toContain(o.id)
+    })
   })
   it('only adds to the console, and ends with the output of the real run', () => {
     const texts = states.map((x) => x.console.map((c) => c.text).join(''))
@@ -245,6 +252,32 @@ describe('meaning of the examples', () => {
         for (const sentence of said?.en.split(/(?<=[.:]) /) ?? []) if (/by reference/.test(sentence)) expect(sentence).toMatch(/does not|has only pass by value/)
       }
     }
+  })
+  it('exception-path: something holds the exception from new until the block of catch is over', () => {
+    const s = sample('exception-path')
+    const id = 'IllegalArgumentException#1'
+    const owner = (step: number) => {
+      const state = s.timeline.at(step - 1)
+      return [...state.flying === id ? ['in flight'] : [], ...references(state).filter((r) => r.to === id).map((r) => (r.slot.kind === 'moving' ? r.slot.name : r.key))]
+    }
+    // The steps count from 1, as on the page.
+    const wanted: Record<number, string[]> = {
+      10: ['new'], 11: ['in flight'], 12: ['in flight'], 13: ['in flight'], 14: ['in flight'], 15: ['in flight'], 16: ['in flight'], 17: ['in flight'],
+      18: ['caught'], 19: ['v/1/e'], 20: [], 21: [], 24: [],
+    }
+    const steps = Object.keys(wanted).map(Number)
+    const read = (order: number[]) => Object.fromEntries(order.map((n) => [n, owner(n)]))
+    expect(read(steps)).toEqual(wanted)
+    expect(read([...steps].reverse())).toEqual(wanted)
+    expect(read([24, 18, 10, 19, 17, 20, 18, 12, 19, 11, 21, 13, 14, 15, 16])).toEqual(wanted)
+    for (const n of steps) expect([n, reachable(s.timeline.at(n - 1)).has(id)]).toEqual([n, wanted[n].length > 0])
+  })
+  it('exception-path: catch creates no variable, no object and no frame', () => {
+    const s = sample('exception-path')
+    const [before, caught, bound] = [16, 17, 18].map((i) => s.timeline.at(i))
+    expect(caught.frames.map((f) => f.variables)).toEqual([[]])
+    expect([caught.heap, bound.heap]).toEqual([before.heap, before.heap])
+    expect(value(bound, 'e')).toBe('IllegalArgumentException#1')
   })
   it('keeps the class and the label of an object for the whole run', () => {
     for (const s of all) {

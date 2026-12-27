@@ -225,7 +225,7 @@ function explainKind(event: ExecutionEvent, before: ExecutionState, after: Execu
       why: text(`It runs with or without an exception. ${code(event.id)} waits until it is finished.`, `إنه يعمل سواء رُمي استثناء أم لا. وينتظر ${code(event.id)} حتى ينتهي.`),
     }
     case 'catch': return {
-      what: text(`The block ${code(`catch (${event.type} ...)`)} catches ${code(event.id)}.`, `يلتقط الجزء ${code(`catch (${event.type} ...)`)} الاستثناء ${code(event.id)}.`),
+      what: text(`The block ${code(`catch (${event.type} ...)`)} catches ${code(event.id)}. The reference to it is not in a variable yet.`, `يلتقط الجزء ${code(`catch (${event.type} ...)`)} الاستثناء ${code(event.id)}. ولم يُحفظ المرجع إليه في متغير بعد.`),
       why: text('The class of the exception fits the type in the `catch`. The search is over.', 'صنف الاستثناء يناسب النوع المكتوب في `catch`. وقد انتهى البحث.'),
     }
   }

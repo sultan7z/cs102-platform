@@ -1,4 +1,5 @@
 import type { ExecutionEvent, JavaValue } from '../../content/visualizer/types.ts'
+import type { Moving } from './engine.ts'
 
 const escaped = (text: string, quote: string) => text.replace(/[\\\n\t\0]/g, (c) => ({ '\\': '\\\\', '\n': '\\n', '\t': '\\t', '\0': '\\u0000' })[c]!).replaceAll(quote, `\\${quote}`)
 
@@ -38,6 +39,9 @@ export const EVENTS = {
   catch: 'Exception is caught',
   finally: 'finally runs',
 } as const satisfies Record<ExecutionEvent['kind'], string>
+
+/** A value on its way has no name in the program, so words say what it is. They must not look like code. */
+export const MOVING: Record<Moving['from'], string> = { new: 'new object, not stored yet', return: 'result of the call', caught: 'caught exception, not stored yet' }
 
 export const COPIES = { primitive: 'Primitive value is copied', reference: 'Reference is copied' } as const
 

@@ -2,8 +2,8 @@ import type { ClassArea, ExecutionEvent, ExecutionTrace, HeapObject, JavaValue, 
 
 export interface ConsoleEvent { readonly step: number; readonly text: string }
 
-/** A value between two events: a new object that is not stored yet, or a result that went back to the caller. */
-export interface Moving { readonly value: JavaValue; readonly from: 'new' | 'return'; /** The call that waits for it. */ readonly frame: number }
+/** A value between two events, which Java has on the operand stack: a new object that is not stored yet, a result that went back to the caller, or an exception that `catch` has just taken. */
+export interface Moving { readonly value: JavaValue; readonly from: 'new' | 'return' | 'caught'; /** The call that waits for it. */ readonly frame: number }
 
 /** Everything that is drawn for one step. It is never changed after it was made. */
 export interface ExecutionState {
@@ -56,6 +56,9 @@ export function apply(state: ExecutionState, event: ExecutionEvent): ExecutionSt
     if (heap.some((o) => o.id === object.id)) fail(`${object.id} exists already`)
     heap = [...heap, object]
   }
+
+  // The first instruction of a handler stores the exception in the variable of `catch`. So whatever follows, this value has left the operand stack.
+  moving = moving.filter((m) => m.from !== 'caught')
 
   switch (event.kind) {
     case 'program-start': break
@@ -168,6 +171,7 @@ export function apply(state: ExecutionState, event: ExecutionEvent): ExecutionSt
       if (flying !== event.id) fail(`${event.id} was not thrown`)
       flying = undefined
       settle()
+      moving = [...moving, { value: { kind: 'reference', id: event.id }, from: 'caught', frame: top().id }]
       break
     default: fail('this kind of event is not supported')
   }

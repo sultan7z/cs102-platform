@@ -3,7 +3,7 @@ import type { ExecutionEvent, HeapObject } from '../../content/visualizer/types.
 import { apply, createTimeline, START, TraceError, type ExecutionState } from './engine.ts'
 import { changes, columns, keys, reachable, references } from './memory.ts'
 import { at, end, inMain, int, longTrace, none, ref } from './samples.ts'
-import { checkState, validateTrace } from './validate.ts'
+import { checkState, comeBack, validateTrace } from './validate.ts'
 
 const run = (events: ExecutionEvent[]) => events.reduce(apply, START)
 const variable = (s: ExecutionState, name: string) => s.frames.at(-1)!.variables.find((v) => v.name === name)?.value
@@ -131,6 +131,73 @@ describe('objects that the program can still get to', () => {
   it('counts none of them after the only way in is gone, although they still refer to each other', () => {
     const s = run([...chain, assign('first', none)])
     expect([reachable(s).size, s.heap.length, references(s).length]).toEqual([0, 3, 2])
+  })
+})
+
+describe('a caught exception', () => {
+  const id = 'Error#1'
+  const error: HeapObject = { id, type: 'Error', shape: 'object', fields: [], library: true }
+  const thrown = inMain(push(2), { kind: 'allocate', at, object: error }, { kind: 'throw', at, id })
+  const unwound: ExecutionEvent[] = [...thrown, { kind: 'propagate', at, id, runs: 'Main.m2()' }, { kind: 'frame-pop', at, id: 2 }]
+  const caught: ExecutionEvent[] = [...unwound, { kind: 'catch', at, id, type: 'Error' }]
+  const bound: ExecutionEvent[] = [...caught, { kind: 'declare', at, name: 'e', type: 'Error', value: ref(id) }]
+  const waiting = [{ value: ref(id), from: 'caught', frame: 1 }]
+
+  it('is held by the running call until the variable of catch has it', () => {
+    const s = run(caught)
+    expect(s.flying).toBeUndefined()
+    expect(s.moving).toEqual(waiting)
+    expect([...reachable(s)]).toEqual([id])
+    expect(checkState(s)).toEqual([])
+  })
+  it('is no variable of the program before it is stored', () => {
+    expect(run(caught).frames[0].variables).toEqual([])
+    expect(references(run(caught)).map((r) => [r.key, r.slot.kind, r.slot.type])).toEqual([[keys.moving(1), 'moving', undefined]])
+  })
+  it('belongs only to the variable afterwards, and is still the same object', () => {
+    const [before, after] = [run(caught), run(bound)]
+    expect(after.moving).toEqual([])
+    expect(references(after).map((r) => r.key)).toEqual([keys.variable(1, 'e')])
+    expect(after.heap).toEqual(before.heap)
+    expect(comeBack(createTimeline({ events: bound }))).toEqual([])
+  })
+  it('is lost when the block of catch ends, and nothing else holds it', () => {
+    const s = run([...bound, { kind: 'output', at, text: 'x', gone: ['e'] }])
+    expect([s.moving.length, s.flying, reachable(s).size, s.heap.length]).toEqual([0, undefined, 0, 1])
+  })
+  it('stays when the block stored it elsewhere', () => {
+    const s = run([...inMain(declare('kept', none)), ...bound.slice(2), { kind: 'assign', at, name: 'kept', type: 'Error', value: ref(id), from: 'e', gone: ['e'] }])
+    expect(references(s).map((r) => r.key)).toEqual([keys.variable(1, 'kept')])
+  })
+  // Java stores it with the first instruction of the handler. With an empty block, no event says so.
+  it.each<[string, ExecutionEvent]>([
+    ['a new object', { kind: 'allocate', at, object: point('Point#1') }],
+    ['a call', { kind: 'method-call', at, runs: 'Main.m3()', compiled: 'Main.m3()' }],
+    ['a new frame', push(3)],
+    ['output', { kind: 'output', at, text: 'x' }],
+  ])('is not held any longer than that: %s after an empty block', (_, next) => {
+    const s = run([...caught, next])
+    expect(s.moving.filter((m) => m.from === 'caught')).toEqual([])
+    expect(reachable(s).has(id)).toBe(false)
+  })
+  it('can be thrown again', () => {
+    const s = run([...bound, { kind: 'throw', at, id }])
+    expect([s.flying, s.moving.length, reachable(s).has(id)]).toEqual([id, 0, true])
+  })
+  it('flies through finally, and only a catch takes it', () => {
+    const s = run([...unwound, { kind: 'finally', at, id }, { kind: 'output', at, text: 'x' }])
+    expect([s.flying, s.moving.length, reachable(s).has(id)]).toEqual([id, 0, true])
+  })
+})
+
+describe('objects that come back', () => {
+  it('are found, because a reference was forgotten', () => {
+    const events = inMain({ kind: 'allocate', at, object: point('Point#1') }, declare('a', ref('Point#1')), assign('a', none), assign('a', ref('Point#1')))
+    expect(comeBack(createTimeline({ events }))).toEqual(['Point#1 is lost at event 4 and back at event 5'])
+  })
+  it('are none, when an object is lost for good', () => {
+    const events = inMain({ kind: 'allocate', at, object: point('Point#1') }, declare('a', ref('Point#1')), assign('a', none), ...end)
+    expect(comeBack(createTimeline({ events }))).toEqual([])
   })
 })
 

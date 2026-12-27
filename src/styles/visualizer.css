@@ -36,7 +36,10 @@ main:has(.viz-catalog) { max-width: 60rem; }
 .slot.string .value { color: var(--string); }
 .slot.primitive .value { color: var(--number); }
 .slot.reference .value { color: var(--act); }
-.slot.reference .value { white-space: nowrap; }
+.slot.reference .value { max-width: 100%; }
+/* A long class name takes the next line. It must not cover the name of the variable. */
+.slot.reference { flex-wrap: wrap; }
+.slot.reference .name { flex: 1 1 5rem; }
 /* The dot sits on the edge of the card, where the arrow leaves it. */
 .port { position: absolute; right: -5px; top: calc(50% - 5px); width: 9px; height: 9px; border-radius: 50%; background: var(--act); }
 .narrow .port { display: none; }
@@ -93,6 +96,7 @@ main:has(.viz-catalog) { max-width: 60rem; }
 .inspector h4 { align-items: center; }
 .inspector dl > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .6rem; align-items: baseline; padding: .25rem 0; border-top: 1px solid var(--line); }
 .inspector dt { color: var(--soft); }
+.inspector dd { overflow-wrap: anywhere; }
 .inspector .link { padding: .2rem 0; }
 
 /* What happened */
