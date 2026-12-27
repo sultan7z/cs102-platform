@@ -45,3 +45,6 @@
 | 41 | Below 1024 px one view at a time, no arrows | A small copy of the desktop is not readable. Labels connect instead | The student sees less at once |
 | 42 | Predictions in the visualizer are not saved | Owner's rule for Phase 3.1. They are for thinking, not for marks | The advice does not learn from them |
 | 43 | A caught exception is held by the running call until the next event | Java has it on the operand stack until the handler stores it. The same rule already existed for new objects and results, so recordings stay valid | One more label to explain |
+| 44 | Live events: read the syntax tree of `javac`, change only the bytecode | A changed tree changed programs in three of four experiments. Bytecode alone knows no conditions and no left out variables. [instrumentation-comparison.md](instrumentation-comparison.md) | Two parts instead of one |
+| 45 | The prototype is a folder outside `src/`, and the build does not know it | Nothing unfinished can reach a student, and the way Java runs stays as it is | It repeats the frame page and a small runner |
+| 46 | A live trace is refused as soon as one thing in it is not certain | Same reason as 39. Also a program that JDK 8 runs without a problem can be refused | Free code of students will often be refused at first |

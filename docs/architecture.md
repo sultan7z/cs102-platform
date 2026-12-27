@@ -64,6 +64,8 @@ Nothing of this is saved. `learn` remembers its last result, so pages share one 
 
 Recorded events of real JDK 8 runs, and an engine that turns them into states. Loaded only when its page opens. Rules, events and how to add an example: [java-visualizer.md](java-visualizer.md).
 
+**Live tracing (prototype, not published).** `prototype/live-tracing/` gets the same events from a program that runs in the browser. Only `npm run dev` serves it, and `src/` may not use it: [live-tracing-architecture.md](live-tracing-architecture.md).
+
 `java/recorder/` and `scripts/traces.ts` make and check the recordings. They run only in development and are never part of the site.
 
 ## Routes

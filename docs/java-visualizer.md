@@ -165,15 +165,11 @@ An `&&`, `||` or `?:` that only calculates a value shows its result and not its 
 
 See [performance.md](performance.md). The page and each example are loaded only when they are opened. The service worker stores all of them, so they work without a connection. Nothing comes from CheerpJ.
 
-## Later: Phase 3.2, not started
+## Live events: a prototype
 
-Real events from supported programs that run in the browser. The player needs no change, because it only knows `ExecutionTrace`. Only a new source of events is needed.
+Phase 3.2A showed that supported programs can report the same events while they run in the browser. The player, the engine and the rules for a trace are the ones described here. It is not part of the site: [live-tracing-architecture.md](live-tracing-architecture.md).
 
-- The recorder uses JDI. CheerpJ has no debugger interface, so this way does not exist in the browser.
-- Likely way: change the program before it runs, so that it reports its own events. The site already ships `javac` 8, whose syntax tree can be used from Java in the browser. Changing the tree is safer than changing text. `java/harness/LineRecorder.java` already changes classes on the JDK, but reports lines only.
-- To solve first: labels for objects without keeping them alive or calling the student's `hashCode`, order of evaluation in nested expressions, limits for events, depth and time, and how a program is stopped.
-- The recordings of this phase are the test: the same 16 programs must give the same events in the browser.
-- Interface to keep: `validateTrace` runs on every trace, whatever its source, and a trace says where it came from.
+One rule came from it, also for new recordings: a value must not change while a new object still waits for its place, as in `new Item(a++)`. The engine would show the object as lost. `npm run traces` finds such a program, because the object comes back later. The 16 examples have none.
 
 ## Later: Phase 3.3, not started
 

@@ -1,5 +1,7 @@
 # Performance
 
+Phase 3.2A, live events in a prototype: [live-tracing-performance.md](live-tracing-performance.md). The published site grew by 0.4 kB.
+
 ## Phase 3.1, visualizer
 
 26 December 2026, Chromium in a container. "Before" is the last commit of Phase 2 (`83cda91`). Sizes are gzip, measured with one tool for both.

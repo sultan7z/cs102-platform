@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased: Phase 3.2A, a prototype for live events
+
+**Changed**
+- The visualizer explains the end of a block apart from the printing, and says that a value is worked out before it is printed.
+
+**Behind it**
+- A prototype in `prototype/live-tracing/`, for development only. Programs report their own steps while they run in the browser. It is not part of the site.
+- Found on the way: writing to a field of `null` gives no answer in the browser, and writing into an array of objects that is `null` is ignored. Not corrected yet, see [live-tracing-limitations.md](live-tracing-limitations.md).
+
+**Data**
+- Nothing new is stored. The way Java runs, exercises, mastery, readiness and exams are unchanged.
+
 ## Unreleased: Phase 3.1.1, a caught exception
 
 **Fixed**

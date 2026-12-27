@@ -40,6 +40,11 @@ Six more files came from the independent reviews of Phase 2:
 
 How a trace is proved, and what only a person can check: [java-visualizer.md](java-visualizer.md).
 
+## The prototype for live events
+
+- `prototype/live-tracing/source.test.ts`, part of `npm test`: which answers of Java become a trace, and that the app does not use the prototype.
+- `node prototype/live-tracing/verify.ts`: every supported program on JDK 8, under the debugger and in the browser, with planted mistakes and random programs. What it compares: [live-tracing-prototype.md](live-tracing-prototype.md). Needs JDK 8, Playwright and the network, so it is not in CI.
+
 ## Rules
 
 - Do not weaken or delete a test to get a green result.
