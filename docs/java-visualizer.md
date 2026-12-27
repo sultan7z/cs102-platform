@@ -68,7 +68,7 @@ Every event is **complete** when its state is shown. The marked code is what has
 | `throw` | The exception is thrown | The exception looks for a handler |
 | `propagate` | This call has no handler for it | - |
 | `finally` | A `finally` block starts while an exception passes | - |
-| `catch` | A handler took it | The variable of `catch` follows as `declare` |
+| `catch` | A handler took it | It no longer looks for a handler. The running call holds it until the next event |
 
 `from` names the variable that a value was copied from. So the page can say whether a value was copied or calculated, and for a copy whether it was a primitive value or a reference.
 
@@ -81,7 +81,7 @@ Every event is **complete** when its state is shown. The marked code is what has
 | Card on the heap | One object. Its label, such as `Student#1`, is made by this page: class and order of creation. **It is not an address** |
 | Arrow | The value of one variable, field or element. A reference is a value, not an object of its own |
 | `null` | A value without an arrow. It is not an object |
-| "new object, not stored yet", "result, not stored yet" | A value between two events, for example after `new` and before `=` |
+| "new object, not stored yet", "result of the call", "caught exception, not stored yet" | A value between two events, for example after `new` and before `=`. Java has it on the operand stack of the call. It is not a variable |
 | Dashed card | Nothing leads to the object any more. It *may* be removed by the garbage collector, and the page never says when |
 
 The page always shows the sentence that this is a model. Simplifications, all on purpose:
@@ -92,6 +92,10 @@ The page always shows the sentence that this is a model. Simplifications, all on
 - `ArrayList` is drawn with `size` and its elements. Its inner array with spare room is left out and mentioned. `LinkedList` nodes are how Java 8 does it, not something that the language promises.
 - Of an exception only `message` is shown.
 - A normal end of `try` gives no `finally` event. The lines in the block simply run.
+
+**Who holds an exception.** While it looks for a handler, the state names it as `flying`. `catch` gives it to the running call as a value on its way (`from: 'caught'`), because the JVM puts the reference on the operand stack and the first instruction of the handler, such as `astore_1`, stores it. The event `declare` then gives it to the variable. Any other event ends the holding too: when the block of `catch` is empty, `javac` names no variable, so no `declare` comes. After the block, the exception is held only if the program stored it somewhere.
+
+**An object never comes back.** Without a reference, a program has no way to get one. So an object that nothing leads to must stay so until the end. `comeBack` in `validate.ts` checks this for every state, in `npm test` and in `npm run traces`. It holds for what the recorder accepts. Weak references and `finalize`, which could break it, are not supported.
 
 **Passing arguments.** Java passes by value. For an object, the reference is the value that is copied. Every text says it this way, and a test reads all of them.
 

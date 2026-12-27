@@ -99,4 +99,4 @@ When instructions conflict, this order counts: the user's current request, this 
 
 ## Phases
 
-Phases 0 to 2 are done and reviewed. Phase 3.1, the visualizer with recorded programs, is done and waits for the owner's review. Do not start Phase 3.2, 3.3 or 4, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
+Phases 0 to 2 are done and reviewed. Phase 3.1, the visualizer with recorded programs, is done, and its corrections (3.1.1) wait for the owner's review. Do not start Phase 3.2, 3.3 or 4, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.

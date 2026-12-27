@@ -44,3 +44,4 @@
 | 40 | Strings are drawn in their variable | They never change, and arrows to them hide what matters | The page cannot teach `==` between strings |
 | 41 | Below 1024 px one view at a time, no arrows | A small copy of the desktop is not readable. Labels connect instead | The student sees less at once |
 | 42 | Predictions in the visualizer are not saved | Owner's rule for Phase 3.1. They are for thinking, not for marks | The advice does not learn from them |
+| 43 | A caught exception is held by the running call until the next event | Java has it on the operand stack until the handler stores it. The same rule already existed for new objects and results, so recordings stay valid | One more label to explain |

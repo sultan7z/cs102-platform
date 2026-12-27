@@ -30,11 +30,13 @@ Six more files came from the independent reviews of Phase 2:
 
 ## The visualizer
 
-- `engine.test.ts`: every kind of event, events that cannot be true, states that never change, the same state from every direction, objects that can still be reached, a trace with thousands of events.
+- `engine.test.ts`: every kind of event, events that cannot be true, states that never change, the same state from every direction, objects that can still be reached, who holds a caught exception, a trace with thousands of events.
+- In every example, no object that nothing leads to is reached again later.
 - `playback.test.ts`: one timer at most, stop at the end, by hand and on leaving, questions, speed.
 - `layout.test.ts`: arrows start and end at the right place and go around cards.
 - `traces.test.ts`: the rules above for every step of every example, texts in both languages, and typed values that a teacher would expect: copies, constructor order, dispatch, static fields, lists, recursion, exceptions, and the right answer of every question.
 - `scripts/ui-visualizer.mjs`, part of `npm run ui`: every program in 11 sizes from 320 to 2560 px (overlaps, cut text, arrows that miss), every step forward, backward and by jump, playback, keyboard, details, questions, saved progress unchanged, no other server, offline, broken files, reduced motion. `ONLY=visualizer` runs only these.
+- Tests of time stop the clock of the page with `freeze` before they press Play, and then move it themselves. A clock that is only installed goes on by itself, so a slow computer would change the result. Each step is checked one millisecond before its time and at its time.
 
 How a trace is proved, and what only a person can check: [java-visualizer.md](java-visualizer.md).
 

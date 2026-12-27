@@ -8,7 +8,7 @@ Each phase starts only after the owner approves it. Details of every phase: [SPE
 | 1 | Design, navigation, both languages and themes, workspace, all screens | Done, reviewed |
 | 1.1 | Corrections after the review: safe backups, failures of Java | Done, reviewed |
 | 2 | Mastery, advice, study sessions, repeats, readiness | Done, reviewed |
-| 3.1 | Visualizer with variables, stack and heap, for 16 recorded programs | Done, waiting for review |
+| 3.1 | Visualizer with variables, stack and heap, for 16 recorded programs | Done. Corrections of 3.1.1 wait for review |
 | 3.2 | Events from supported programs that run in the browser | Not started |
 | 3.3 | Programs written by the student, with a list of supported Java | Not started |
 | 4 | Richer lessons, problem bank, Arabic explanations | Not started |

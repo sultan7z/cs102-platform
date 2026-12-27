@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased: Phase 3.1.1, a caught exception
+
+**Fixed**
+- "The path of an exception" said for one step that nothing leads to the exception any more, between `catch` and its variable. It now shows that the running call holds it, and the details say why this is not a variable.
+- A long class name covered the name of its variable, and left the details on a phone.
+
+**Behind it**
+- A new check for every example: an object that nothing leads to is never reached again.
+- The tests of the playback control the clock and no longer depend on the speed of the computer.
+
+**Data**
+- Nothing new is stored. The programs and their recordings are unchanged.
+
 ## Unreleased: Phase 3.1, the visualizer
 
 **New**
