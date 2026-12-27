@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CheerpJ frame of the prototype</title>
+<script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+<script type="module">
+  // The same as public/java/frame.html, with the jar of the tracer. That page is not changed and does not know this one.
+  const at = (file) => '/app' + new URL(file, location.href).pathname;
+  const send = (message) => parent.postMessage(message, location.origin);
+  try {
+    await cheerpjInit({
+      version: 8,
+      status: 'none',
+      natives: { async Java_cs102run_Launcher_emit(lib, stream, text) { send({ type: 'output', stream, text }); } },
+    });
+    const lib = await cheerpjRunLibrary([at('../../java/launcher.jar'), at('tracer.jar'), at('probes.jar'), at('../../java/javac8.jar')].join(':'));
+    const classes = { Launcher: await lib.cs102run.Launcher, Tracer: await lib.cs102run.Tracer };
+    onmessage = async ({ origin, data }) => {
+      if (origin !== location.origin || !data?.method) return;
+      const { id, owner, method, args } = data;
+      try {
+        classes[owner] ??= await lib.cs102run[owner];
+        send({ id, value: String(await classes[owner][method](...args)) });
+      } catch (e) {
+        send({ id, error: String((await e?.toString?.()) ?? e) });
+      }
+    };
+    send({ type: 'ready' });
+  } catch (e) {
+    send({ type: 'fatal', message: String(e?.message ?? e) });
+  }
+</script>

@@ -92,7 +92,7 @@ function Steps({ events, facts, step, onJump }: { events: readonly ExecutionEven
   )
 }
 
-interface Props { loaded: Loaded; title: string; back: string }
+interface Props { loaded: Loaded; title: string; back: string; /** Says where the trace comes from. Without it, the trace is one of the recorded examples. */ proof?: React.ReactNode }
 
 export function Player(props: Props) {
   const asks = useRef(true)
@@ -100,7 +100,7 @@ export function Player(props: Props) {
   return playback ? <Playing {...props} playback={playback} asks={asks} /> : null
 }
 
-function Playing({ loaded, title, back, playback, asks }: Props & { playback: Playback; asks: React.RefObject<boolean> }) {
+function Playing({ loaded, title, back, proof = <Proof />, playback, asks }: Props & { playback: Playback; asks: React.RefObject<boolean> }) {
   const t = useT()
   const wide = useWide()
   const now = useSyncExternalStore(playback.subscribe, playback.get)
@@ -162,7 +162,7 @@ function Playing({ loaded, title, back, playback, asks }: Props & { playback: Pl
 
   if (wide) return (
     <div className="viz wide">
-      <header><h1>{title}</h1><Proof />{switches}</header>
+      <header><h1>{title}</h1>{proof}{switches}</header>
       <div className={`viz-grid${Math.max(...columns.values()) > 0 ? ' deep' : ''}`}>
         <section className="viz-panel source" aria-label={t('Code')}>{code}</section>
         <section className="viz-panel memory" aria-label={t('Memory')}>
@@ -184,7 +184,7 @@ function Playing({ loaded, title, back, playback, asks }: Props & { playback: Pl
   const newest = state.console.at(-1)
   return (
     <div className="viz narrow">
-      <header><h1>{title}</h1><Proof /></header>
+      <header><h1>{title}</h1>{proof}</header>
       <div className="now-strip">
         {heading}
         <p className="now-line" dir="ltr"><i>{line}</i><code>{example.files[file].split('\n')[line - 1].trim()}</code></p>
