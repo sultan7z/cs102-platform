@@ -4,14 +4,14 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "browser": "vite build && node scripts/verify-browser.mjs",
+    "browser": "vite build && node scripts/verify-assignments.ts --browser && node scripts/verify-browser.mjs",
     "dev": "vite",
     "ui": "vite build && node scripts/verify-ui.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "record": "node scripts/verify-content.ts --write",
     "traces": "node scripts/traces.ts",
-    "verify": "node scripts/verify-content.ts && node scripts/traces.ts",
+    "verify": "node scripts/verify-content.ts && node scripts/verify-assignments.ts && node scripts/traces.ts",
     "test": "vitest run",
     "java": "sh java/build.sh"
   },

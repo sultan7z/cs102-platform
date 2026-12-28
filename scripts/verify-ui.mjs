@@ -1147,6 +1147,90 @@ if (process.env.JAVA !== '0') {
   }
 }
 
+if (process.env.JAVA !== '0') {
+  /** Right answers for arrays-2d. The first two also write to null, an array that was never made and an object that does not exist, so Java ends them. The third stays right. */
+  const answers = topics.find((t) => t.id === 'arrays-2d').problems.slice(0, 3).map(({ id, solution }, i) => {
+    const code = solution['Main.java']
+    const line = ['new Team().add("Sara");', 'Team none = null; none.size = 1L;', ''][i]
+    return { item: id, points: 4, wrong: i < 2, files: { 'Main.java': code.replace(/( *static int.*\{)\n/, `    static class Team {\n        String[] members;\n        int count;\n        long size;\n\n        void add(String name) {\n            members[count++] = name;\n        }\n    }\n\n$1\n        ${line}\n`) } }
+  })
+  const wrote = answers.map((a) => !a.wrong)
+  const typeCode = async (page, text) => {
+    await page.waitForSelector('.cm-content')
+    await page.click('.cm-content')
+    await page.keyboard.press('Control+a')
+    await page.keyboard.insertText(text)
+    await page.keyboard.press('Control+Enter')
+  }
+  const examOf = (startedAt) => ({ id: 'quiz-1-7', preset: 'quiz-1', startedAt, minutes: 20, items: answers.map(({ item, points, files }) => ({ kind: 'problem', topic: 'arrays-2d', item, points, files })) })
+  const graded = async (page, what) => {
+    await page.waitForFunction(() => /\d+%/.test(document.querySelector('main h1')?.textContent), undefined, { timeout: 120_000 })
+    await page.waitForFunction(() => !document.querySelector('main [role=status]')?.textContent.trim(), undefined, { timeout: 120_000 })
+    const { attempts, exams } = await database(page)
+    expectEqual(exams[0].items.map((i) => i.score), answers.map((a) => (a.wrong ? 0 : a.points)), `${what}: points`)
+    expectEqual(attempts.map((a) => [a.item, a.correct]).sort(), answers.map((a, i) => [a.item, wrote[i]]), `${what}: one answer for each`)
+  }
+  uses['Java: a write to null in practice is one wrong answer, and right code stays right'] = async () => {
+    const { page, context } = await open({ width: 1440, height: 900, clock: false })
+    for (const [i, { item, files, wrong }] of answers.entries()) {
+      await visit(page, `t/arrays-2d/problem/${item}`)
+      await typeCode(page, files['Main.java'])
+      await page.waitForSelector(wrong ? '.tests .fail:has-text("NullPointerException")' : '.tests .pass', { timeout: 90_000 })
+      if (await page.locator(wrong ? '.tests .pass' : '.tests .fail').count()) throw new Error(`${item}: some tests are wrong`)
+      expectEqual((await database(page)).attempts.map((a) => a.correct), wrote.slice(0, i + 1), `${item}: answers`)
+    }
+    await picture(page, 'java-null-practice')
+    await context.close()
+  }
+  uses['Java: a write to null in a study session is one wrong answer of that session'] = async () => {
+    const { page, context } = await open({ width: 1440, height: 900, clock: false })
+    await older(page, (d) => { d.settings = { ui: 'en' }; d.attempts = []; d.drafts = []; d.exams = [] })
+    await startSession(page, 15)
+    await page.waitForTimeout(300)
+    await page.evaluate((steps) => new Promise((resolve) => {
+      const opening = indexedDB.open('cs102')
+      opening.onsuccess = () => {
+        const store = opening.result.transaction('settings', 'readwrite').objectStore('settings')
+        store.get('learning').onsuccess = ({ target: { result } }) => {
+          result.sessions.at(-1).steps = steps
+          store.put(result, 'learning').onsuccess = () => { opening.result.close(); resolve() }
+        }
+      }
+    }), answers.slice(0, 2).map(({ item }) => ({ kind: 'problem', topic: 'arrays-2d', item, minutes: 5, role: 'practice' })))
+    await page.reload()
+    await page.waitForSelector('.session-bar')
+    await typeCode(page, answers[0].files['Main.java'])
+    await page.waitForSelector('.tests .fail:has-text("NullPointerException")', { timeout: 90_000 })
+    const { attempts, learning } = await database(page)
+    expectEqual(attempts.map((a) => [a.item, a.correct, a.session === learning.sessions.at(-1).id]), [[answers[0].item, false, true]], 'answers')
+    await context.close()
+  }
+  uses['Java: writes to null in an exam get no points, right code does, at once and when Java comes later'] = async () => {
+    for (const late of [false, true]) {
+      const { page, context } = await open({ width: 1440, height: 900, clock: false })
+      await older(page, (d) => { d.settings = { ui: 'en' }; d.attempts = []; d.drafts = []; d.exams = [examOf(Date.now() - 60_000)] })
+      if (late) await page.route('https://cjrtnc.leaningtech.com/**', (route) => route.abort())
+      await visit(page, 'exam/quiz-1-7')
+      for (let i = 1; i < answers.length; i++) await page.click('text=Next question')
+      await finishExam(page)
+      if (late) {
+        await page.waitForSelector('[role=alert]', { timeout: 60_000 })
+        const { attempts, exams } = await database(page)
+        expectEqual([attempts, exams[0].items.map((i) => i.score)], [[], answers.map(() => undefined)], 'without Java')
+        await page.unroute('https://cjrtnc.leaningtech.com/**')
+        await visit(page, '')
+        await page.reload()
+        await visit(page, 'exam/quiz-1-7')
+      }
+      await graded(page, late ? 'later' : 'at once')
+      await page.reload()
+      await graded(page, 'after a reload')
+      await picture(page, `java-null-exam-${late ? 'late' : 'now'}`)
+      await context.close()
+    }
+  }
+}
+
 Object.assign(uses, visualizerUses({ open, visit, inspect, database, expectEqual, picture, origin }))
 
 const { ONLY } = process.env

@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Files } from '../content/types.ts'
@@ -24,6 +24,15 @@ function buildHarness() {
   const sources = ['harness', 'launcher/cs102run'].flatMap((d) => readdirSync(path.join(java, d)).map((f) => path.join(java, d, f)))
   execFileSync(`${jdk}/bin/javac`, ['-XDignore.symbol.file', '-cp', `${jdk}/lib/tools.jar`, '-d', out, ...sources], { env })
   return out
+}
+
+/** Files of the launcher in public/java that differ from what its sources give now. */
+export function staleLauncher() {
+  const jar = mkdtempSync(path.join(tmpdir(), 'launcher-'))
+  execFileSync(`${jdk}/bin/jar`, ['xf', path.join(java, '../public/java/launcher.jar')], { cwd: jar, env })
+  const classes = path.join(buildHarness(), 'cs102run')
+  const saved = path.join(jar, 'cs102run')
+  return [...new Set([...readdirSync(classes), ...readdirSync(saved)])].filter((f) => ![classes, saved].every((d) => existsSync(path.join(d, f))) || !readFileSync(path.join(classes, f)).equals(readFileSync(path.join(saved, f))))
 }
 
 function encode(jobs: Job[]) {
