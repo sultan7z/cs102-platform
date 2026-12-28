@@ -67,6 +67,13 @@ async function chromiumBrowser() {
   await page.goto(url);
   return {
     version: `Chromium ${browser.version()}`,
+    /** MB that JavaScript and the arrays of Java hold after a forced collection. */
+    memory: async () => {
+      const cdp = await page.context().newCDPSession(page);
+      for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage');
+      const { usedSize, backingStorageSize } = await cdp.send('Runtime.getHeapUsage');
+      return (usedSize + backingStorageSize) / 1e6;
+    },
     evaluate: (body, arg) => page.evaluate(`(async (arg) => { ${body} })(${JSON.stringify(arg)})`),
     origins: () => [...requests],
     screenshot: async () => page.screenshot({ fullPage: true }),
@@ -132,6 +139,23 @@ const EXECUTE = `const t = performance.now(); const diagnostics = await window.r
   const run = diagnostics.some((d) => d.error) ? null : await window.runner.run('Main', arg.stdin, arg.depth); return { compileMs, diagnostics, run };`;
 const EXECUTE_ALL = `const t = performance.now(); const errors = (await window.runner.compile(arg.files)).filter((d) => d.error); const compileMs = Math.round(performance.now() - t);
   const outputs = errors.map((e) => e.message); if (!errors.length) for (const [main, stdin] of arg.runs) { const r = await window.runner.run(main, stdin); outputs.push(r.stdout + r.stderr); } return { outputs, compileMs };`;
+/** Compiling again and again must not fill the memory of a phone. The first compiles also load javac itself, so they do not count. */
+const MEMORY = { warm: 30, compiles: 60, limit: 0.25 };
+const EVERYTHING = `import java.util.*; import java.util.function.*;
+public class Main { enum Kind { A, B } static <T extends Comparable<T>> T top(List<T> l) { return Collections.max(l); }
+  class Inner { private int n = 1; } int read() { return new Inner().n; }
+  public static void main(String[] a) { Function<Integer, Integer> f = x -> x + NUMBER; Kind k = Kind.B;
+    switch (k) { case A: break; default: System.out.println(top(Arrays.asList(f.apply(1), 2)) + new Main().read()); } } }`;
+async function memoryTest(browser) {
+  const compile = (times) => browser.evaluate('for (let i = 0; i < arg.times; i++) if ((await window.runner.compile({ "Main.java": arg.code.replace("NUMBER", i) })).some((d) => d.error)) throw new Error("does not compile");', { times, code: EVERYTHING });
+  await compile(MEMORY.warm);
+  const before = await browser.memory();
+  const t = performance.now();
+  await compile(MEMORY.compiles);
+  const compileMs = Math.round((performance.now() - t) / MEMORY.compiles);
+  const each = (await browser.memory() - before) / MEMORY.compiles;
+  return { name: 'memory', compileMs, jankMs: 0, pass: each < MEMORY.limit, want: `less than ${MEMORY.limit} MB left by each compile`, got: `${each.toFixed(2)} MB left by each compile`, note: `${before.toFixed(0)} MB, and ${each.toFixed(2)} more for each compile` };
+}
 const report = {};
 await Promise.all(engines.map(async (browser) => {
   if (browser.failed) return void (report[browser.name] = { failed: String(browser.failed) });
@@ -150,6 +174,7 @@ await Promise.all(engines.map(async (browser) => {
       const jankMs = await browser.evaluate('const j = Math.round(window.jank ?? 0); window.jank = 0; return j;');
       rows.push({ name: test.name, run, jankMs, compileMs, realErr: test.realErr, ...judge(test, diagnostics, run) });
     }
+    if (!content && browser.memory && !wanted.length) rows.push(await memoryTest(browser));
     if (!content) await browser.evaluate('document.getElementById("run").click(); while (document.getElementById("run").disabled) await new Promise(r => setTimeout(r, 50));');
     if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, `${version.split(' ')[0]}.png`), await browser.screenshot());
     report[version] = { loadMs, origins: browser.origins(), rows };
@@ -166,7 +191,7 @@ for (const [version, { failed, loadMs, origins, rows }] of Object.entries(report
   console.log(`\n### ${version}${failed ? ` FAILED ${failed}` : ` compiler ready in ${loadMs} ms ${origins}`}`);
   if (failed) failures++;
   for (const r of rows ?? []) {
-    console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name.padEnd(18)} javac ${r.compileMs} ms, longest page freeze ${r.jankMs} ms`);
+    console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name.padEnd(18)} javac ${r.compileMs} ms, longest page freeze ${r.jankMs} ms${r.note ? `, ${r.note}` : ''}`);
     if (!r.pass) { failures++; const got = r.got.split('\n'); r.want.split('\n').forEach((line, i) => line !== got[i] && console.log(`   jdk8 : ${line}\n   here : ${got[i]}`)); }
   }
 }

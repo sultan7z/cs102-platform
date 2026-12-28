@@ -10,7 +10,7 @@ import { differences } from '../content/differences.ts'
 import { project } from '../content/project.ts'
 import { runtimeErrors } from '../content/runtime-errors.ts'
 import { CLASS_INFO, readDiagram, typeNames } from './diagram.ts'
-import { runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
+import { compiledBy, runOnJdk8, type Job, type Result, type Run } from './jdk.ts'
 
 const write = process.argv.includes('--write')
 /** Topic ids limit the run to those topics, which is quicker while writing content. */
@@ -244,6 +244,10 @@ for (const { id } of guarded) {
 }
 for (const check of checks) check(results)
 
+/** The launcher changes a few classes of javac, so that a compile leaves no memory behind. What javac makes must stay the same, to the byte. */
+const [changed, original] = [true, false].map((launcher) => compiledBy(launcher, jobs))
+jobs.forEach(({ id }, i) => { if (changed[i] !== original[i]) fail(id, `the changed javac gives something else:\n${original[i]}\n${changed[i]}`) })
+
 for (const [id, values] of Object.entries(recorded)) {
   const file = path.join(recordedDir, `${id}.json`)
   const text = JSON.stringify(values, null, 1) + '\n'
@@ -255,5 +259,5 @@ for (const [id, values] of Object.entries(recorded)) {
 
 for (const line of problems) console.error(`FAIL ${line}`)
 const count = topics.map((t) => `${t.id}: ${t.lesson.check.length + t.quiz.length} questions, ${t.traces.length} traces, ${t.bugs.length} bugs, ${t.problems.length} problems`)
-console.log(`${jobs.length + guarded.length} programs run on JDK 8, ${problems.length} failures\n${count.join('\n')}`)
+console.log(`${jobs.length + guarded.length} programs run on JDK 8, ${jobs.length} compiled with and without the changes to javac, ${problems.length} failures\n${count.join('\n')}`)
 process.exit(problems.length ? 1 : 0)
