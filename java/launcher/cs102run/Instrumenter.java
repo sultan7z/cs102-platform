@@ -115,6 +115,11 @@ public class Instrumenter implements Opcodes {
             }
         }
         InsnList start = new InsnList();
+        if ((method.access & (ACC_PRIVATE | ACC_STATIC)) == ACC_PRIVATE && !method.name.equals("<init>")) {
+            // Before enter, so the exception belongs to the line of the call.
+            start.add(new VarInsnNode(ALOAD, 0));
+            start.add(call("receiver", "(Ljava/lang/Object;)V"));
+        }
         start.add(new LdcInsnNode(type.name.replace('/', '.')));
         start.add(new LdcInsnNode(method.name));
         start.add(new LdcInsnNode(type.sourceFile));

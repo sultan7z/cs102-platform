@@ -192,7 +192,7 @@ public class Guard {
         }
     }
 
-    /** CheerpJ often gives no answer when a field of null is written. */
+    /** CheerpJ often gives no answer when a field of null is written, and runs a private method of null. */
     public static void receiver(Object object) {
         if (object == null) {
             throw new NullPointerException();
