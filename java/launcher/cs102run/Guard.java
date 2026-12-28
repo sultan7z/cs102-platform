@@ -118,10 +118,10 @@ public class Guard {
         }
     }
 
+    /** CheerpJ never answers when null is thrown. */
     public static void thrown(Throwable error) {
-        if (error != null) {
-            record(error);
-        }
+        receiver(error);
+        record(error);
     }
 
     public static void caught(Throwable error, int level) {
@@ -192,7 +192,7 @@ public class Guard {
         }
     }
 
-    /** CheerpJ never answers when a field of null is written. */
+    /** CheerpJ often gives no answer when a field of null is written. */
     public static void receiver(Object object) {
         if (object == null) {
             throw new NullPointerException();
