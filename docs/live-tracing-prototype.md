@@ -49,7 +49,7 @@ Also checked: 8 limits, 9 errors, 23 refused programs, a request that asks for h
 Three mistakes were found by it, not by reading the code:
 
 1. **An object looked lost for a moment.** In `new Item(a--)` the new object waits while `a` changes. The engine forgets waiting values when a variable changes. The live events and the debugger agreed, but the picture was wrong. Such programs are now refused (`value-in-transit`), and `readRun` refuses any trace in which something happens to an object that nothing leads to. The same limit exists for new recordings. The 16 published ones are not affected.
-2. **CheerpJ does not finish a write to a field of `null`.** See [live-tracing-limitations.md](live-tracing-limitations.md). The tracer checks first and throws the exception of Java.
+2. **CheerpJ does not finish a write to a field of `null`.** See [live-tracing-limitations.md](live-tracing-limitations.md). The tracer checks first and throws the exception of Java. The launcher of the app does the same since Phase 3.2A.1.
 3. **A planted mistake was none.** The test replaced an output by the text that was already there. It uses another text now. No other rule of `scripts/traces.ts` changed when its comparison moved to `scripts/trace-check.ts`.
 
 ## Example

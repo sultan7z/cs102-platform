@@ -25,7 +25,7 @@ JavaRunner (src/java)  ->  iframe /java/frame.html  ->  CheerpJ 4.3, Java 8
 
 ```
 source files
-  1  javac parses        -> Meaning reads the syntax: everything outside the supported list is refused, with its line
+  1  javac parses        -> Meaning reads the syntax: syntax outside the supported list is refused, with its line (gap: library methods that return arrays)
   2  javac attributes    -> Meaning reads the types: names, conditions, fields, constructors
   3  javac generates     -> class files, with a table that says from which characters each instruction came (-Xjcov)
   4  Weaver              -> adds report calls between the instructions. No instruction is removed or changed

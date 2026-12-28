@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased: Phase 3.2A.1, writing through `null`
+
+**Fixed**
+- Writing to a field of `null` mostly gave no answer, and the app reported that Java was lost. With a private field of a nested class it did nothing. It is now a `NullPointerException`, as in NetBeans.
+- Writing an object into a `null` array did nothing, threw a wrong exception or gave no answer. A class that forgot `new` for its array could pass every test. It is now a `NullPointerException`.
+- An exception in the first statement after an `if`, `else`, loop or `case` named the line before it. A caught exception named the line of its `catch`. Both name the right line now.
+
+**Behind it**
+- `java/launcher` has two new checks and a corrected order of its calls. `launcher.jar` is the only changed file of the site.
+- 764 small programs compare assignments with JDK 8, and three new checks look at the marks they lead to.
+- Two more differences are known and not corrected, see [development-roadmap.md](development-roadmap.md).
+
+**Data**
+- Nothing new is stored. Points, mastery, readiness and the rules for exams are unchanged. Answers that were wrongly saved as right in the past look like all others and stay.
+
 ## Unreleased: Phase 3.2A, a prototype for live events
 
 **Changed**
@@ -7,7 +22,7 @@
 
 **Behind it**
 - A prototype in `prototype/live-tracing/`, for development only. Programs report their own steps while they run in the browser. It is not part of the site.
-- Found on the way: writing to a field of `null` gives no answer in the browser, and writing into an array of objects that is `null` is ignored. Not corrected yet, see [live-tracing-limitations.md](live-tracing-limitations.md).
+- Found on the way: writing to a field of `null` gives no answer in the browser, and writing into an array of objects that is `null` is ignored. Corrected in Phase 3.2A.1.
 
 **Data**
 - Nothing new is stored. The way Java runs, exercises, mastery, readiness and exams are unchanged.

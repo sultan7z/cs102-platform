@@ -25,7 +25,7 @@ Nearly all of it is CheerpJ and `javac`, as in ordinary exercises.
 
 - Most of the difference in "compile" is noise. Three measurements gave different signs.
 - Capturing costs about 16 µs for each event, from the last row, including the text and the check in the page. Reporting one value without an event costs 0.2 µs.
-- Memory that stays in the page after each run: original 0.62 MB, live 0.63 MB. It comes from compiling in CheerpJ. A later phase should start a new Java after a number of runs.
+- Memory that stays in the page after each run: original 0.62 MB, live 0.63 MB. It comes from compiling in CheerpJ, not from running, and grows in a straight line. Planned as Phase 3.2A.2 in [development-roadmap.md](development-roadmap.md).
 - The memory of the Java heap cannot be measured in CheerpJ.
 
 ## Player

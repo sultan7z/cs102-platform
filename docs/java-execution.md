@@ -1,6 +1,6 @@
 # Running Java in the browser
 
-Tested on 25 December 2026, failures of Java on 26 December. Each option was called or run; nothing below is taken from marketing pages alone.
+Tested on 25 December 2026, failures of Java on 26 December, assignments through `null` on 28 December. Each option was called or run; nothing below is taken from marketing pages alone.
 
 ## Decision
 
@@ -20,12 +20,13 @@ Use **CheerpJ 4.3 (Java 8 runtime) with OpenJDK 8's own `javac`**, loaded in an 
 
 `scripts/verify-browser.mjs` compiles and runs each program in `java/cases` with a real JDK 8 (1.8.0_514), then in the browser, and compares standard output, compile errors and whether the program failed.
 
-Chromium 159 and WebKitGTK 2.52.6: **14 of 14 match**, including exception messages and the stack trace lines inside your own files. A real iPhone in Safari (25 December 2026) matched 12 of the 13 programs that existed then. The one that differed, appending to a file, was fixed afterwards and has not been run on the iPhone again.
+Chromium 159: **16 of 16 match**, including exception messages and the stack trace lines inside your own files. WebKitGTK 2.52.6 matched the 14 that existed on 25 December. The two newer ones, `null-field` and `null-array`, have not run there. A real iPhone in Safari (25 December 2026) matched 12 of the 13 programs that existed then. The one that differed, appending to a file, was fixed afterwards and has not been run on the iPhone again.
 
 CheerpJ alone matches 10. `java/launcher` changes the compiled classes just before they run, which adds:
 
 - exception details that CheerpJ leaves out (`/ by zero`, the bad index, the types in a bad cast), plus `NegativeArraySizeException` and `ArrayStoreException`
 - line numbers in stack traces
+- the `NullPointerException` when a field of `null` or an element of a `null` array is written, see below
 - `FileWriter` and `FileOutputStream` that really append
 - a real `StackOverflowError`, `System.exit`, and a 5 second limit for endless loops
 
@@ -42,6 +43,37 @@ Differences that remain, each shown in the app next to the result:
 | Every run starts with an empty folder. NetBeans keeps the files. | Shows a note when a program uses files |
 
 Course answers come from the real JDK, never from the browser.
+
+Two more differences are known and **not** corrected or shown in the app yet: a call of a *private* method on `null` runs the method, and `throw` with `null` gives no answer. See [development-roadmap.md](development-roadmap.md).
+
+## Writing through `null`
+
+| Program, with `null` on the left | JDK 8 | CheerpJ 4.3 without the launcher | Launcher until 28 December | Launcher now |
+|---|---|---|---|---|
+| `x.name = "a"`, any type of field | `NullPointerException` | No answer | Mostly no answer, `lost` after 15 s. Sometimes it went on, for example with a private field of a nested class | `NullPointerException` |
+| `names[0] = "a"`, an array of objects | `NullPointerException` | No answer | Went on, or a wrong `ArrayIndexOutOfBoundsException`, or no answer | `NullPointerException` |
+| `numbers[0] = 1`, an array of primitive values | `NullPointerException` | `NullPointerException` | `NullPointerException` | `NullPointerException` |
+| `x.i++`, `x.i += 1`, `names[0] += "a"` | `NullPointerException`, from the read | Not tested alone | `NullPointerException` | `NullPointerException` |
+
+The first two columns and the last two were observed. The launcher replaces a write into an array by a method of its own, and CheerpJ failed inside that method. Which result came out depended on the code around it, and was the same when the program ran again. So both faults could let a wrong program pass its tests. That compiled code without a check for `null` is the reason is an **inference**: nobody here has read the code that CheerpJ makes.
+
+What the launcher does:
+
+- **Fields.** Before `PUTFIELD` it calls `Guard.receiver` with the object. At that moment the object and the new value are both on the stack, so the right side has already run, once, as in Java. `x.i += f()` reads `x.i` first and fails there, before `f()` runs. That needs no change.
+- **Constructors.** Before `super(...)`, `javac` writes `this$0` and `val$x` to an object that is not ready, and the verifier allows no call with it. These fields are synthetic, always belong to `this`, and source code can't name them, so they get no check.
+- **Arrays.** `Guard.store` checks in the order of Java: `null`, then the index, then the kind of value.
+- **Lines.** The calls that note the line, and the call at the start of a `catch`, stood in reverse order. The first statement after an `if`, `else`, loop or `case` was reported with the line before it, and a caught exception with the line of its `catch`. This was wrong for every exception that has no `throw` in the student's code, not only for `null`.
+
+`scripts/verify-assignments.ts` compares 764 programs, 100 of them random, with JDK 8. `npm run verify` runs them with the launcher on JDK 8 under the strict verifier, which proves that valid programs keep their meaning. Only `npm run browser` proves the exceptions, because a real JDK throws them also without the launcher.
+
+| 764 programs, Chromium 159 | No answer | Wrong result | Only a wrong line | Same as JDK 8 |
+|---|---:|---:|---:|---:|
+| Launcher until 28 December | 174 | 104 | 239 | 247 |
+| Launcher now | 1 | 1 | 0 | 762 |
+
+The two that are left are the known defects above. A program counted as "no answer" here after 4 s, to save time. The app waits 15 s.
+
+Cost, 200,000 rounds of a loop, medians in Chromium: writing an `int` field 4.4 ms before and 7.7 ms now, `String` 4.4 and 5.6, `double` 4.2 and 3.6, an element of `String[]` 86 and 83, an empty loop 2.3 and 1.5. So the check costs a few milliseconds for hundreds of thousands of writes, close to what cannot be told from chance. Compiling is unchanged.
 
 ## When Java itself fails
 
@@ -82,9 +114,12 @@ Needs Node, Playwright with Chromium, JDK 8, and for WebKit `webkit2gtk-driver` 
 ```sh
 npm run java
 npm run build
+node scripts/verify-assignments.ts --browser
 BROWSER=chromium node scripts/verify-browser.mjs
 BROWSER=webkit node scripts/verify-browser.mjs
 ```
+
+`npm run java` gives the same `launcher.jar` for the same sources, byte for byte. `npm run verify` fails when the file does not match them.
 
 ## Third-party code
 
