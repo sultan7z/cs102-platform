@@ -43,7 +43,7 @@ The tracer knows an object only when the program made it with `new`. It accepts 
 | Weak reference after `System.gc()` | Cleared | Kept | Not used |
 | Memory of the Java heap | Known | Always 0 | Not shown |
 
-An earlier version of this page said "ignored" for the second row. That was the result with the launcher of the app, not of CheerpJ alone. Both faults were in the launcher of the app too. They are corrected there in Phase 3.2A.1, see [java-execution.md](java-execution.md#writing-through-null). The tracer still has its own checks.
+An earlier version of this page said "ignored" for the second row. That was the result with the launcher of the app, not of CheerpJ alone. Both faults were in the launcher of the app too. They are corrected there in Phase 3.2A.1, see [java-execution.md](java-execution.md#null). The tracer still has its own checks.
 
 ## Not known
 

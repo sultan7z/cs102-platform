@@ -10,7 +10,7 @@ Each phase starts only after the owner approves it. Details of every phase: [SPE
 | 2 | Mastery, advice, study sessions, repeats, readiness | Done, reviewed |
 | 3.1 | Visualizer with variables, stack and heap, for 16 recorded programs | Done, reviewed |
 | 3.2A | Prototype: events from programs that run in the browser, and the choice of the way | Done, reviewed. Accepted as a proof that it is possible, not for the app |
-| 3.2A.1 | Java that runs in the app: writing through `null`, and the line of an exception | Done, waits for review |
+| 3.2A.1 | Java that runs in the app: `null` in assignments, private calls and `throw`, and the line of an exception | Done, waits for review |
 | 3.2A.2 | Memory that every compile leaves in the page. See below | Not started |
 | 3.2A.3 | Objects that library methods make, in the tracer. See below | Not started |
 | 3.2B | The same for the examples of the site, inside the app | Proposal below, not started |
@@ -51,16 +51,14 @@ Own measurements show the same: 0.62 MB for each compile, in a straight line up 
 
 `"ab".toCharArray()` and `"a,b".split(",")` pass the check of the tracer and then stop with an internal error ([live-tracing-limitations.md](live-tracing-limitations.md#gap-objects-that-the-library-makes)). Either the tracer learns to follow these objects, or it refuses them before the run with a clear reason. All other accepted library methods need the same review. Until then nobody may say that all Java that is not supported is refused before it runs.
 
-## Known defects of Java in the browser
+## Known differences of Java in the browser
 
-Found in Phase 3.2A.1 and **not corrected**, because they are not assignments. `scripts/verify-assignments.ts` runs both, and says when one of them is gone.
+Found in Phase 3.2A.1 and **not corrected**. Both change only the lines of a stack trace, not what a program does. `scripts/verify-assignments.ts` runs them, and says when one of them is gone.
 
 | Program | JDK 8 | In the app |
 |---|---|---|
-| Call of a private method: `other.hidden()` with `other == null` | `NullPointerException` | The method runs. A wrong program can look right |
-| `throw e` with `e == null` | `NullPointerException` | No answer, `lost` after 15 s. Does not count |
-
-Both need one small check at the call and at the `throw`, like the one for fields.
+| An exception that is made on one line and thrown on another | The trace has the place of `new` | The trace has the place of `throw`, also on JDK 8 with the launcher |
+| `Main::method` used with `null`, and the first line of the trace is printed | The line of the student | A line of the lambda without a number |
 
 ## Proposal for Phase 3.2B
 

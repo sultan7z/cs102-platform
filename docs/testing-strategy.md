@@ -4,10 +4,10 @@
 |---|---|---|
 | `npm test` | Pure functions, the learning engine with twelve invented students, the update of old data and its failure, two tabs, backups and recovery copies, failures of Java with a stand-in for its iframe, search, every Arabic text, contrast of both themes | Nothing |
 | `npm run build` | Types and build | Nothing |
-| `npm run verify` | 1505 programs of the course against their recorded output, 764 programs with assignments with and without the launcher, `launcher.jar` against its sources, then `npm run traces` | JDK 8 |
+| `npm run verify` | 1505 programs of the course against their recorded output, 798 programs with assignments and other uses of `null`, with and without the launcher, `launcher.jar` against its sources, then `npm run traces` | JDK 8 |
 | `npm run traces` | 16 programs of the visualizer: every state against the memory of JDK 8, and mistakes planted into every trace | JDK 8 |
 | `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, links to exercises, an exam after an open solution, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, the visualizer in 11 sizes, and real Java | Playwright, network for Java |
-| `npm run browser` | The 764 programs with assignments and the 16 in `java/cases`, `javac` and Java in the browser against JDK 8 | JDK 8, Playwright, network |
+| `npm run browser` | The same 798 programs and the 16 in `java/cases`, `javac` and Java in the browser against JDK 8 | JDK 8, Playwright, network |
 
 `npm run ui` looks for sideways scrolling, controls outside the screen, cut button text and topic titles, controls without a name, targets below 24 px, wrong direction and errors in the console. `ONLY=panes npm run ui` runs one part, `PART=1/3` a third of all checks, so that three can run at the same time, `JAVA=0` skips the CheerpJ download, `SHOTS=<folder>` saves a picture of every screen.
 
@@ -45,11 +45,12 @@ How a trace is proved, and what only a person can check: [java-visualizer.md](ja
 `scripts/assignments.ts` makes small programs, and `scripts/verify-assignments.ts` compares them with JDK 8. No program says what it should print. JDK 8 decides that.
 
 - Every type of field and array, with and without an object: simple, nested, chained, inherited, `+=`, `++`, the value of an assignment, a right side that prints or throws, bad indexes, wrong kinds, constructors, inner and anonymous classes, static fields through `null`.
+- Calls of private, final and normal methods through `null`, method references, and `throw` with and without an exception.
 - Each program does its work twice: inside `try`, `catch` and `finally`, where it prints the exception and its line, and then without them.
 - `SEED=7 RANDOM=300` adds other random programs, `ONLY=<text>` picks some, `LIST=1` names every difference. A difference is "no answer", "wrong result" or "wrong line".
-- With the launcher before Phase 3.2A.1 it reports 512 wrong lines on JDK 8. What it reports in the browser: [java-execution.md](java-execution.md#writing-through-null).
+- With the launcher before Phase 3.2A.1, the first 764 programs had 512 wrong lines on JDK 8. What it reports in the browser: [java-execution.md](java-execution.md#null).
 
-`npm run ui` has three checks with real Java about marks: a class that forgets `new` for its array, a write to a field of `null`, and right code. In practice, in a study session and in an exam, graded at once and later, each wrong program is one wrong answer and right code stays right.
+`npm run ui` has three checks with real Java about marks: a class that forgets `new` for its array, a write to a field of `null`, a private method of `null`, a `throw` of `null`, and right code. In practice, in a study session and in an exam, graded at once and later, each wrong program is one wrong answer and right code stays right.
 
 ## The prototype for live events
 

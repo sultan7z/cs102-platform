@@ -1,16 +1,17 @@
 # Changelog
 
-## Unreleased: Phase 3.2A.1, writing through `null`
+## Unreleased: Phase 3.2A.1, `null` in the browser
 
 **Fixed**
 - Writing to a field of `null` mostly gave no answer, and the app reported that Java was lost. With a private field of a nested class it did nothing. It is now a `NullPointerException`, as in NetBeans.
 - Writing an object into a `null` array did nothing, threw a wrong exception or gave no answer. A class that forgot `new` for its array could pass every test. It is now a `NullPointerException`.
+- Calling a private method on `null` ran the method, so a wrong program could pass. `throw` with `null` gave no answer. Both are now a `NullPointerException`.
 - An exception in the first statement after an `if`, `else`, loop or `case` named the line before it. A caught exception named the line of its `catch`. Both name the right line now.
 
 **Behind it**
-- `java/launcher` has two new checks and a corrected order of its calls. `launcher.jar` is the only changed file of the site.
-- 764 small programs compare assignments with JDK 8, and three new checks look at the marks they lead to.
-- Two more differences are known and not corrected, see [development-roadmap.md](development-roadmap.md).
+- `java/launcher` has new checks for `null` and a corrected order of its calls. `launcher.jar` is the only changed file of the site.
+- 798 small programs compare assignments and other uses of `null` with JDK 8, and three new checks look at the marks they lead to.
+- Two small differences in stack traces are known and not corrected, see [development-roadmap.md](development-roadmap.md).
 
 **Data**
 - Nothing new is stored. Points, mastery, readiness and the rules for exams are unchanged. Answers that were wrongly saved as right in the past look like all others and stay.
