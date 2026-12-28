@@ -294,9 +294,13 @@ public class Guard {
         array[index] = (short) value;
     }
 
+    /** CheerpJ writes objects into null without an exception, so the check for null comes first, as in Java. */
     public static void store(Object[] array, int index, Object value) {
+        if (array == null) {
+            throw new NullPointerException();
+        }
         index(array, index);
-        if (value != null && array != null && array.getClass() != Object[].class && !array.getClass().getComponentType().isInstance(value)) {
+        if (value != null && array.getClass() != Object[].class && !array.getClass().getComponentType().isInstance(value)) {
             throw new ArrayStoreException(value.getClass().getName());
         }
         array[index] = value;
