@@ -85,13 +85,15 @@ public class Instrumenter implements Opcodes {
         }
         int line = 0;
         Set<AbstractInsnNode> passed = new HashSet<>();
-        for (AbstractInsnNode node : code.toArray()) {
+        AbstractInsnNode[] compiled = code.toArray();
+        for (int i = 0; i < compiled.length; i++) {
+            AbstractInsnNode node = compiled[i];
             if (node.getType() == AbstractInsnNode.LABEL) {
                 passed.add(node);
                 if (handlers.contains(node)) {
-                    before(nextInstruction(node), new InsnNode(DUP), new VarInsnNode(ILOAD, levelSlot), call("caught", "(Ljava/lang/Throwable;I)V"));
+                    before(nextInstruction(compiled, i), new InsnNode(DUP), new VarInsnNode(ILOAD, levelSlot), call("caught", "(Ljava/lang/Throwable;I)V"));
                 }
-                AbstractInsnNode target = nextInstruction(node);
+                AbstractInsnNode target = nextInstruction(compiled, i);
                 if (line > 0 && target != null && joins.contains(node)) {
                     before(target, new IntInsnNode(SIPUSH, line), call("at", "(I)V"));
                 }
@@ -99,7 +101,7 @@ public class Instrumenter implements Opcodes {
                 addLevel((FrameNode) node);
             } else if (node instanceof LineNumberNode) {
                 line = ((LineNumberNode) node).line;
-                AbstractInsnNode target = nextInstruction(node);
+                AbstractInsnNode target = nextInstruction(compiled, i);
                 if (target != null) {
                     before(target, new IntInsnNode(SIPUSH, line), call("at", "(I)V"));
                 }
@@ -205,12 +207,14 @@ public class Instrumenter implements Opcodes {
         frame.local = locals;
     }
 
-    private static AbstractInsnNode nextInstruction(AbstractInsnNode node) {
-        AbstractInsnNode next = node.getNext();
-        while (next != null && next.getOpcode() < 0) {
-            next = next.getNext();
+    /** Looks only at what javac wrote. Several calls added to one place then stay in the order in which they were added. */
+    private static AbstractInsnNode nextInstruction(AbstractInsnNode[] compiled, int from) {
+        for (int i = from + 1; i < compiled.length; i++) {
+            if (compiled[i].getOpcode() >= 0) {
+                return compiled[i];
+            }
         }
-        return next;
+        return null;
     }
 
     private void before(AbstractInsnNode node, AbstractInsnNode... added) {
