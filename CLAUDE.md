@@ -20,7 +20,7 @@ Read when needed: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the full sp
 | `npm run dev` | Start the app |
 | `npm run record -- <topic>` | Run a topic's Java on JDK 8 and save the output. Read the diff before you commit |
 | `npm run verify` | Check all course programs, assignments and the traces of the visualizer against JDK 8. Must pass |
-| `npm run java` | Build `public/java/launcher.jar` after a change in `java/launcher` |
+| `npm run java` | Build `public/java/launcher.jar` after a change in `java/launcher` or `java/patch` |
 | `npm run traces -- --write <id>` | Record a program of the visualizer on JDK 8. Never edit `content/visualizer/recorded/` by hand |
 | `npm test`, `npm run build` | Unit tests; type check and build |
 | `npm run ui` | Open every screen in 8 sizes, both languages and themes, then use the app. Needs Playwright. `ONLY=<text>`, `PART=1/3`, `SHOTS=<folder>` |
@@ -101,4 +101,4 @@ When instructions conflict, this order counts: the user's current request, this 
 
 ## Phases
 
-Phases 0 to 2 are done and reviewed. Phase 3.1, the visualizer with recorded programs, is done and reviewed. Phase 3.2A, a prototype for live events in `prototype/live-tracing/`, is reviewed and accepted as a prototype only: it must not reach `src/` or the build. Phase 3.2A.1, `null` in the launcher, waits for the owner's review. Do not start Phase 3.2A.2, 3.2A.3, 3.2B, 3.3 or 4, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.
+Phases 0 to 2 are done and reviewed. Phase 3.1, the visualizer with recorded programs, is done and reviewed. Phase 3.2A, a prototype for live events in `prototype/live-tracing/`, is reviewed and accepted as a prototype only: it must not reach `src/` or the build. Everything up to Phase 3.2A.1, `null` in the launcher, is on the site. Phase 3.2A.2, memory after many compiles, waits for the owner's review. Do not start Phase 3.2A.3, 3.2B, 3.3 or 4, push or deploy until the user approves it explicitly. Order and content: [docs/development-roadmap.md](docs/development-roadmap.md). Before each phase, show a short plan. After it, update the docs that changed.

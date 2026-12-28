@@ -4,10 +4,10 @@
 |---|---|---|
 | `npm test` | Pure functions, the learning engine with twelve invented students, the update of old data and its failure, two tabs, backups and recovery copies, failures of Java with a stand-in for its iframe, search, every Arabic text, contrast of both themes | Nothing |
 | `npm run build` | Types and build | Nothing |
-| `npm run verify` | 1505 programs of the course against their recorded output, 798 programs with assignments and other uses of `null`, with and without the launcher, `launcher.jar` against its sources, then `npm run traces` | JDK 8 |
+| `npm run verify` | 1505 programs of the course against their recorded output, 798 programs with assignments and other uses of `null`, with and without the launcher, `launcher.jar` against its sources, 778 programs compiled with the changed and the original `javac`, then `npm run traces` | JDK 8 |
 | `npm run traces` | 16 programs of the visualizer: every state against the memory of JDK 8, and mistakes planted into every trace | JDK 8 |
 | `npm run ui` | The built app in Chromium: 19 screens and a study session in 8 sizes, both languages, both themes, empty and with progress. Then keyboard, exam after a reload, study sessions, advice, links to exercises, an exam after an open solution, own assessments, the update from Phase 1.1, two tabs, export and import, backups in the real IndexedDB, damaged settings, lost Java, failed download, offline, panes, the visualizer in 11 sizes, and real Java | Playwright, network for Java |
-| `npm run browser` | The same 798 programs and the 16 in `java/cases`, `javac` and Java in the browser against JDK 8 | JDK 8, Playwright, network |
+| `npm run browser` | The same 798 programs and the 16 in `java/cases`, `javac` and Java in the browser against JDK 8, and the memory that a compile leaves | JDK 8, Playwright, network |
 
 `npm run ui` looks for sideways scrolling, controls outside the screen, cut button text and topic titles, controls without a name, targets below 24 px, wrong direction and errors in the console. `ONLY=panes npm run ui` runs one part, `PART=1/3` a third of all checks, so that three can run at the same time, `JAVA=0` skips the CheerpJ download, `SHOTS=<folder>` saves a picture of every screen.
 

@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased: Phase 3.2A.1, `null` in the browser
+## Unreleased: Phase 3.2A.2, memory after many compiles
+
+**Fixed**
+- Every run of a program left 1 to 2 MB in the page, so a long session could fill the memory of a phone. After 249 compiles the page held 478 MB, now it is 86 MB.
+
+**Behind it**
+- `launcher.jar` has four classes of `javac` with a normal map in place of a weak one, 61 kB in place of 19 kB. What `javac` makes is the same, to the byte.
+- `npm run browser` checks the memory. `npm run verify` compares the changed `javac` with the original.
+
+**Data**
+- Nothing changes in storage, points or the learning engine.
+
+# On the site since 28 December 2026
+
+## Phase 3.2A.1, `null` in the browser
 
 **Fixed**
 - Writing to a field of `null` mostly gave no answer, and the app reported that Java was lost. With a private field of a nested class it did nothing. It is now a `NullPointerException`, as in NetBeans.
@@ -16,7 +30,7 @@
 **Data**
 - Nothing new is stored. Points, mastery, readiness and the rules for exams are unchanged. Answers that were wrongly saved as right in the past look like all others and stay.
 
-## Unreleased: Phase 3.2A, a prototype for live events
+## Phase 3.2A, a prototype for live events
 
 **Changed**
 - The visualizer explains the end of a block apart from the printing, and says that a value is worked out before it is printed.
@@ -28,7 +42,7 @@
 **Data**
 - Nothing new is stored. The way Java runs, exercises, mastery, readiness and exams are unchanged.
 
-## Unreleased: Phase 3.1.1, a caught exception
+## Phase 3.1.1, a caught exception
 
 **Fixed**
 - "The path of an exception" said for one step that nothing leads to the exception any more, between `catch` and its variable. It now shows that the running call holds it, and the details say why this is not a variable.
@@ -41,7 +55,7 @@
 **Data**
 - Nothing new is stored. The programs and their recordings are unchanged.
 
-## Unreleased: Phase 3.1, the visualizer
+## Phase 3.1, the visualizer
 
 **New**
 - A page "Visualizer" with 16 small programs: copies and references, arguments, constructors, static fields, overriding and overloading, arrays, lists, recursion, exceptions.
@@ -55,7 +69,7 @@
 **Data**
 - Nothing new is stored. Exercises, mastery, readiness and exams are unchanged.
 
-## Unreleased: Phase 2.1.3, tabs that open during an import
+## Phase 2.1.3, tabs that open during an import
 
 **Fixed**
 - A tab that was opening or refreshing while another tab imported or restored something could show and export a mix of the old and the new progress. It now reads everything in one transaction.
@@ -67,7 +81,7 @@
 **Data**
 - Nothing new is stored.
 
-## Unreleased: Phase 2.1.2, imports while Java works
+## Phase 2.1.2, imports while Java works
 
 **Fixed**
 - An import or a restore while Java was still grading an exam or testing a problem: the late result no longer changes the new progress. Before, it could put a grade, an answer and old code into it.
@@ -76,7 +90,7 @@
 **Data**
 - Nothing new is stored.
 
-## Unreleased: Phase 2.1.1, exams that are graded later
+## Phase 2.1.1, exams that are graded later
 
 **Fixed**
 - When Java was not available at the end of an exam, the later grade used the help and the day of the grading. Now the help and the time of the end of the exam count. A solution opened after the end changes nothing, and one opened before it is not forgotten.
@@ -85,7 +99,7 @@
 **Data**
 - Two new optional fields: `help` in the problems of an exam, `graded` in answers. No migration.
 
-## Unreleased: Phase 2.1, corrections after the independent review
+## Phase 2.1, corrections after the independent review
 
 **Fixed**
 - A solution or hints that were open shortly before an exam no longer count as code without help. The marks of the exam stay, and the report explains it. The same rule holds in practice, sessions and repeats, also across midnight.
@@ -101,7 +115,7 @@
 **Data**
 - One new optional field, `hinted`, in answers and drafts. No migration.
 
-## Unreleased: Phase 2, learning engine
+## Phase 2, learning engine
 
 **New**
 - Mastery for 90 concepts and 10 topics, separate from finished work, with the reason for every number and how sure it is. Page "Skills".
@@ -124,7 +138,7 @@
 **Data**
 - Same database version and backup format. The first start saves a recovery copy. Backups of all earlier versions still work.
 
-## Unreleased: Phase 1.1, corrections after the independent review
+## Phase 1.1, corrections after the independent review
 
 **New**
 - Preview before an import or a restore, with the numbers of both sides and the date of the backup.
@@ -143,7 +157,7 @@
 **Not changed**
 - Course content, ids, database version and backup format. Backups of all earlier versions still work.
 
-## Unreleased: Phase 1
+## Phase 1
 
 **New**
 - JavaLab design: the course as a program with a pointer, in light and dark.

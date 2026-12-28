@@ -112,6 +112,30 @@ On the iPhone, a two-class program took 4.7 s to compile and 0.04 s to run. The 
 
 The page at `/java-test/` runs the same programs on any phone and gives a report to copy.
 
+## Memory
+
+Every compile used to leave 1 to 2 MB in the page that nothing gave back, until the student closed it. Measured in Chromium 159 by compiling the 83 problems of the course again and again, after a forced garbage collection. JavaScript and the arrays of Java together:
+
+| Compiles | Before | Now |
+|---:|---:|---:|
+| 1 | 53 MB | 52 MB |
+| 83 | 208 MB | 78 MB |
+| 249 | 478 MB | 86 MB |
+| 996 | Not measured | 93 MB |
+
+A picture of the memory showed what held it:
+
+1. **`WeakHashMap`.** CheerpJ keeps every entry of a `WeakHashMap` in a list of its own, for as long as the key lives. In `javac` the value of such an entry leads back to its key, so the entry and everything from its compile stayed. Four classes of `javac` use such a map, always for one compile only, so a `HashMap` does the same. `java/patch/PlainMaps.java` changes this name in the four class files and nothing else. They are in `launcher.jar`, which comes first in the class path. `javac8.jar` stays as it is.
+2. **Tables of names.** `javac` 8 puts the table of every compile into a list for the next one, but never takes one out. A normal Java clears the list when memory is short, CheerpJ does not. `Launcher.compile` takes the table out.
+
+Compiling takes as long as before. Running a program leaves about 0.04 MB, which was so before.
+
+Checks: `npm run verify` compiles 778 programs, with all sample errors, with the changed and the original `javac`. All classes and messages must be the same, to the byte. `npm run browser` compiles one program 90 times and fails when a compile leaves more than 0.25 MB. The old launcher left 1.96 MB there, now it is 0.10 MB.
+
+Starting Java again from time to time would also give the memory back. It was not chosen: it needs the network, so a student without a connection would lose a Java that works.
+
+**Not tested:** how much memory a phone allows, and Safari. The numbers there can differ, but the two causes are in Java code that is the same everywhere.
+
 ## Reproduce
 
 Needs Node, Playwright with Chromium, JDK 8, and for WebKit `webkit2gtk-driver` and `xvfb`.
@@ -128,4 +152,4 @@ BROWSER=webkit node scripts/verify-browser.mjs
 
 ## Third-party code
 
-`public/java/javac8.jar` is `javac` extracted unmodified from OpenJDK 8 `tools.jar` (GPLv2 with Classpath Exception; see `public/java/LICENSE-openjdk.txt`). Source: <https://github.com/openjdk/jdk8u>.
+`public/java/javac8.jar` is `javac` extracted unmodified from OpenJDK 8 `tools.jar` (GPLv2 with Classpath Exception; see `public/java/LICENSE-openjdk.txt`). Source: <https://github.com/openjdk/jdk8u>. `launcher.jar` contains changed copies of four of its classes, see [Memory](#memory). `public/java/CHANGES-openjdk.txt` says so next to the files.
