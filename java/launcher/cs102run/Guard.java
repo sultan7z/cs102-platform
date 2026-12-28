@@ -192,6 +192,13 @@ public class Guard {
         }
     }
 
+    /** CheerpJ never answers when a field of null is written. */
+    public static void receiver(Object object) {
+        if (object == null) {
+            throw new NullPointerException();
+        }
+    }
+
     private static void bounds(int index, int length) {
         if (index < 0 || index >= length) {
             throw new ArrayIndexOutOfBoundsException(String.valueOf(index));

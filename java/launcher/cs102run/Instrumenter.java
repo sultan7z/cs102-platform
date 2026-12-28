@@ -13,6 +13,8 @@ import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.Type;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
+import jdk.internal.org.objectweb.asm.tree.FieldNode;
 import jdk.internal.org.objectweb.asm.tree.FrameNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
 import jdk.internal.org.objectweb.asm.tree.InsnNode;
@@ -107,7 +109,7 @@ public class Instrumenter implements Opcodes {
                 }
             } else if (node.getOpcode() >= 0) {
                 replace(node, type.superName);
-                check(node);
+                check(node, type);
             }
         }
         InsnList start = new InsnList();
@@ -134,7 +136,7 @@ public class Instrumenter implements Opcodes {
         }
     }
 
-    private void check(AbstractInsnNode node) {
+    private void check(AbstractInsnNode node, ClassNode type) {
         int op = node.getOpcode();
         if (op >= IRETURN && op <= RETURN) {
             before(node, new VarInsnNode(ILOAD, levelSlot), call("leave", "(I)V"));
@@ -149,6 +151,8 @@ public class Instrumenter implements Opcodes {
         } else if (op >= IASTORE && op <= SASTORE) {
             int kind = op - IASTORE;
             code.set(node, call("store", "(" + ARRAYS[kind] + "I" + VALUES[kind] + ")V"));
+        } else if (op == PUTFIELD && !isSynthetic((FieldInsnNode) node, type)) {
+            checkReceiver((FieldInsnNode) node);
         } else if (op == NEWARRAY || op == ANEWARRAY) {
             before(node, call("size", "(I)I"));
         } else if (op == MULTIANEWARRAY && ((MultiANewArrayInsnNode) node).dims == 2) {
@@ -160,6 +164,31 @@ public class Instrumenter implements Opcodes {
             if (target.owner.equals("java/lang/System") && target.name.equals("exit")) {
                 target.owner = "cs102run/Guard";
             }
+        }
+    }
+
+    /**
+     * Before super(...), javac writes only this$0 and val$x, and always to this. The verifier allows no call with that object yet.
+     * Source code can't name these fields, so they never need a check.
+     */
+    private static boolean isSynthetic(FieldInsnNode write, ClassNode type) {
+        if (write.owner.equals(type.name)) {
+            for (FieldNode field : type.fields) {
+                if (field.name.equals(write.name)) {
+                    return (field.access & ACC_SYNTHETIC) != 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Runs when the object and the new value are on the stack, so both were evaluated once and in the order of Java. */
+    private void checkReceiver(FieldInsnNode write) {
+        MethodInsnNode receiver = call("receiver", "(Ljava/lang/Object;)V");
+        if (Type.getType(write.desc).getSize() == 2) {
+            before(write, new InsnNode(DUP2_X1), new InsnNode(POP2), new InsnNode(DUP), receiver, new InsnNode(DUP_X2), new InsnNode(POP));
+        } else {
+            before(write, new InsnNode(DUP2), new InsnNode(POP), receiver);
         }
     }
 
