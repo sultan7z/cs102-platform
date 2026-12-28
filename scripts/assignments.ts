@@ -6,7 +6,7 @@ export interface Program {
   group: string
   main: string
   code: string
-  /** The browser is known to give something else. See docs/development-roadmap.md. */
+  /** Known to give something else, in the browser at least. See docs/development-roadmap.md. */
   known?: true
 }
 
@@ -277,8 +277,107 @@ const otherNulls = () => {
     ['instanceof and cast', ['System.out.println(x instanceof SubThing);', 'SubThing y = (SubThing) x;', 'System.out.println(y);']], ['compare', ['System.out.println(x == null && s == null);']],
     ['inner class of null', ['System.out.println(own.new Inner());']],
   ]
-  const known = ['private method', 'throw']
-  return uses.map(([name, lines]) => ({ ...known.includes(name) && { known: true as const }, ...program('other uses of null', name, lines, { setup, extra: `${extra}\n    class Inner {\n    }\n` }) }))
+  return uses.map(([name, lines]) => program('other uses of null', name, lines, { setup, extra: `${extra}\n    class Inner {\n    }\n` }))
+}
+
+/** Calls of methods through null. Arguments run first, and only then Java looks at the object. */
+const callPrograms = () => {
+  const extra = `    int size = 2;
+    MAIN next;
+
+    private int hidden() {
+        return 1;
+    }
+
+    private long hidden(long a, String b, double c, int[] d) {
+        System.out.println("inside " + a + b + c + d.length + size);
+        return a;
+    }
+
+    private void nothing(int a) {
+        System.out.println("inside " + a);
+    }
+
+    private int sum() {
+        return size + next.sum();
+    }
+
+    private static int shared(MAIN m) {
+        return 7;
+    }
+
+    final int last() {
+        return 3;
+    }
+
+    int open(String a) {
+        return 4;
+    }
+
+    static final class Closed {
+        private int secret() {
+            return 5;
+        }
+
+        int get() {
+            return 6;
+        }
+    }
+
+    static class Child extends MAIN {
+        int size() {
+            return super.open("a") + super.last();
+        }
+    }
+`
+  const add = (name: string, lines: string[], setup: string[] = []) => program('calls through null', name, lines, { setup: ['MAIN none = null;', 'MAIN some = new MAIN();', 'Closed closed = null;', ...setup], extra })
+  const known = (name: string, lines: string[]) => ({ ...add(name, lines), known: true as const })
+  const all = (on: string) => `System.out.println(Kit.say("left", ${on}.size) + ${on}.hidden(Kit.say("a", 5L), Kit.say("b", "b"), Kit.say("c", 2.5), Kit.say("d", new int[] {1})));`
+  return [
+    add('private, no argument', ['System.out.println(none.hidden());']),
+    add('private, result not used', ['none.hidden();']),
+    add('private, void', ['none.nothing(Kit.say("a", 1));']),
+    add('private, arguments of all sizes', ['System.out.println(none.hidden(Kit.say("a", 5L), Kit.say("b", "b"), Kit.say("c", 2.5), Kit.say("d", new int[] {1})));']),
+    add('private, arguments, object', [all('some')]),
+    add('private, an argument throws', ['none.nothing(Kit.<Integer>boom("a"));']),
+    add('private, an argument is a call', ['none.nothing(some.hidden() + none.hidden());']),
+    add('private, inside a sum', ['System.out.println("sum " + (1 + some.hidden() * none.hidden()));']),
+    add('private, end of a list', ['some.next = new MAIN();', 'System.out.println(some.sum());']),
+    add('private, after an if', ['if (some == null) {', '    System.out.println("no");', '}', 'none.nothing(1);']),
+    add('private, in a loop with break', ['for (int i = 0; i < 3; i++) {', '    MAIN m = i == 1 ? null : some;', '    try {', '        m.nothing(i);', '    } catch (NullPointerException e) {', '        System.out.println("npe " + i);', '        break;', '    }', '}']),
+    add('private, argument from a new object', ['none.hidden(1L, new StringBuilder("x").append(2).toString(), some.size, new int[some.hidden()]);']),
+    add('private method of a nested class', ['System.out.println(closed.secret());']),
+    add('private static through null', ['System.out.println(none.shared(null));']),
+    add('private, in a lambda', ['Runnable r = () -> none.nothing(Kit.say("a", 1));', 'r.run();']),
+    add('private, reference of an object', ['Runnable r = some::hidden;', 'r.run();', 'r = none::hidden;', 'r.run();']),
+    add('private, reference of the class', ['java.util.function.Function<MAIN, Integer> f = MAIN::hidden;', 'System.out.println(f.apply(some));', 'System.out.println(f.apply(null));']),
+    known('reference of the class', ['java.util.function.Function<MAIN, Integer> f = MAIN::last;', 'System.out.println(f.apply(some));', 'System.out.println(f.apply(null));']),
+    add('final method', ['System.out.println(some.last());', 'System.out.println(none.last());']),
+    add('normal method', ['System.out.println(none.open(Kit.say("a", "a")));']),
+    add('method of a final class', ['System.out.println(closed.get());']),
+    add('super', ['System.out.println(new Child().size());']),
+    add('getClass', ['System.out.println(none.getClass());']),
+  ]
+}
+
+/** What `throw` does with and without an exception. */
+const throwPrograms = () => {
+  const extra = '    static RuntimeException make() {\n        System.out.println("make");\n        return null;\n    }\n\n    static class Own extends RuntimeException {\n        Own(String text) {\n            super(text);\n        }\n    }\n'
+  const add = (name: string, lines: string[]) => program('throw', name, lines, { setup: ['RuntimeException none = null;', 'RuntimeException some = new Own("own");', 'boolean yes = true;'], extra })
+  const on = (l: string) => ['if (yes) {', `    ${l}`, '}']
+  return [
+    add('null in a variable', on('throw none;')),
+    add('null from a method', on('throw make();')),
+    add('null from a cast', on('throw (Own) none;')),
+    add('null from a condition', on('throw yes ? none : some;')),
+    { ...add('an object from another line', on('throw some;')), known: true as const },
+    add('a new object', on('throw new Own("new");')),
+    add('null, caught as itself', ['try {', ...on('throw none;').map((l) => `    ${l}`), '} catch (NullPointerException e) {', '    System.out.println("npe " + e.getStackTrace()[0]);', '}']),
+    add('null, a catch block that does not fit', ['try {', ...on('throw none;').map((l) => `    ${l}`), '} catch (Own e) {', '    System.out.println("own");', '} finally {', '    System.out.println("inner finally");', '}']),
+    add('again in a catch', ['try {', '    none.toString();', '} catch (RuntimeException e) {', '    System.out.println("again");', '    throw e;', '}']),
+    add('null in a catch', ['try {', ...on('throw some;').map((l) => `    ${l}`), '} catch (Own e) {', '    e = null;', '    throw e;', '}']),
+    add('null in a synchronized block', ['synchronized (some) {', ...on('throw none;').map((l) => `    ${l}`), '}']),
+  ]
 }
 
 /** Programs that nobody has looked at. The same seed gives the same programs. */
@@ -323,7 +422,7 @@ const named = (list: Omit<Program, 'main'>[]): Program[] => list.map((p, i) => {
   const main = `P${String(i + 1).padStart(4, '0')}`
   return { ...p, main, code: p.code.replaceAll('MAIN', main) }
 })
-export const programs = (seed: number, random: number) => named([...fieldPrograms(), ...specialPrograms(), ...arrayPrograms(), ...mixedPrograms(), ...linePrograms(), ...otherNulls(), ...randomPrograms(seed, random)])
+export const programs = (seed: number, random: number) => named([...fieldPrograms(), ...specialPrograms(), ...arrayPrograms(), ...mixedPrograms(), ...linePrograms(), ...otherNulls(), ...callPrograms(), ...throwPrograms(), ...randomPrograms(seed, random)])
 
 /** Programs that are compiled together. Each one has its own class with a `main`. */
 export const batches = (list: Program[], size = 40): { files: Files; list: Program[] }[] =>

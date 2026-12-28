@@ -18,12 +18,12 @@ const problems: { program: Program; where: string; kind: Kind; want: string; got
 
 const text = (r: Run) => r.output + (r.failure && `Exception in thread "main" ${r.failure}\n${r.trace.replace(/^(?=.)/gm, '\tat ')}`)
 const withoutLines = (s: string) => s.replace(/(\.java):\d+/g, '$1').trimEnd()
-const known: string[] = []
+const known = new Set<string>()
 function compare(program: Program, where: string, want: string, got?: string) {
   const same = want.trimEnd() === got?.trimEnd()
+  if (program.known && !same) return void known.add(`${program.group}: ${program.name}`)
   if (program.known && where === 'browser') {
-    if (!same) return void known.push(program.name)
-    got = 'A known defect is gone. Remove its mark in assignments.ts and in the roadmap'
+    got = 'A known difference is gone. Remove its mark in assignments.ts and in the roadmap'
   } else if (same) return
   const kind = got === undefined ? 'no answer' : withoutLines(want) === withoutLines(got) ? 'wrong line' : 'wrong result'
   problems.push({ program, where, kind, want, got: got ?? '' })
@@ -83,5 +83,5 @@ for (const group of new Set(list.map((p) => p.group))) {
 }
 if (process.env.LIST) for (const { program, where, kind } of problems) console.log(`${where} | ${kind} | ${program.group}: ${program.name}`)
 for (const { program, where, kind, want, got } of problems.slice(0, +(process.env.SHOW ?? 5))) console.error(`\nFAIL ${program.group}: ${program.name} (${where}, ${kind})\n--- JDK 8\n${want}\n--- here\n${got}`)
-console.log(`\n${list.length} programs with assignments, seed ${SEED}, compared with JDK 8: launcher on JDK 8${version ? ` and ${version}` : ''}. ${problems.length} differences${known.length ? `, and ${known.length} known defects that are not corrected: ${known.join(', ')}` : ''}`)
+console.log(`\n${list.length} programs with assignments, seed ${SEED}, compared with JDK 8: launcher on JDK 8${version ? ` and ${version}` : ''}. ${problems.length} differences${known.size ? `, and ${known.size} known differences that are not corrected: ${[...known].join(', ')}` : ''}`)
 process.exit(problems.length ? 1 : 0)

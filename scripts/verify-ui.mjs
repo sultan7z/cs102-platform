@@ -1148,11 +1148,11 @@ if (process.env.JAVA !== '0') {
 }
 
 if (process.env.JAVA !== '0') {
-  /** Right answers for arrays-2d. The first two also write to null, an array that was never made and an object that does not exist, so Java ends them. The third stays right. */
-  const answers = topics.find((t) => t.id === 'arrays-2d').problems.slice(0, 3).map(({ id, solution }, i) => {
+  /** Right answers for arrays-2d, but four also use null: an array that was never made, a field, a private method and a throw. Java ends them. The last one stays right. */
+  const answers = topics.find((t) => t.id === 'arrays-2d').problems.slice(0, 5).map(({ id, solution }, i) => {
     const code = solution['Main.java']
-    const line = ['new Team().add("Sara");', 'Team none = null; none.size = 1L;', ''][i]
-    return { item: id, points: 4, wrong: i < 2, files: { 'Main.java': code.replace(/( *static int.*\{)\n/, `    static class Team {\n        String[] members;\n        int count;\n        long size;\n\n        void add(String name) {\n            members[count++] = name;\n        }\n    }\n\n$1\n        ${line}\n`) } }
+    const line = ['new Team().add("Sara");', 'Team none = null; none.size = 1L;', 'Team none = null; none.hidden();', 'RuntimeException none = null; if (true) throw none;', ''][i]
+    return { item: id, points: 4, wrong: line !== '', files: { 'Main.java': code.replace(/( *static \w.*\) \{)\n/, `    static class Team {\n        String[] members;\n        int count;\n        long size;\n\n        void add(String name) {\n            members[count++] = name;\n        }\n\n        private int hidden() {\n            return 1;\n        }\n    }\n\n$1\n        ${line}\n`) } }
   })
   const wrote = answers.map((a) => !a.wrong)
   const typeCode = async (page, text) => {
@@ -1170,7 +1170,7 @@ if (process.env.JAVA !== '0') {
     expectEqual(exams[0].items.map((i) => i.score), answers.map((a) => (a.wrong ? 0 : a.points)), `${what}: points`)
     expectEqual(attempts.map((a) => [a.item, a.correct]).sort(), answers.map((a, i) => [a.item, wrote[i]]), `${what}: one answer for each`)
   }
-  uses['Java: a write to null in practice is one wrong answer, and right code stays right'] = async () => {
+  uses['Java: a use of null in practice is one wrong answer, and right code stays right'] = async () => {
     const { page, context } = await open({ width: 1440, height: 900, clock: false })
     for (const [i, { item, files, wrong }] of answers.entries()) {
       await visit(page, `t/arrays-2d/problem/${item}`)
@@ -1182,7 +1182,7 @@ if (process.env.JAVA !== '0') {
     await picture(page, 'java-null-practice')
     await context.close()
   }
-  uses['Java: a write to null in a study session is one wrong answer of that session'] = async () => {
+  uses['Java: a use of null in a study session is one wrong answer of that session'] = async () => {
     const { page, context } = await open({ width: 1440, height: 900, clock: false })
     await older(page, (d) => { d.settings = { ui: 'en' }; d.attempts = []; d.drafts = []; d.exams = [] })
     await startSession(page, 15)
@@ -1205,7 +1205,7 @@ if (process.env.JAVA !== '0') {
     expectEqual(attempts.map((a) => [a.item, a.correct, a.session === learning.sessions.at(-1).id]), [[answers[0].item, false, true]], 'answers')
     await context.close()
   }
-  uses['Java: writes to null in an exam get no points, right code does, at once and when Java comes later'] = async () => {
+  uses['Java: uses of null in an exam get no points, right code does, at once and when Java comes later'] = async () => {
     for (const late of [false, true]) {
       const { page, context } = await open({ width: 1440, height: 900, clock: false })
       await older(page, (d) => { d.settings = { ui: 'en' }; d.attempts = []; d.drafts = []; d.exams = [examOf(Date.now() - 60_000)] })
