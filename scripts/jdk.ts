@@ -26,13 +26,26 @@ function buildHarness() {
   return out
 }
 
+const jarOf = (file: string) => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'jar-'))
+  execFileSync(`${jdk}/bin/jar`, ['xf', file], { cwd: folder, env })
+  return new Map(readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.join(f.parentPath, f.name)).map((f) => [path.relative(folder, f), readFileSync(f)]))
+}
+
 /** Files of the launcher in public/java that differ from what its sources give now. */
 export function staleLauncher() {
-  const jar = mkdtempSync(path.join(tmpdir(), 'launcher-'))
-  execFileSync(`${jdk}/bin/jar`, ['xf', path.join(java, '../public/java/launcher.jar')], { cwd: jar, env })
-  const classes = path.join(buildHarness(), 'cs102run')
-  const saved = path.join(jar, 'cs102run')
-  return [...new Set([...readdirSync(classes), ...readdirSync(saved)])].filter((f) => ![classes, saved].every((d) => existsSync(path.join(d, f))) || !readFileSync(path.join(classes, f)).equals(readFileSync(path.join(saved, f))))
+  const built = path.join(mkdtempSync(path.join(tmpdir(), 'launcher-')), 'launcher.jar')
+  execFileSync('sh', [path.join(java, 'build.sh'), built], { env })
+  const [now, saved] = [built, path.join(java, '../public/java/launcher.jar')].map(jarOf)
+  return [...new Set([...now.keys(), ...saved.keys()])].filter((f) => !saved.get(f) || !now.get(f)?.equals(saved.get(f)!))
+}
+
+/** What javac8.jar makes of each program, its classes and messages. With the classes of javac that the launcher changes, or without them. */
+export function compiledBy(launcher: boolean, jobs: Job[]) {
+  const jars = [...(launcher ? ['launcher.jar'] : []), 'javac8.jar'].map((f) => path.join(java, '../public/java', f))
+  const cwd = mkdtempSync(path.join(tmpdir(), 'programs-'))
+  const output = execFileSync(`${jdk}/bin/java`, ['-Dfile.encoding=UTF-8', '-Xverify:all', '-cp', [buildHarness(), ...jars].join(':'), 'Compiled', cwd], { cwd, env, input: encode(jobs), maxBuffer: 1e9 })
+  return output.toString().trim().split('\n')
 }
 
 function encode(jobs: Job[]) {

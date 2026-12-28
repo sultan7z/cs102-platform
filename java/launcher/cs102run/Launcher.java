@@ -4,6 +4,7 @@ import com.sun.tools.javac.api.ClientCodeWrapper;
 import com.sun.tools.javac.api.JavacTaskImpl;
 import com.sun.tools.javac.api.JavacTool;
 import com.sun.tools.javac.util.RichDiagnosticFormatter;
+import com.sun.tools.javac.util.SharedNameTable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -53,6 +54,9 @@ public class Launcher {
             JavacTaskImpl task = (JavacTaskImpl) javac.getTask(null, files, found, Arrays.asList("-g", "-proc:none", "-Xlint:unchecked"), null, units);
             formatter = RichDiagnosticFormatter.instance(task.getContext());
             task.call();
+        } finally {
+            // javac keeps the table of names of every compile for the next one, but never takes it. This takes it out.
+            SharedNameTable.create(null);
         }
         StringBuilder out = new StringBuilder();
         for (Diagnostic<? extends JavaFileObject> d : found.getDiagnostics()) {

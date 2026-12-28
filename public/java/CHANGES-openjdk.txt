@@ -1,0 +1,14 @@
+launcher.jar contains changed copies of four classes of javac from OpenJDK 8,
+under the same licence as the original (LICENSE-openjdk.txt):
+
+  com/sun/tools/javac/code/Types$DescriptorCache.class
+  com/sun/tools/javac/code/Types$ImplementationCache.class
+  com/sun/tools/javac/comp/DeferredAttr$DeferredType$SpeculativeCache.class
+  com/sun/tools/javac/comp/Lower.class
+
+Changed on 28 December 2026: java.util.WeakHashMap was replaced by
+java.util.HashMap. Nothing else was changed. The original classes are in
+javac8.jar. The program that makes the change is java/patch/PlainMaps.java in
+the repository of this site, and java/build.sh runs it.
+
+Original source: https://github.com/openjdk/jdk8u
